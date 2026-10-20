@@ -1,0 +1,18 @@
+import type { appConfig } from '@/shared/config/app';
+
+export type Locale = (typeof appConfig.locales)[number];
+
+export type Messages = Readonly<{
+  metadata: Readonly<{
+    title: string;
+    description: string;
+  }>;
+  setup: Readonly<{
+    brand: string;
+    heading: string;
+    description: string;
+    status: string;
+    notice: string;
+    privacy: string;
+  }>;
+}>;

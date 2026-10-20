@@ -1,0 +1,24 @@
+# X:/sebapath/.gitignore - Keep dependencies, generated output and credentials out of Git.
+
+# Installed dependencies
+node_modules/
+
+# Next.js generated output
+.next/
+out/
+next-env.d.ts
+
+# Test output and TypeScript cache
+coverage/
+*.tsbuildinfo
+
+# Environment files; only the example may be committed
+.env*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

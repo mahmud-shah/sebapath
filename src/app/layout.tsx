@@ -6,6 +6,7 @@ import { bn } from '@/shared/i18n/bn';
 import { PreferencesProvider } from '@/shared/preferences/PreferencesProvider';
 import { getPreferenceInitializationScript } from '@/shared/preferences/utils/get-preference-initialization-script';
 
+import '@fontsource-variable/noto-sans-bengali/wght.css';
 import './globals.css';
 
 export const metadata: Metadata = {

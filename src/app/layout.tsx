@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 
 import { appConfig } from '@/shared/config/app';
 import { bn } from '@/shared/i18n/bn';
+import { PreferencesProvider } from '@/shared/preferences/PreferencesProvider';
+import { getPreferenceInitializationScript } from '@/shared/preferences/utils/get-preference-initialization-script';
 
 import './globals.css';
 
@@ -21,8 +23,18 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang={appConfig.defaultLocale}>
-      <body>{children}</body>
+    <html lang={appConfig.defaultLocale} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: getPreferenceInitializationScript(),
+          }}
+        />
+      </head>
+
+      <body>
+        <PreferencesProvider>{children}</PreferencesProvider>
+      </body>
     </html>
   );
 }

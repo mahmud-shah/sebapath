@@ -1,30 +1,106 @@
 @import 'tailwindcss';
+@import '../shared/config/design-tokens.css';
 
-:root {
-  color-scheme: light;
-  --background: #ffffff;
-  --foreground: #142d27;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 20rem;
+  min-height: 100%;
+  background: var(--color-background);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--space-6);
 }
 
 body {
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Nirmala UI', 'Vrinda', 'Noto Sans Bengali', sans-serif;
-  font-size: 1.125rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
-a,
 button,
 input,
 select,
 textarea {
-  min-height: 48px;
+  font: inherit;
+}
+
+button,
+input:not([type='checkbox'], [type='radio'], [type='hidden']),
+select,
+textarea {
+  min-height: var(--tap-target);
+}
+
+button {
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+select:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.125em;
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+textarea {
+  resize: vertical;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -7,11 +7,21 @@ export const en = {
   },
   setup: {
     brand: 'Sebapath',
-    heading: 'Project foundation',
-    description: 'The foundation of a Bangla-first, mobile-friendly web app is being built.',
-    status: 'Phase 0: setup verification',
+    heading: 'Test information and directions, together.',
+    description:
+      'Sebapath is being built to help you find the right department, understand test preparation, and know what to bring to a government hospital.',
+    status: 'Development version',
     notice:
-      'Development version. No verified hospital information or medical instructions are provided.',
+      'Hospital selection and test information screens are not available yet. Sample data is unverified. Follow hospital instructions for medical care and test preparation.',
     privacy: 'This page does not collect personal patient information.',
+  },
+  preferences: {
+    language: 'Language',
+    theme: 'Appearance',
+    bn: 'বাংলা',
+    en: 'English',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Use device setting',
   },
 } as const satisfies Messages;

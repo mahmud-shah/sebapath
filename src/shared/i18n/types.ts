@@ -15,4 +15,13 @@ export type Messages = Readonly<{
     notice: string;
     privacy: string;
   }>;
+  preferences: Readonly<{
+    language: string;
+    theme: string;
+    bn: string;
+    en: string;
+    light: string;
+    dark: string;
+    system: string;
+  }>;
 }>;

@@ -1,6 +1,5 @@
-import { SetupScreen } from '@/features/setup/components/SetupScreen';
-import { bn } from '@/shared/i18n/bn';
+import { SetupPage } from '@/features/setup/components/SetupPage';
 
 export default function HomePage() {
-  return <SetupScreen messages={bn.setup} />;
+  return <SetupPage />;
 }

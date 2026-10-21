@@ -1,0 +1,46 @@
+.message {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-text-muted);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.message[data-tone='success'] {
+  border-color: var(--color-success-border);
+  border-inline-start-color: var(--color-success-text);
+  background: var(--color-success-background);
+  color: var(--color-success-text);
+}
+
+.message[data-tone='warning'] {
+  border-color: var(--color-notice-border);
+  border-inline-start-color: var(--color-notice-text);
+  background: var(--color-notice-background);
+  color: var(--color-notice-text);
+}
+
+.message[data-tone='error'] {
+  border-color: var(--color-error-border);
+  border-inline-start-color: var(--color-error-text);
+  background: var(--color-error-background);
+  color: var(--color-error-text);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  line-height: 1.9;
+}
+
+.action {
+  margin-top: var(--space-4);
+}

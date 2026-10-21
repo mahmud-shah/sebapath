@@ -2,5 +2,6 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "files.eol": "\n",
-  "files.encoding": "utf8"
+  "files.encoding": "utf8",
+  "js/ts.tsdk.path": "node_modules\\typescript\\lib"
 }

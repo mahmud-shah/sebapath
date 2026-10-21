@@ -79,6 +79,13 @@ describe('interface preferences', () => {
     );
 
     await user.tab();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('link', { name: bn.navigation.skipToContent }),
+    );
+
+    await user.tab();
+    await user.tab();
     await user.tab();
 
     expect(document.activeElement).toBe(screen.getByRole('button', { name: bn.preferences.en }));

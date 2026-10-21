@@ -24,4 +24,8 @@ export const bn = {
     dark: 'গাঢ়',
     system: 'ডিভাইস অনুযায়ী',
   },
+  navigation: {
+    skipToContent: 'মূল তথ্যে যান',
+    home: 'শুরুতে ফিরুন',
+  },
 } as const satisfies Messages;

@@ -1,0 +1,38 @@
+.shell {
+  --shell-content-width: var(--content-width);
+
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.shell[data-width='reading'] {
+  --shell-content-width: var(--reading-width);
+}
+
+.container {
+  max-width: var(--shell-content-width);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--space-8);
+}
+
+.footer {
+  padding-bottom: var(--space-8);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.footer p {
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .main {
+    padding-block: var(--space-12);
+  }
+}

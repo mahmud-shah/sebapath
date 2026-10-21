@@ -24,4 +24,8 @@ export type Messages = Readonly<{
     dark: string;
     system: string;
   }>;
+  navigation: Readonly<{
+    skipToContent: string;
+    home: string;
+  }>;
 }>;

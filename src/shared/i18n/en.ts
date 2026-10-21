@@ -24,4 +24,8 @@ export const en = {
     dark: 'Dark',
     system: 'Use device setting',
   },
+  navigation: {
+    skipToContent: 'Skip to main content',
+    home: 'Go to start',
+  },
 } as const satisfies Messages;

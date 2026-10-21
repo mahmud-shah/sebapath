@@ -8,5 +8,11 @@ import { SetupScreen } from './SetupScreen';
 export function SetupPage() {
   const { messages } = usePreferences();
 
-  return <SetupScreen messages={messages.setup} controls={<PreferencesControls />} />;
+  return (
+    <SetupScreen
+      messages={messages.setup}
+      navigation={messages.navigation}
+      controls={<PreferencesControls />}
+    />
+  );
 }

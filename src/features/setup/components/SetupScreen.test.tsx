@@ -10,18 +10,23 @@ describe('setup screen', () => {
     { locale: 'bn', messages: bn },
     { locale: 'en', messages: en },
   ])('renders the $locale development screen', ({ messages }) => {
-    const html = renderToStaticMarkup(<SetupScreen messages={messages.setup} />);
+    const html = renderToStaticMarkup(
+      <SetupScreen messages={messages.setup} navigation={messages.navigation} />,
+    );
 
-    expect(html).toContain('<main');
+    expect(html.match(/<main\b/g)).toHaveLength(1);
     expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(html).toContain(messages.setup.brand);
     expect(html).toContain(messages.setup.notice);
     expect(html).toContain(messages.setup.privacy);
+    expect(html).toContain(messages.navigation.skipToContent);
   });
 
   it('provides matching translation keys and intact Bangla text', () => {
     expect(Object.keys(bn.metadata).sort()).toEqual(Object.keys(en.metadata).sort());
     expect(Object.keys(bn.setup).sort()).toEqual(Object.keys(en.setup).sort());
+    expect(Object.keys(bn.preferences).sort()).toEqual(Object.keys(en.preferences).sort());
+    expect(Object.keys(bn.navigation).sort()).toEqual(Object.keys(en.navigation).sort());
 
     for (const value of Object.values(bn.setup)) {
       expect(value).toMatch(/[\u0980-\u09FF]/);
@@ -40,7 +45,9 @@ describe('setup screen', () => {
       description: `<script>alert(1)</script>${longText}`,
     };
 
-    const html = renderToStaticMarkup(<SetupScreen messages={messages} />);
+    const html = renderToStaticMarkup(
+      <SetupScreen messages={messages} navigation={bn.navigation} />,
+    );
 
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');

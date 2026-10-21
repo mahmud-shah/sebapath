@@ -1,0 +1,21 @@
+export const searchEn = {
+  region: 'Search this hospital',
+  label: 'Find a test',
+  hint: 'Enter a test name, department, or room. Bangla, English, and Banglish are supported.',
+  placeholder: 'For example: সিবিসি, xray, ইসিজি',
+  submit: 'Search',
+  clear: 'Clear search',
+  invalid: 'Enter a test name, department, or room using letters or numbers.',
+  loadingTitle: 'Searching this hospital',
+  loadingDescription: 'Please wait while we find matching tests.',
+  errorTitle: 'Search is unavailable',
+  errorDescription: 'Check your connection and try again.',
+  retry: 'Try again',
+  resultsFor: 'Results for',
+  countLabel: 'Tests found:',
+  emptyTitle: 'No matching tests found',
+  emptyDescription: 'Try a shorter name, a common abbreviation, or another spelling.',
+  moreTitle: 'More matches are available',
+  moreDescription:
+    'Only the highest-ranked matches are shown. Use a more specific name to narrow your search.',
+};

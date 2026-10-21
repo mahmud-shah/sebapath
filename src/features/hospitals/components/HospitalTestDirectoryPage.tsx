@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { HospitalTestSearch } from '@/features/search/components/HospitalTestSearch';
 import { TestSummaryCard } from '@/features/tests/components/TestSummaryCard';
 import type { TestDirectoryPage } from '@/features/tests/types/test-directory-page';
 import { navigationConfig } from '@/shared/config/navigation';
@@ -56,56 +57,58 @@ export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestD
           />
         ) : null}
 
-        {directory.data.length > 0 ? (
-          <ul className={styles.list}>
-            {directory.data.map((test) => (
-              <li key={test.test_id}>
-                <TestSummaryCard test={test} locale={locale} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <StatusMessage
-            title={messages.directory.emptyTitle}
-            description={messages.directory.emptyDescription}
-          />
-        )}
-
-        <nav aria-label={messages.directory.pagination} className={styles.pagination}>
-          {page > 1 ? (
-            <Link
-              href={getTestDirectoryHref(hospital.hospital_id, page - 1, pageSize)}
-              prefetch={false}
-              scroll={false}
-              className={styles.pageLink}
-            >
-              {messages.directory.previous}
-            </Link>
+        <HospitalTestSearch key={hospital.hospital_id} hospitalId={hospital.hospital_id}>
+          {directory.data.length > 0 ? (
+            <ul className={styles.list}>
+              {directory.data.map((test) => (
+                <li key={test.test_id}>
+                  <TestSummaryCard test={test} locale={locale} />
+                </li>
+              ))}
+            </ul>
           ) : (
-            <span aria-disabled="true" className={styles.disabled}>
-              {messages.directory.previous}
-            </span>
+            <StatusMessage
+              title={messages.directory.emptyTitle}
+              description={messages.directory.emptyDescription}
+            />
           )}
 
-          <span className={styles.pageNumber}>
-            {messages.directory.page} {new Intl.NumberFormat(locale).format(page)}
-          </span>
+          <nav aria-label={messages.directory.pagination} className={styles.pagination}>
+            {page > 1 ? (
+              <Link
+                href={getTestDirectoryHref(hospital.hospital_id, page - 1, pageSize)}
+                prefetch={false}
+                scroll={false}
+                className={styles.pageLink}
+              >
+                {messages.directory.previous}
+              </Link>
+            ) : (
+              <span aria-disabled="true" className={styles.disabled}>
+                {messages.directory.previous}
+              </span>
+            )}
 
-          {canGoNext ? (
-            <Link
-              href={getTestDirectoryHref(hospital.hospital_id, page + 1, pageSize)}
-              prefetch={false}
-              scroll={false}
-              className={styles.pageLink}
-            >
-              {messages.directory.next}
-            </Link>
-          ) : (
-            <span aria-disabled="true" className={styles.disabled}>
-              {messages.directory.next}
+            <span className={styles.pageNumber}>
+              {messages.directory.page} {new Intl.NumberFormat(locale).format(page)}
             </span>
-          )}
-        </nav>
+
+            {canGoNext ? (
+              <Link
+                href={getTestDirectoryHref(hospital.hospital_id, page + 1, pageSize)}
+                prefetch={false}
+                scroll={false}
+                className={styles.pageLink}
+              >
+                {messages.directory.next}
+              </Link>
+            ) : (
+              <span aria-disabled="true" className={styles.disabled}>
+                {messages.directory.next}
+              </span>
+            )}
+          </nav>
+        </HospitalTestSearch>
       </div>
     </PageShell>
   );

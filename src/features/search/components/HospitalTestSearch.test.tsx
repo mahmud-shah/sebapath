@@ -1,0 +1,218 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { searchConfig } from '@/shared/config/search';
+import { searchBn } from '@/shared/i18n/search.bn';
+
+import { fetchHospitalSearch } from '../services/fetch-hospital-search';
+import type { SearchResults } from '../types/search-results';
+import { HospitalTestSearch } from './HospitalTestSearch';
+
+vi.mock('../services/fetch-hospital-search', () => ({
+  fetchHospitalSearch: vi.fn(),
+}));
+
+vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
+  usePreferences: () => ({
+    locale: 'bn',
+  }),
+}));
+
+const hospitalId = '10000000-0000-4000-8000-000000000001';
+const searchMock = vi.mocked(fetchHospitalSearch);
+
+const emptyResults: SearchResults = {
+  data: [],
+  meta: {
+    limit: searchConfig.resultLimit,
+    has_more: false,
+  },
+};
+
+const matchingResults: SearchResults = {
+  data: [
+    {
+      test_id: '40000000-0000-4000-8000-000000000001',
+      hospital_id: hospitalId,
+      department_id: '20000000-0000-4000-8000-000000000001',
+      room_id: null,
+      slug: 'cbc-demo',
+      name_bn: 'সিবিসি — ডেমো',
+      name_en: 'CBC — Demo',
+      fasting_required: null,
+      cost_type: null,
+      cost_amount: null,
+      price_verified_at: null,
+      updated_at: '2026-10-21T00:00:00+00:00',
+      score: 100,
+    },
+  ],
+  meta: {
+    limit: searchConfig.resultLimit,
+    has_more: false,
+  },
+};
+
+function renderSearch() {
+  return render(
+    <HospitalTestSearch hospitalId={hospitalId}>
+      <p>Directory content</p>
+    </HospitalTestSearch>,
+  );
+}
+
+describe('HospitalTestSearch', () => {
+  beforeEach(() => {
+    searchMock.mockReset();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('waits for submission, then displays matching tests', async () => {
+    const user = userEvent.setup();
+    searchMock.mockResolvedValue(matchingResults);
+
+    renderSearch();
+
+    await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'CBC');
+
+    expect(searchMock).not.toHaveBeenCalled();
+    expect(screen.getByText('Directory content')).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(await screen.findByText('সিবিসি — ডেমো')).toBeDefined();
+    expect(screen.queryByText('Directory content')).toBeNull();
+
+    expect(searchMock).toHaveBeenCalledWith(hospitalId, 'cbc', expect.any(AbortSignal));
+  });
+
+  it('shows an empty state and restores the directory when cleared', async () => {
+    const user = userEvent.setup();
+    searchMock.mockResolvedValue(emptyResults);
+
+    renderSearch();
+
+    const input = screen.getByRole('searchbox', { name: searchBn.label });
+
+    await user.type(input, 'unknown');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(await screen.findByText(searchBn.emptyTitle)).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: searchBn.clear }));
+
+    expect(screen.getByText('Directory content')).toBeDefined();
+    expect(screen.queryByText(searchBn.emptyTitle)).toBeNull();
+    expect(document.activeElement).toBe(input);
+    expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('rejects punctuation-only input without sending a request', async () => {
+    const user = userEvent.setup();
+
+    renderSearch();
+
+    const input = screen.getByRole('searchbox', { name: searchBn.label });
+
+    await user.type(input, '---');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(screen.getByText(searchBn.invalid)).toBeDefined();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(input);
+    expect(searchMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the directory visible when an empty search is submitted', async () => {
+    const user = userEvent.setup();
+
+    renderSearch();
+
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(screen.getByText('Directory content')).toBeDefined();
+    expect(searchMock).not.toHaveBeenCalled();
+  });
+
+  it('offers retry after a failed request', async () => {
+    const user = userEvent.setup();
+
+    searchMock
+      .mockRejectedValueOnce(new Error('NETWORK_ERROR'))
+      .mockResolvedValueOnce(matchingResults);
+
+    renderSearch();
+
+    await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(await screen.findByText(searchBn.errorTitle)).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: searchBn.retry }));
+
+    expect(await screen.findByText('সিবিসি — ডেমো')).toBeDefined();
+    expect(searchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels a pending search when cleared and ignores its late response', async () => {
+    const user = userEvent.setup();
+    let completeSearch: ((result: SearchResults) => void) | undefined;
+
+    searchMock.mockImplementation(
+      () =>
+        new Promise<SearchResults>((resolve) => {
+          completeSearch = resolve;
+        }),
+    );
+
+    renderSearch();
+
+    await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    await waitFor(() => {
+      expect(searchMock).toHaveBeenCalledTimes(1);
+    });
+
+    const signal = searchMock.mock.calls[0]?.[2];
+
+    expect(signal?.aborted).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: searchBn.clear }));
+
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => {
+      completeSearch?.(matchingResults);
+    });
+
+    expect(screen.getByText('Directory content')).toBeDefined();
+    expect(screen.queryByText('সিবিসি — ডেমো')).toBeNull();
+  });
+
+  it('explains when additional matches exist', async () => {
+    const user = userEvent.setup();
+
+    searchMock.mockResolvedValue({
+      ...matchingResults,
+      meta: {
+        limit: searchConfig.resultLimit,
+        has_more: true,
+      },
+    });
+
+    renderSearch();
+
+    await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'blood');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(await screen.findByText(searchBn.moreTitle)).toBeDefined();
+    expect(screen.getByText(searchBn.moreDescription)).toBeDefined();
+  });
+});

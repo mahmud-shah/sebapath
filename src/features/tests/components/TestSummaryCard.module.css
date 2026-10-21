@@ -1,0 +1,17 @@
+.card {
+  height: 100%;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.secondaryName {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.8;
+}

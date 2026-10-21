@@ -28,4 +28,37 @@ export type Messages = Readonly<{
     skipToContent: string;
     home: string;
   }>;
+  hospitals: Readonly<{
+    heading: string;
+    description: string;
+    loadingTitle: string;
+    loadingDescription: string;
+    errorTitle: string;
+    errorDescription: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    retry: string;
+    demoBadge: string;
+    demoTitle: string;
+    demoDescription: string;
+    openDirectory: string;
+  }>;
+  directory: Readonly<{
+    heading: string;
+    description: string;
+    changeHospital: string;
+    loadingTitle: string;
+    loadingDescription: string;
+    errorTitle: string;
+    errorDescription: string;
+    notFoundTitle: string;
+    notFoundDescription: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    retry: string;
+    pagination: string;
+    previous: string;
+    next: string;
+    page: string;
+  }>;
 }>;

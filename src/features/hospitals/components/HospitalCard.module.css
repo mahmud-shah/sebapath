@@ -1,0 +1,50 @@
+.link {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-large);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: none;
+}
+
+.card {
+  height: 100%;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.badge {
+  margin-bottom: var(--space-4);
+}
+
+.name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.secondaryName {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.8;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .link:hover .card {
+    border-color: var(--color-primary);
+  }
+}

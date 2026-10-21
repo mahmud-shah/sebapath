@@ -1,5 +1,5 @@
-import { SetupPage } from '@/features/setup/components/SetupPage';
+import { HospitalSelectionPage } from '@/features/hospitals/components/HospitalSelectionPage';
 
 export default function HomePage() {
-  return <SetupPage />;
+  return <HospitalSelectionPage />;
 }

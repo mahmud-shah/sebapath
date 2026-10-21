@@ -1,0 +1,112 @@
+'use client';
+
+import Link from 'next/link';
+
+import { TestSummaryCard } from '@/features/tests/components/TestSummaryCard';
+import type { TestDirectoryPage } from '@/features/tests/types/test-directory-page';
+import { navigationConfig } from '@/shared/config/navigation';
+import { testDirectoryConfig } from '@/shared/config/test-directory';
+import { getTestDirectoryHref } from '@/shared/lib/navigation/get-test-directory-href';
+import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
+import { PageShell } from '@/shared/ui/PageShell';
+import { PreferencesControls } from '@/shared/ui/PreferencesControls';
+import { StatusMessage } from '@/shared/ui/StatusMessage';
+
+import type { PublicHospital } from '../types/public-hospital';
+import styles from './HospitalTestDirectoryPage.module.css';
+
+type HospitalTestDirectoryPageProps = Readonly<{
+  hospital: PublicHospital;
+  directory: TestDirectoryPage;
+}>;
+
+export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestDirectoryPageProps) {
+  const { locale, messages } = usePreferences();
+  const { page, page_size: pageSize, has_more: hasMore } = directory.pagination;
+  const hospitalName = locale === 'bn' ? hospital.name_bn : hospital.name_en;
+  const canGoNext = hasMore && page < testDirectoryConfig.maxPage;
+
+  return (
+    <PageShell
+      brand={messages.setup.brand}
+      navigation={messages.navigation}
+      controls={<PreferencesControls />}
+      footer={<p>{messages.setup.privacy}</p>}
+    >
+      <Link href={navigationConfig.homeHref} prefetch={false} className={styles.backLink}>
+        {messages.directory.changeHospital}
+      </Link>
+
+      <div className={styles.introduction}>
+        <p lang={locale} className={styles.hospitalName}>
+          {hospitalName}
+        </p>
+
+        <h1 className={styles.heading}>{messages.directory.heading}</h1>
+
+        <p className={styles.description}>{messages.directory.description}</p>
+      </div>
+
+      <div className={styles.content}>
+        {hospital.is_demo ? (
+          <StatusMessage
+            title={messages.hospitals.demoTitle}
+            description={messages.hospitals.demoDescription}
+            tone="warning"
+          />
+        ) : null}
+
+        {directory.data.length > 0 ? (
+          <ul className={styles.list}>
+            {directory.data.map((test) => (
+              <li key={test.test_id}>
+                <TestSummaryCard test={test} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <StatusMessage
+            title={messages.directory.emptyTitle}
+            description={messages.directory.emptyDescription}
+          />
+        )}
+
+        <nav aria-label={messages.directory.pagination} className={styles.pagination}>
+          {page > 1 ? (
+            <Link
+              href={getTestDirectoryHref(hospital.hospital_id, page - 1, pageSize)}
+              prefetch={false}
+              scroll={false}
+              className={styles.pageLink}
+            >
+              {messages.directory.previous}
+            </Link>
+          ) : (
+            <span aria-disabled="true" className={styles.disabled}>
+              {messages.directory.previous}
+            </span>
+          )}
+
+          <span className={styles.pageNumber}>
+            {messages.directory.page} {new Intl.NumberFormat(locale).format(page)}
+          </span>
+
+          {canGoNext ? (
+            <Link
+              href={getTestDirectoryHref(hospital.hospital_id, page + 1, pageSize)}
+              prefetch={false}
+              scroll={false}
+              className={styles.pageLink}
+            >
+              {messages.directory.next}
+            </Link>
+          ) : (
+            <span aria-disabled="true" className={styles.disabled}>
+              {messages.directory.next}
+            </span>
+          )}
+        </nav>
+      </div>
+    </PageShell>
+  );
+}

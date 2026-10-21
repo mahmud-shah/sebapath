@@ -605,7 +605,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      submit_broker_report: {
+        Args: { p_category: string; p_hospital_id: string; p_room_id?: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

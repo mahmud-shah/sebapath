@@ -13,7 +13,12 @@ type AppHeaderProps = Readonly<{
 export function AppHeader({ brand, homeHref, homeLabel, controls }: AppHeaderProps) {
   return (
     <header className={styles.header}>
-      <Link href={homeHref} aria-label={`${brand}: ${homeLabel}`} className={styles.brand}>
+      <Link
+        href={homeHref}
+        prefetch={false}
+        aria-label={`${brand}: ${homeLabel}`}
+        className={styles.brand}
+      >
         {brand}
       </Link>
 

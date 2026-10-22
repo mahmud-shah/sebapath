@@ -12,7 +12,10 @@ import { PreferencesControls } from '@/shared/ui/PreferencesControls';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicTestDetail } from '../types/public-test-detail';
+import { TestItemsDetails } from './TestItemsDetails';
 import { TestLocationDetails } from './TestLocationDetails';
+import { TestPreparationDetails } from './TestPreparationDetails';
+import { TestTimingDetails } from './TestTimingDetails';
 import styles from './TestDetail.module.css';
 
 type HospitalTestDetailPageProps = Readonly<{
@@ -79,7 +82,16 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
           />
         ) : null}
 
+        <TestPreparationDetails
+          fastingRequired={test.fasting_required}
+          preparations={test.preparations}
+        />
+
         <TestLocationDetails test={test} />
+
+        <TestTimingDetails test={test} />
+
+        <TestItemsDetails links={test.checklist_links} />
 
         <p className={styles.updatedAt}>
           {detailMessages.updatedAt}{' '}

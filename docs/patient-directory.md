@@ -5,7 +5,7 @@
 1. Open the home page.
 2. Choose a hospital.
 3. Browse its test directory or submit a search.
-4. Clear search to return to the current directory page.
+4. Open a test card to view its preparation, location, timing, and other details.
 5. Use Change hospital to return to hospital selection.
 
 Patients do not need an account.
@@ -17,6 +17,7 @@ hospital visits, payments, or test preparation.
 
 - `/`: hospital selection.
 - `/hospitals/[hospitalId]/tests`: selected hospital's test directory.
+- `/hospitals/[hospitalId]/tests/[testId]`: selected test's detail page.
 - `/api/hospitals/[hospitalId]/search?q=...`: hospital-specific search API.
 
 The directory accepts `page` and `pageSize` query parameters.
@@ -107,8 +108,11 @@ It is not included in the directory page URL.
 
 Offline support is scheduled for Phase 8.
 
-Test detail navigation and patient instructions are scheduled for Phase 5.
-The current test cards display test names.
+Test cards link to the selected test's detail page. Detail behavior is
+documented in [test-details.md](test-details.md).
+
+The detail page's back-to-directory link opens the default directory page.
+It does not restore a previous page number or search query.
 
 The backend search index is limited to 2,000 active tests per hospital.
 Exceeding that limit produces an error rather than incomplete results.

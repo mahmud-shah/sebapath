@@ -6,9 +6,20 @@ Sebapath will help patients and attendants find test preparation instructions, r
 
 ## Current status
 
-Phase 0: project foundation.
+Phases 0–4 are approved. Phase 5 implementation is undergoing final acceptance.
 
-The current application displays a development setup screen. It does not provide verified hospital information or medical instructions.
+The application supports hospital selection, a paginated test directory,
+Bangla and English search, test details, and structured broker reporting.
+
+Test details display available preparation instructions, required items,
+departments, buildings, floors, rooms, directions, timings, prices, payment
+locations, and verified helpline links. Optional verified map destinations
+open in Google Maps.
+
+The current hospital data is demonstration data. It must not be used for
+real hospital visits, payments, or test preparation.
+
+Language and light, dark, or system appearance preferences persist locally.
 
 ## Delivery plan
 
@@ -28,7 +39,7 @@ Android development is outside the current web implementation phases.
 - Tailwind CSS
 - ESLint and Prettier
 - Vitest
-- Supabase PostgreSQL and staff authentication in later phases
+- Supabase PostgreSQL; staff authentication interfaces are planned for later phases
 - PWA offline support in Phase 8
 
 ## Requirements
@@ -40,15 +51,13 @@ Android development is outside the current web implementation phases.
 
 ## Local setup
 
-Open a terminal in the project root.
+OCreate `.env.local` using the variable names in `.env.example`.
 
-```powershell
-npm.cmd ci
-```
+Configure the Supabase project URL and publishable key for hospital data.
+Report submission also requires the server-only Supabase secret key.
 
-Use the committed package-lock.json for reproducible dependency installation.
-
-Phase 0 does not require Supabase credentials.
+Use a development project with the required schema and demo seed applied.
+Database setup is documented in [docs/database.md](docs/database.md).
 
 ## Development
 
@@ -96,27 +105,41 @@ Open http://localhost:3001 and inspect the page and browser console.
 
 ## Source organization
 
-| Path                          | Responsibility                                    |
-| ----------------------------- | ------------------------------------------------- |
-| src/app                       | Next.js routes, root layout and global styles     |
-| src/features/setup/components | Phase 0 setup screen and its tests                |
-| src/shared/config             | Shared non-secret configuration                   |
-| src/shared/i18n               | Bangla and English messages and translation types |
-| docs                          | Project checks and documentation                  |
+| Path                     | Responsibility                                       |
+| ------------------------ | ---------------------------------------------------- |
+| src/app                  | Page routes, API routes, root layout, global styles  |
+| src/features/hospitals   | Hospital selection and directory                     |
+| src/features/departments | Department data access and types                     |
+| src/features/tests       | Test details, instructions, prices, and locations    |
+| src/features/search      | Search matching, requests, and interface             |
+| src/features/reports     | Structured report validation, submission, and form   |
+| src/features/notices     | Hospital notice data access                          |
+| src/features/setup       | Earlier development setup screen                     |
+| src/shared/config        | Shared non-secret configuration and design tokens    |
+| src/shared/i18n          | Bangla and English messages and localization helpers |
+| src/shared/lib           | HTTP, navigation, and Supabase helpers               |
+| src/shared/preferences   | Language and appearance preferences                  |
+| src/shared/ui            | Reusable interface components                        |
+| supabase                 | Database migrations, seed, and SQL tests             |
+| docs                     | Architecture, behavior, and acceptance documentation |
 
-Later phases will introduce the hospitals, tests, search, test-plan, admin and reports features.
-
-Components, hooks, utilities, services and route handlers will have separate files. Shared UI components will be introduced in Phase 3.
+Components, hooks, utilities, services, and route handlers have separate files.
 
 ## Environment configuration
 
-.env.example documents the supported environment variable names.
+`.env.example` documents the supported variable names:
 
-Actual local values belong in .env.local, which must not be committed.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY`
 
-Variables beginning with NEXT_PUBLIC are available to browser code. Never use that prefix for database passwords or secret/service-role keys.
+Actual local values belong in `.env.local`, which must not be committed.
 
-The environment template has empty values because no backend connection is required in Phase 0.
+Variables beginning with `NEXT_PUBLIC_` are available to browser code.
+Never use that prefix for database passwords or secret/service-role keys.
+
+The secret key is used only by server-side report submission code.
+The browser submits reports through the application API.
 
 ## Hospital data and privacy
 
@@ -131,10 +154,21 @@ The environment template has empty values because no backend connection is requi
 
 ## Implementation workflow
 
-The developer manually creates files, applies changes and runs verification commands.
+The developer manually creates files, applies changes, and runs verification
+commands.
 
-All further work is saved locally. Git commits and GitHub pushes are not required.
+Completed, verified changes are saved in meaningful Git commits and pushed
+to GitHub. Credentials and local environment files must not be committed.
 
-Work proceeds one phase at a time. A later phase cannot begin until the current acceptance checklist passes and the developer explicitly approves it.
+Work proceeds one phase at a time. A later phase begins only after the
+current acceptance checklist passes and the developer explicitly approves it.
 
-Current Phase 0 checklist: docs/phase-0-checklist.md.
+Current checklist: [Phase 5](docs/phase-5-checklist.md).
+
+## Documentation
+
+- [Database](docs/database.md)
+- [API](docs/api.md)
+- [Design system](docs/design-system.md)
+- [Hospital directory and search](docs/patient-directory.md)
+- [Test details and reporting](docs/test-details.md)

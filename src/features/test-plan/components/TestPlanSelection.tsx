@@ -11,7 +11,7 @@ import styles from './TestPlanSelection.module.css';
 
 type TestPlanSelectionProps = Readonly<{
   hospitalId: string;
-  testId: string;
+  testId?: string;
   locale: Locale;
 }>;
 
@@ -25,11 +25,16 @@ export function TestPlanSelection({ hospitalId, testId, locale }: TestPlanSelect
 
   const differentHospital = state.hospitalId !== null && state.hospitalId !== hospitalId;
 
-  const selected = state.hospitalId === hospitalId && state.testIds.includes(testId);
+  const selected =
+    testId !== undefined && state.hospitalId === hospitalId && state.testIds.includes(testId);
 
   const count = new Intl.NumberFormat(locale).format(state.testIds.length);
 
   function toggleSelection() {
+    if (testId === undefined) {
+      return;
+    }
+
     dispatch({
       type: selected ? 'remove' : 'add',
       hospitalId,
@@ -54,14 +59,16 @@ export function TestPlanSelection({ hospitalId, testId, locale }: TestPlanSelect
       </p>
 
       <div className={styles.actions}>
-        <Button
-          onClick={toggleSelection}
-          disabled={differentHospital}
-          variant={selected ? 'secondary' : 'primary'}
-          {...(differentHospital ? { 'aria-describedby': conflictId } : {})}
-        >
-          {selected ? messages.remove : messages.add}
-        </Button>
+        {testId !== undefined ? (
+          <Button
+            onClick={toggleSelection}
+            disabled={differentHospital}
+            variant={selected ? 'secondary' : 'primary'}
+            {...(differentHospital ? { 'aria-describedby': conflictId } : {})}
+          >
+            {selected ? messages.remove : messages.add}
+          </Button>
+        ) : null}
 
         {state.testIds.length > 0 && !confirmingClear ? (
           <Button variant="secondary" onClick={() => setConfirmingClear(true)}>

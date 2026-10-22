@@ -15,6 +15,7 @@ import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicHospital } from '../types/public-hospital';
 import styles from './HospitalTestDirectoryPage.module.css';
+import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 
 type HospitalTestDirectoryPageProps = Readonly<{
   hospital: PublicHospital;
@@ -56,6 +57,12 @@ export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestD
             tone="warning"
           />
         ) : null}
+
+        <TestPlanSelection
+          key={hospital.hospital_id}
+          hospitalId={hospital.hospital_id}
+          locale={locale}
+        />
 
         <HospitalTestSearch key={hospital.hospital_id} hospitalId={hospital.hospital_id}>
           {directory.data.length > 0 ? (

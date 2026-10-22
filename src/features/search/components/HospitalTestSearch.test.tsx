@@ -10,6 +10,8 @@ import { searchBn } from '@/shared/i18n/search.bn';
 import { fetchHospitalSearch } from '../services/fetch-hospital-search';
 import type { SearchResults } from '../types/search-results';
 import { HospitalTestSearch } from './HospitalTestSearch';
+import { TestPlanProvider } from '@/features/test-plan/TestPlanProvider';
+import { testPlanBn } from '@/shared/i18n/test-plan.bn';
 
 vi.mock('../services/fetch-hospital-search', () => ({
   fetchHospitalSearch: vi.fn(),
@@ -56,11 +58,21 @@ const matchingResults: SearchResults = {
   },
 };
 
+// function renderSearch() {
+//   return render(
+//     <HospitalTestSearch hospitalId={hospitalId}>
+//       <p>Directory content</p>
+//     </HospitalTestSearch>,
+//   );
+// }
+
 function renderSearch() {
   return render(
-    <HospitalTestSearch hospitalId={hospitalId}>
-      <p>Directory content</p>
-    </HospitalTestSearch>,
+    <TestPlanProvider>
+      <HospitalTestSearch hospitalId={hospitalId}>
+        <p>Directory content</p>
+      </HospitalTestSearch>
+    </TestPlanProvider>,
   );
 }
 
@@ -71,6 +83,43 @@ describe('HospitalTestSearch', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('keeps a selected test when search results are cleared and loaded again', async () => {
+    const user = userEvent.setup();
+    searchMock.mockResolvedValue(matchingResults);
+
+    renderSearch();
+
+    const input = screen.getByRole('searchbox', { name: searchBn.label });
+
+    await user.type(input, 'cbc');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: `${testPlanBn.add} সিবিসি — ডেমো`,
+      }),
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: `${testPlanBn.remove} সিবিসি — ডেমো`,
+      }),
+    ).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: searchBn.clear }));
+
+    expect(screen.getByText('Directory content')).toBeDefined();
+
+    await user.type(input, 'cbc');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    expect(
+      await screen.findByRole('button', {
+        name: `${testPlanBn.remove} সিবিসি — ডেমো`,
+      }),
+    ).toBeDefined();
   });
 
   it('waits for submission, then displays matching tests', async () => {

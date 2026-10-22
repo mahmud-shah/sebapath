@@ -21,6 +21,7 @@ import { TestPreparationDetails } from './TestPreparationDetails';
 import { TestPriceDetails } from './TestPriceDetails';
 import { TestTimingDetails } from './TestTimingDetails';
 import styles from './TestDetail.module.css';
+import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 
 type HospitalTestDetailPageProps = Readonly<{
   test: PublicTestDetail;
@@ -85,6 +86,13 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
             tone="warning"
           />
         ) : null}
+
+        <TestPlanSelection
+          key={`${test.hospital_id}:${test.test_id}`}
+          hospitalId={test.hospital_id}
+          testId={test.test_id}
+          locale={locale}
+        />
 
         <TestPreparationDetails
           fastingRequired={test.fasting_required}

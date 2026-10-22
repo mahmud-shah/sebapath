@@ -10,8 +10,13 @@ import type { PublicTestDetail } from '../types/public-test-detail';
 import { getGoogleMapsHref } from '../utils/get-google-maps-href';
 import styles from './TestDetail.module.css';
 
-type TestLocationDetailsProps = Readonly<{
+/**
+ * Props for type TestLocationDetailsProps = Readonly<{
   test: PublicTestDetail;
+}>;**/
+
+type TestLocationDetailsProps = Readonly<{
+  test: Pick<PublicTestDetail, 'hospital' | 'department' | 'room'>;
 }>;
 
 export function TestLocationDetails({ test }: TestLocationDetailsProps) {

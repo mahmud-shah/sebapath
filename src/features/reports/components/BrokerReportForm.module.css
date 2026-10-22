@@ -1,0 +1,41 @@
+.description {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  line-height: 1.9;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.reference {
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.demoNotice {
+  margin: var(--space-4) 0;
+  color: var(--color-notice-text);
+  font-weight: 600;
+}
+
+.submit {
+  justify-self: start;
+}

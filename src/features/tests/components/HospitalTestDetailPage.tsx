@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { BrokerReportForm } from '@/features/reports/components/BrokerReportForm';
 import { appConfig } from '@/shared/config/app';
 import { getLocalizedText } from '@/shared/i18n/get-localized-text';
 import { getTestDetailMessages } from '@/shared/i18n/get-test-detail-messages';
@@ -101,6 +102,13 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
         <TestPaymentDetails room={test.payment_room} />
 
         <TestHelplineDetails hospital={hospital} />
+
+        <BrokerReportForm
+          key={`${test.hospital_id}:${test.test_id}`}
+          hospitalId={test.hospital_id}
+          isDemo={hospital.is_demo}
+          room={test.room}
+        />
 
         <p className={styles.updatedAt}>
           {detailMessages.updatedAt}{' '}

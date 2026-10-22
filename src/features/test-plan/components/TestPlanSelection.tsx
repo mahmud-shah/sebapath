@@ -8,6 +8,10 @@ import { Button } from '@/shared/ui/Button';
 
 import { useTestPlan } from '../hooks/use-test-plan';
 import styles from './TestPlanSelection.module.css';
+import Link from 'next/link';
+
+import { navigationConfig } from '@/shared/config/navigation';
+import { getPlanPageMessages } from '@/shared/i18n/get-plan-page-messages';
 
 type TestPlanSelectionProps = Readonly<{
   hospitalId: string;
@@ -17,6 +21,7 @@ type TestPlanSelectionProps = Readonly<{
 
 export function TestPlanSelection({ hospitalId, testId, locale }: TestPlanSelectionProps) {
   const { state, dispatch } = useTestPlan();
+  const pageMessages = getPlanPageMessages(locale);
   const messages = getTestPlanMessages(locale);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const controlsRef = useRef<HTMLDivElement>(null);
@@ -59,6 +64,12 @@ export function TestPlanSelection({ hospitalId, testId, locale }: TestPlanSelect
       </p>
 
       <div className={styles.actions}>
+        {state.testIds.length > 0 ? (
+          <Link href={navigationConfig.planHref} prefetch={false} className={styles.planLink}>
+            {pageMessages.viewPlan}
+          </Link>
+        ) : null}
+
         {testId !== undefined ? (
           <Button
             onClick={toggleSelection}

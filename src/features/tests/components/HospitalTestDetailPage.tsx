@@ -12,9 +12,12 @@ import { PreferencesControls } from '@/shared/ui/PreferencesControls';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicTestDetail } from '../types/public-test-detail';
+import { TestHelplineDetails } from './TestHelplineDetails';
 import { TestItemsDetails } from './TestItemsDetails';
 import { TestLocationDetails } from './TestLocationDetails';
+import { TestPaymentDetails } from './TestPaymentDetails';
 import { TestPreparationDetails } from './TestPreparationDetails';
+import { TestPriceDetails } from './TestPriceDetails';
 import { TestTimingDetails } from './TestTimingDetails';
 import styles from './TestDetail.module.css';
 
@@ -92,6 +95,12 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
         <TestTimingDetails test={test} />
 
         <TestItemsDetails links={test.checklist_links} />
+
+        <TestPriceDetails test={test} isDemo={hospital.is_demo} />
+
+        <TestPaymentDetails room={test.payment_room} />
+
+        <TestHelplineDetails hospital={hospital} />
 
         <p className={styles.updatedAt}>
           {detailMessages.updatedAt}{' '}

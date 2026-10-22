@@ -1,0 +1,25 @@
+export const testTrustEn = {
+  priceHeading: 'Test cost',
+  recordedAmount: 'Recorded amount',
+  verifiedPrice: 'Verified price',
+  unverifiedPrice: 'Price not verified',
+  unknownPrice: 'The test price is unavailable. Confirm it at the hospital’s official counter.',
+  demoPrice: 'No official price is provided for this demo record.',
+  unverifiedDescription:
+    'This recorded amount has not been verified. Confirm the current official price before paying.',
+  costType: 'Price category',
+  free: 'Free',
+  subsidized: 'Subsidized',
+  paid: 'Paid',
+  source: 'Price source',
+  verifiedAt: 'Checked on',
+  paymentHeading: 'Where to pay',
+  paymentCounter: 'Payment counter',
+  paymentUnknown: 'The payment location is unavailable. Ask the hospital information desk.',
+  paymentReminder:
+    'Confirm the official counter and price before paying. Ask for an official receipt.',
+  helplineHeading: 'Hospital helpline',
+  helplineUnknown: 'A verified hospital helpline is unavailable.',
+  helplineDemo: 'No callable hospital helpline is provided for this demo record.',
+  call: 'Call hospital',
+};

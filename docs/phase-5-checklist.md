@@ -16,7 +16,7 @@ Checked items below reflect results already observed during implementation.
 ## Database
 
 - [x] Map destination fields are available in generated database types.
-- [ ] phase-5-map-destinations.sql completes successfully.
+- [x] phase-5-map-destinations.sql completes successfully.
 - [x] A synthetic report submitted through the browser exists in the database.
 - [x] The verified synthetic report has been deleted.
 
@@ -38,31 +38,31 @@ Checked items below reflect results already observed during implementation.
 
 ## Browser acceptance
 
-- [ ] Directory and search cards open the correct test detail.
-- [ ] The back link opens the hospital directory.
-- [ ] Invalid and unavailable test URLs show the not-found screen.
-- [ ] All detail sections are readable in Bangla and English.
-- [ ] Light, dark, and system appearance work on the detail page.
-- [ ] Mobile layouts have no horizontal overflow.
-- [ ] Long names and directions wrap correctly.
-- [ ] Keyboard focus is visible and controls are reachable.
-- [ ] The page remains usable at 200% browser zoom.
+- [x] Directory and search cards open the correct test detail.
+- [x] The back link opens the hospital directory.
+- [x] Invalid and unavailable test URLs show the not-found screen.
+- [x] All detail sections are readable in Bangla and English.
+- [x] Light, dark, and system appearance work on the detail page.
+- [x] Mobile layouts have no horizontal overflow.
+- [x] Long names and directions wrap correctly.
+- [x] Keyboard focus is visible and controls are reachable.
+- [x] The page remains usable at 200% browser zoom.
 - [x] The report form displays pending and success feedback in mobile dark mode.
-- [ ] Empty report submission focuses the category control and shows validation.
-- [ ] Browser console remains free of application errors during the detail flow.
+- [x] Empty report submission focuses the category control and shows validation.
+- [x] Browser console remains free of application errors during the detail flow.
 
 ## Documentation and Git
 
-- [ ] README describes the current application and environment requirements.
-- [ ] Directory documentation includes detail navigation.
-- [ ] Test detail documentation describes verification and privacy boundaries.
-- [ ] No credentials or local environment files are staged.
-- [ ] Documentation changes are committed and pushed.
-- [ ] Git reports a clean working tree.
+- [x] README describes the current application and environment requirements.
+- [x] Directory documentation includes detail navigation.
+- [x] Test detail documentation describes verification and privacy boundaries.
+- [x] No credentials or local environment files are staged.
+- [x] Documentation changes are committed and pushed.
+- [x] Git reports a clean working tree.
 
 ## Approval
 
-Phase 5 is not yet approved.
+All acceptance checks passed. Awaiting explicit developer approval.
 
 Approve only after the remaining applicable checks pass and the developer
 explicitly states PHASE 5 APPROVED.

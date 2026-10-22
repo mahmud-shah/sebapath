@@ -41,6 +41,10 @@ export function buildPublicTestDetailQuery(hospitalId: string, testId: string) {
           is_demo,
           helpline,
           helpline_verified_at,
+          map_latitude,
+          map_longitude,
+          map_target_type,
+          map_verified_at,
           updated_at
         ),
         department:departments!tests_department_same_hospital_fk(
@@ -63,6 +67,10 @@ export function buildPublicTestDetailQuery(hospitalId: string, testId: string) {
           landmark_en,
           directions_bn,
           directions_en,
+          map_latitude,
+          map_longitude,
+          map_target_type,
+          map_verified_at,
           updated_at
         ),
         payment_room:rooms!tests_payment_room_same_hospital_fk(
@@ -79,6 +87,10 @@ export function buildPublicTestDetailQuery(hospitalId: string, testId: string) {
           landmark_en,
           directions_bn,
           directions_en,
+          map_latitude,
+          map_longitude,
+          map_target_type,
+          map_verified_at,
           updated_at
         ),
         aliases:test_aliases!test_aliases_test_same_hospital_fk(

@@ -53,6 +53,10 @@ const testDetail: PublicTestDetail = {
     is_demo: true,
     helpline: null,
     helpline_verified_at: null,
+    map_latitude: null,
+    map_longitude: null,
+    map_target_type: null,
+    map_verified_at: null,
     updated_at: '2026-10-21T00:00:00.000Z',
   },
   department: {

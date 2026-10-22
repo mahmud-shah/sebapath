@@ -181,6 +181,10 @@ export type Database = {
           hospital_id: string;
           is_active: boolean;
           is_demo: boolean;
+          map_latitude: number | null;
+          map_longitude: number | null;
+          map_target_type: string | null;
+          map_verified_at: string | null;
           name_bn: string;
           name_en: string;
           slug: string;
@@ -193,6 +197,10 @@ export type Database = {
           hospital_id?: string;
           is_active?: boolean;
           is_demo?: boolean;
+          map_latitude?: number | null;
+          map_longitude?: number | null;
+          map_target_type?: string | null;
+          map_verified_at?: string | null;
           name_bn: string;
           name_en: string;
           slug: string;
@@ -205,6 +213,10 @@ export type Database = {
           hospital_id?: string;
           is_active?: boolean;
           is_demo?: boolean;
+          map_latitude?: number | null;
+          map_longitude?: number | null;
+          map_target_type?: string | null;
+          map_verified_at?: string | null;
           name_bn?: string;
           name_en?: string;
           slug?: string;
@@ -300,6 +312,10 @@ export type Database = {
           is_active: boolean;
           landmark_bn: string | null;
           landmark_en: string | null;
+          map_latitude: number | null;
+          map_longitude: number | null;
+          map_target_type: string | null;
+          map_verified_at: string | null;
           name_bn: string;
           name_en: string;
           room_id: string;
@@ -321,6 +337,10 @@ export type Database = {
           is_active?: boolean;
           landmark_bn?: string | null;
           landmark_en?: string | null;
+          map_latitude?: number | null;
+          map_longitude?: number | null;
+          map_target_type?: string | null;
+          map_verified_at?: string | null;
           name_bn: string;
           name_en: string;
           room_id?: string;
@@ -342,6 +362,10 @@ export type Database = {
           is_active?: boolean;
           landmark_bn?: string | null;
           landmark_en?: string | null;
+          map_latitude?: number | null;
+          map_longitude?: number | null;
+          map_target_type?: string | null;
+          map_verified_at?: string | null;
           name_bn?: string;
           name_en?: string;
           room_id?: string;

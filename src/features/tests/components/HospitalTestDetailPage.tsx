@@ -1,0 +1,97 @@
+'use client';
+
+import Link from 'next/link';
+
+import { appConfig } from '@/shared/config/app';
+import { getLocalizedText } from '@/shared/i18n/get-localized-text';
+import { getTestDetailMessages } from '@/shared/i18n/get-test-detail-messages';
+import { getTestDirectoryHref } from '@/shared/lib/navigation/get-test-directory-href';
+import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
+import { PageShell } from '@/shared/ui/PageShell';
+import { PreferencesControls } from '@/shared/ui/PreferencesControls';
+import { StatusMessage } from '@/shared/ui/StatusMessage';
+
+import type { PublicTestDetail } from '../types/public-test-detail';
+import { TestLocationDetails } from './TestLocationDetails';
+import styles from './TestDetail.module.css';
+
+type HospitalTestDetailPageProps = Readonly<{
+  test: PublicTestDetail;
+}>;
+
+export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
+  const { locale, messages } = usePreferences();
+  const detailMessages = getTestDetailMessages(locale);
+  const hospital = test.hospital;
+
+  if (hospital === null) {
+    return null;
+  }
+
+  const primaryName = locale === 'bn' ? test.name_bn : test.name_en;
+  const secondaryName = locale === 'bn' ? test.name_en : test.name_bn;
+  const secondaryLocale = locale === 'bn' ? 'en' : 'bn';
+  const hospitalName = locale === 'bn' ? hospital.name_bn : hospital.name_en;
+
+  const explanation = getLocalizedText(test.explanation_bn, test.explanation_en, locale);
+
+  return (
+    <PageShell
+      brand={messages.setup.brand}
+      navigation={messages.navigation}
+      controls={<PreferencesControls />}
+      footer={<p>{messages.setup.privacy}</p>}
+    >
+      <Link
+        href={getTestDirectoryHref(test.hospital_id)}
+        prefetch={false}
+        className={styles.backLink}
+      >
+        {detailMessages.backToDirectory}
+      </Link>
+
+      <div className={styles.introduction}>
+        <p lang={locale} className={styles.hospitalName}>
+          {hospitalName}
+        </p>
+
+        <h1 lang={locale} className={styles.heading}>
+          {primaryName}
+        </h1>
+
+        <p lang={secondaryLocale} className={styles.secondaryName}>
+          {secondaryName}
+        </p>
+
+        {explanation ? (
+          <p lang={explanation.lang} className={styles.explanation}>
+            {explanation.text}
+          </p>
+        ) : null}
+      </div>
+
+      <div className={styles.stack}>
+        {hospital.is_demo ? (
+          <StatusMessage
+            title={messages.hospitals.demoTitle}
+            description={messages.hospitals.demoDescription}
+            tone="warning"
+          />
+        ) : null}
+
+        <TestLocationDetails test={test} />
+
+        <p className={styles.updatedAt}>
+          {detailMessages.updatedAt}{' '}
+          <time dateTime={test.updated_at}>
+            {new Intl.DateTimeFormat(locale, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+              timeZone: appConfig.timezone,
+            }).format(new Date(test.updated_at))}
+          </time>
+        </p>
+      </div>
+    </PageShell>
+  );
+}

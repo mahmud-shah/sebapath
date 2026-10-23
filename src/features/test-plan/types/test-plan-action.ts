@@ -10,5 +10,9 @@ export type TestPlanAction =
       testId: string;
     }>
   | Readonly<{
+      type: 'replace';
+      plan: unknown;
+    }>
+  | Readonly<{
       type: 'clear';
     }>;

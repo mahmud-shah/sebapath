@@ -1,5 +1,6 @@
 import type { TestPlanAction } from '../types/test-plan-action';
 import type { TestPlanState } from '../types/test-plan-state';
+import { sharedPlanSchema } from './shared-plan.schema';
 
 export const initialTestPlanState: TestPlanState = {
   hospitalId: null,
@@ -36,6 +37,19 @@ export function testPlanReducer(state: TestPlanState, action: TestPlanAction): T
             hospitalId: state.hospitalId,
             testIds,
           };
+    }
+
+    case 'replace': {
+      const result = sharedPlanSchema.safeParse(action.plan);
+
+      if (!result.success) {
+        return state;
+      }
+
+      return {
+        hospitalId: result.data.hospitalId,
+        testIds: [...result.data.testIds],
+      };
     }
 
     case 'clear':

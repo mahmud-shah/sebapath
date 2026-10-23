@@ -6,7 +6,7 @@ Sebapath will help patients and attendants find test preparation instructions, r
 
 ## Current status
 
-Phases 0–4 are approved. Phase 5 implementation is undergoing final acceptance.
+Phases 0–5 are approved. Phase 6 implementation is in progress.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -15,6 +15,16 @@ Test details display available preparation instructions, required items,
 departments, buildings, floors, rooms, directions, timings, prices, payment
 locations, and verified helpline links. Optional verified map destinations
 open in Google Maps.
+
+Users can select tests from one hospital, review them on the plan page,
+and use a combined packing checklist. Shared checklist items appear once.
+Missing, conflicting, or unavailable checklist information is identified.
+
+Test selection is held in memory and clears on a full page reload.
+Packing ticks reset when leaving the plan page, reloading the checklist,
+or changing the selected tests.
+
+Suggested visiting order and shareable plans are not implemented yet.
 
 The current hospital data is demonstration data. It must not be used for
 real hospital visits, payments, or test preparation.
@@ -51,7 +61,7 @@ Android development is outside the current web implementation phases.
 
 ## Local setup
 
-OCreate `.env.local` using the variable names in `.env.example`.
+Create `.env.local` using the variable names in `.env.example`.
 
 Configure the Supabase project URL and publishable key for hospital data.
 Report submission also requires the server-only Supabase secret key.
@@ -105,25 +115,24 @@ Open http://localhost:3001 and inspect the page and browser console.
 
 ## Source organization
 
-| Path                     | Responsibility                                       |
-| ------------------------ | ---------------------------------------------------- |
-| src/app                  | Page routes, API routes, root layout, global styles  |
-| src/features/hospitals   | Hospital selection and directory                     |
-| src/features/departments | Department data access and types                     |
-| src/features/tests       | Test details, instructions, prices, and locations    |
-| src/features/search      | Search matching, requests, and interface             |
-| src/features/reports     | Structured report validation, submission, and form   |
-| src/features/notices     | Hospital notice data access                          |
-| src/features/setup       | Earlier development setup screen                     |
-| src/shared/config        | Shared non-secret configuration and design tokens    |
-| src/shared/i18n          | Bangla and English messages and localization helpers |
-| src/shared/lib           | HTTP, navigation, and Supabase helpers               |
-| src/shared/preferences   | Language and appearance preferences                  |
-| src/shared/ui            | Reusable interface components                        |
-| supabase                 | Database migrations, seed, and SQL tests             |
-| docs                     | Architecture, behavior, and acceptance documentation |
-
-Components, hooks, utilities, services, and route handlers have separate files.
+| Path                     | Responsibility                                               |
+| ------------------------ | ------------------------------------------------------------ |
+| src/app                  | Page routes, API routes, root layout, global styles          |
+| src/features/hospitals   | Hospital selection and directory                             |
+| src/features/departments | Department data access and types                             |
+| src/features/tests       | Test details, instructions, prices, and locations            |
+| src/features/test-plan   | Test selection, plan display, and combined packing checklist |
+| src/features/search      | Search matching, requests, and interface                     |
+| src/features/reports     | Structured report validation, submission, and form           |
+| src/features/notices     | Hospital notice data access                                  |
+| src/features/setup       | Earlier development setup screen                             |
+| src/shared/config        | Shared non-secret configuration and design tokens            |
+| src/shared/i18n          | Bangla and English messages and localization helpers         |
+| src/shared/lib           | HTTP, navigation, and Supabase helpers                       |
+| src/shared/preferences   | Language and appearance preferences                          |
+| src/shared/ui            | Reusable interface components                                |
+| supabase                 | Database migrations, seed, and SQL tests                     |
+| docs                     | Architecture, behavior, and acceptance documentation         |
 
 ## Environment configuration
 
@@ -163,7 +172,7 @@ to GitHub. Credentials and local environment files must not be committed.
 Work proceeds one phase at a time. A later phase begins only after the
 current acceptance checklist passes and the developer explicitly approves it.
 
-Current checklist: [Phase 5](docs/phase-5-checklist.md).
+Current checklist: [Phase 6](docs/phase-6-checklist.md).
 
 ## Documentation
 

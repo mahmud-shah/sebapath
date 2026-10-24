@@ -20,6 +20,7 @@ import { useTestPlan } from '../hooks/use-test-plan';
 import { fetchPlanTest } from '../services/fetch-plan-test';
 import styles from './TestPlanPage.module.css';
 import { PlanChecklist } from './PlanChecklist';
+import { PlanShareControls } from './PlanShareControls';
 
 type PlanTestItemProps = Readonly<{
   hospitalId: string;
@@ -131,6 +132,8 @@ export function TestPlanPage() {
           <Link href={getTestDirectoryHref(hospitalId)} prefetch={false} className={styles.link}>
             {planMessages.directory}
           </Link>
+
+          <PlanShareControls locale={locale} />
 
           <PlanChecklist hospitalId={hospitalId} testIds={state.testIds} locale={locale} />
 

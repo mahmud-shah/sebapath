@@ -21,6 +21,7 @@ import { fetchPlanTest } from '../services/fetch-plan-test';
 import styles from './TestPlanPage.module.css';
 import { PlanChecklist } from './PlanChecklist';
 import { PlanShareControls } from './PlanShareControls';
+import { SharedPlanImport } from './SharedPlanImport';
 
 type PlanTestItemProps = Readonly<{
   hospitalId: string;
@@ -126,6 +127,8 @@ export function TestPlanPage() {
 
       <p className={styles.description}>{planMessages.description}</p>
       <p className={styles.notice}>{planMessages.temporary}</p>
+
+      <SharedPlanImport locale={locale} onFinished={() => headingRef.current?.focus()} />
 
       {hospitalId !== null && state.testIds.length > 0 ? (
         <>

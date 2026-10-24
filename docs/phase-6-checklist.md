@@ -48,23 +48,23 @@ This is a scope deferral, not a completed visiting-order implementation.
 
 ## Final browser acceptance
 
-- [ ] Verify the complete selection, checklist, sharing, and location flow in Bangla and English.
-- [ ] Verify light, dark, and system appearance.
-- [ ] Verify mobile layout without horizontal overflow.
-- [ ] Verify keyboard access and visible focus.
-- [ ] Verify usability at 200% browser zoom.
-- [ ] Verify shared-plan confirmation and dismissal in a new tab.
-- [ ] Verify location links open the corresponding test details.
-- [ ] Confirm the browser console has no application errors during these flows.
+- [x] Verify the complete selection, checklist, sharing, and location flow in Bangla and English.
+- [x] Verify light, dark, and system appearance.
+- [x] Verify mobile layout without horizontal overflow.
+- [x] Verify keyboard access and visible focus.
+- [x] Verify usability at 200% browser zoom.
+- [x] Verify shared-plan confirmation and dismissal in a new tab.
+- [x] Verify location links open the corresponding test details.
+- [x] Confirm the browser console has no application errors during these flows.
 
 ## Final documentation and repository acceptance
 
-- [ ] Review README and test-planning documentation for current behavior.
-- [ ] Document sharing privacy, memory-only selection, and checklist resets.
-- [ ] Record automatic visiting order as deferred, not implemented.
-- [ ] Confirm the latest implementation quality checks passed.
-- [ ] Check formatting and whitespace after documentation edits.
-- [ ] Confirm no credentials or local environment files are staged.
-- [ ] Commit and push final documentation.
-- [ ] Confirm a clean working tree.
-- [ ] Receive explicit Phase 6 approval.
+- [x] Review README and test-planning documentation for current behavior.
+- [x] Document sharing privacy, memory-only selection, and checklist resets.
+- [x] Record automatic visiting order as deferred, not implemented.
+- [x] Confirm the latest implementation quality checks passed.
+- [x] Check formatting and whitespace after documentation edits.
+- [x] Confirm no credentials or local environment files are staged.
+- [x] Commit and push final documentation.
+- [x] Confirm a clean working tree.
+- [x] Receive explicit Phase 6 approval.

@@ -2,11 +2,14 @@
 
 A Bangla-first, mobile-first diagnostic test navigator for government hospitals in Bangladesh.
 
-Sebapath will help patients and attendants find test preparation instructions, required items, official costs, service locations, timings, and a suggested visiting order.
+Sebapath helps patients and attendants find available diagnostic-test information,
+including preparation instructions, required items, official costs, service
+locations, and timings. Patients can organize selected tests into a shareable plan.
 
 ## Current status
 
-Phases 0–5 are approved. Phase 6 implementation is in progress.
+Phases 0–5 are approved. Phase 6 implementation is complete within its revised
+scope and is undergoing final acceptance.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -24,7 +27,16 @@ Test selection is held in memory and clears on a full page reload.
 Packing ticks reset when leaving the plan page, reloading the checklist,
 or changing the selected tests.
 
-Suggested visiting order and shareable plans are not implemented yet.
+Plans containing up to 20 selected tests can be shared through URL fragments.
+Recipients preview the available tests and explicitly confirm before replacing
+their current selection. Shared links do not include packing ticks.
+
+Tests assigned to the same room are grouped together. Missing, conflicting,
+or unavailable location information is identified. Group order follows the
+selection order and is not a recommended visiting sequence.
+
+Automatic visiting order is deferred by agreement until structured schedules
+and verified sequencing rules are available.
 
 The current hospital data is demonstration data. It must not be used for
 real hospital visits, payments, or test preparation.
@@ -115,24 +127,24 @@ Open http://localhost:3001 and inspect the page and browser console.
 
 ## Source organization
 
-| Path                     | Responsibility                                               |
-| ------------------------ | ------------------------------------------------------------ |
-| src/app                  | Page routes, API routes, root layout, global styles          |
-| src/features/hospitals   | Hospital selection and directory                             |
-| src/features/departments | Department data access and types                             |
-| src/features/tests       | Test details, instructions, prices, and locations            |
-| src/features/test-plan   | Test selection, plan display, and combined packing checklist |
-| src/features/search      | Search matching, requests, and interface                     |
-| src/features/reports     | Structured report validation, submission, and form           |
-| src/features/notices     | Hospital notice data access                                  |
-| src/features/setup       | Earlier development setup screen                             |
-| src/shared/config        | Shared non-secret configuration and design tokens            |
-| src/shared/i18n          | Bangla and English messages and localization helpers         |
-| src/shared/lib           | HTTP, navigation, and Supabase helpers                       |
-| src/shared/preferences   | Language and appearance preferences                          |
-| src/shared/ui            | Reusable interface components                                |
-| supabase                 | Database migrations, seed, and SQL tests                     |
-| docs                     | Architecture, behavior, and acceptance documentation         |
+| Path                     | Responsibility                                                  |
+| ------------------------ | --------------------------------------------------------------- |
+| src/app                  | Page routes, API routes, root layout, global styles             |
+| src/features/hospitals   | Hospital selection and directory                                |
+| src/features/departments | Department data access and types                                |
+| src/features/tests       | Test details, instructions, prices, and locations               |
+| src/features/test-plan   | Test selection, checklists, plan sharing, and location grouping |
+| src/features/search      | Search matching, requests, and interface                        |
+| src/features/reports     | Structured report validation, submission, and form              |
+| src/features/notices     | Hospital notice data access                                     |
+| src/features/setup       | Earlier development setup screen                                |
+| src/shared/config        | Shared non-secret configuration and design tokens               |
+| src/shared/i18n          | Bangla and English messages and localization helpers            |
+| src/shared/lib           | HTTP, navigation, and Supabase helpers                          |
+| src/shared/preferences   | Language and appearance preferences                             |
+| src/shared/ui            | Reusable interface components                                   |
+| supabase                 | Database migrations, seed, and SQL tests                        |
+| docs                     | Architecture, behavior, and acceptance documentation            |
 
 ## Environment configuration
 
@@ -158,7 +170,8 @@ The browser submits reports through the application API.
 - Demonstration data must be clearly labeled.
 - Hospital prices, preparation instructions, locations and helplines require verification before public use.
 - No patient accounts, prescription uploads or personal medical records.
-- Shared test plans will use browser-processed URL fragments without server-side plan storage.
+- Shared test plans use browser-processed URL fragments without server-side plan storage.
+- Anyone holding a sharing link can view its selected tests. Links are not encrypted and have no built-in expiry or revocation. Loading a plan sends hospital and test IDs to the application API.
 - Anonymous broker reports will use structured fields without names, contact details, attachments or free text.
 
 ## Implementation workflow

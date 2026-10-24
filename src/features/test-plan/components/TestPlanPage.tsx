@@ -20,6 +20,7 @@ import { useTestPlan } from '../hooks/use-test-plan';
 import { fetchPlanTest } from '../services/fetch-plan-test';
 import styles from './TestPlanPage.module.css';
 import { PlanChecklist } from './PlanChecklist';
+import { PlanLocations } from './PlanLocations';
 import { PlanShareControls } from './PlanShareControls';
 import { SharedPlanImport } from './SharedPlanImport';
 
@@ -139,6 +140,7 @@ export function TestPlanPage() {
           <PlanShareControls locale={locale} />
 
           <PlanChecklist hospitalId={hospitalId} testIds={state.testIds} locale={locale} />
+          <PlanLocations hospitalId={hospitalId} testIds={state.testIds} locale={locale} />
 
           <ul className={styles.list}>
             {state.testIds.map((testId, index) => (

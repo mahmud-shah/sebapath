@@ -199,7 +199,7 @@ SET LOCAL request.jwt.claim.sub =
   '99000000-0000-4000-8000-000000000002';
 
 SET LOCAL request.jwt.claims =
-  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000002"}';
+  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000002","aal":"aal2"}';
 
 SET LOCAL ROLE authenticated;
 
@@ -255,7 +255,7 @@ SET LOCAL request.jwt.claim.sub =
   '99000000-0000-4000-8000-000000000001';
 
 SET LOCAL request.jwt.claims =
-  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000001"}';
+  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000001","aal":"aal2"}';
 
 SET LOCAL ROLE authenticated;
 
@@ -443,7 +443,7 @@ SET LOCAL request.jwt.claim.sub =
   '99000000-0000-4000-8000-000000000001';
 
 SET LOCAL request.jwt.claims =
-  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000001"}';
+  '{"role":"authenticated","sub":"99000000-0000-4000-8000-000000000001","aal":"aal2"}';
 
 SET LOCAL ROLE authenticated;
 

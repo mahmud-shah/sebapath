@@ -1,0 +1,28 @@
+.card {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.6;
+}
+
+.description {
+  margin: var(--space-2) 0 var(--space-8);
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.progress {
+  min-height: 1.8em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

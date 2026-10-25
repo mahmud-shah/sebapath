@@ -1,0 +1,74 @@
+.section {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.6;
+}
+
+.description {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+}
+
+.qrContainer {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--space-6) auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-small);
+  background: #ffffff;
+}
+
+.qrCode {
+  display: block;
+  width: 16rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.manual {
+  margin-top: var(--space-5);
+}
+
+.manual summary {
+  min-height: var(--tap-target);
+  padding-block: var(--space-3);
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keyLabel {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.key {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+.privacy {
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.nextStep {
+  margin: var(--space-4) 0 0;
+}

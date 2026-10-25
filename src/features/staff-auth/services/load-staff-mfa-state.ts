@@ -17,11 +17,7 @@ export async function loadStaffMfaState(): Promise<StaffMfaState> {
 
     const user = userResult.data.user;
 
-    if (!user) {
-      return { status: 'signed-out' };
-    }
-
-    if (user.is_anonymous) {
+    if (!user || user.is_anonymous) {
       return { status: 'signed-out' };
     }
 
@@ -48,15 +44,15 @@ export async function loadStaffMfaState(): Promise<StaffMfaState> {
       return { status: 'unavailable' };
     }
 
-    const verifiedFactors = factorResult.data.all.filter((factor) => factor.status === 'verified');
+    const factors = factorResult.data.all;
+    const verifiedFactors = factors.filter((factor) => factor.status === 'verified');
+    const verifiedTotpFactors = verifiedFactors.filter((factor) => factor.factor_type === 'totp');
 
-    const totpFactors = verifiedFactors.filter((factor) => factor.factor_type === 'totp');
-
-    if (totpFactors.length > 0) {
+    if (verifiedTotpFactors.length > 0) {
       return {
         status: 'verification-required',
         userId: user.id,
-        factors: totpFactors.map((factor) => ({
+        factors: verifiedTotpFactors.map((factor) => ({
           id: factor.id,
           friendlyName: factor.friendly_name ?? null,
         })),
@@ -69,6 +65,25 @@ export async function loadStaffMfaState(): Promise<StaffMfaState> {
 
     if (assurance.data.nextLevel === 'aal2') {
       return { status: 'unavailable' };
+    }
+
+    const unfinishedTotpFactors = factors.filter(
+      (factor) => factor.status === 'unverified' && factor.factor_type === 'totp',
+    );
+
+    if (unfinishedTotpFactors.length > 0) {
+      return {
+        status: 'unfinished-enrollment',
+        userId: user.id,
+        factors: unfinishedTotpFactors.map((factor) => ({
+          id: factor.id,
+          friendlyName: factor.friendly_name ?? null,
+        })),
+      };
+    }
+
+    if (factors.length > 0) {
+      return { status: 'unsupported-factor' };
     }
 
     return {

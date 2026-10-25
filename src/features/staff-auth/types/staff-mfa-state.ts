@@ -1,3 +1,8 @@
+export type StaffMfaFactor = Readonly<{
+  id: string;
+  friendlyName: string | null;
+}>;
+
 export type StaffMfaState =
   | Readonly<{
       status: 'signed-out';
@@ -7,12 +12,14 @@ export type StaffMfaState =
       userId: string;
     }>
   | Readonly<{
+      status: 'unfinished-enrollment';
+      userId: string;
+      factors: readonly StaffMfaFactor[];
+    }>
+  | Readonly<{
       status: 'verification-required';
       userId: string;
-      factors: readonly Readonly<{
-        id: string;
-        friendlyName: string | null;
-      }>[];
+      factors: readonly StaffMfaFactor[];
     }>
   | Readonly<{
       status: 'mfa-verified';

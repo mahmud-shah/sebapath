@@ -116,12 +116,18 @@ describe('loadStaffMfaState', () => {
     });
   });
 
-  it('does not count an unfinished enrollment as a verified factor', async () => {
+  it('identifies an unfinished enrollment without treating it as verified', async () => {
     setFactors([factor('unverified')]);
 
     expect(await loadStaffMfaState()).toEqual({
-      status: 'enrollment-required',
+      status: 'unfinished-enrollment',
       userId,
+      factors: [
+        {
+          id: factorId,
+          friendlyName: 'Staff authenticator',
+        },
+      ],
     });
   });
 
@@ -243,6 +249,52 @@ describe('loadStaffMfaState', () => {
 
     expect(await loadStaffMfaState()).toEqual({
       status: 'unavailable',
+    });
+  });
+
+  it('returns all unfinished TOTP factors without selecting one automatically', async () => {
+    const secondFactorId = '98000000-0000-4000-8000-000000000002';
+
+    setFactors([factor('unverified'), factor('unverified', 'totp', secondFactorId)]);
+
+    expect(await loadStaffMfaState()).toEqual({
+      status: 'unfinished-enrollment',
+      userId,
+      factors: [
+        {
+          id: factorId,
+          friendlyName: 'Staff authenticator',
+        },
+        {
+          id: secondFactorId,
+          friendlyName: 'Staff authenticator',
+        },
+      ],
+    });
+  });
+
+  it('prioritizes verified factors over unfinished enrollments', async () => {
+    const unfinishedFactorId = '98000000-0000-4000-8000-000000000002';
+
+    setFactors([factor('unverified', 'totp', unfinishedFactorId), factor('verified')]);
+
+    expect(await loadStaffMfaState()).toEqual({
+      status: 'verification-required',
+      userId,
+      factors: [
+        {
+          id: factorId,
+          friendlyName: 'Staff authenticator',
+        },
+      ],
+    });
+  });
+
+  it('does not offer new enrollment for an unsupported unfinished factor', async () => {
+    setFactors([factor('unverified', 'phone')]);
+
+    expect(await loadStaffMfaState()).toEqual({
+      status: 'unsupported-factor',
     });
   });
 });

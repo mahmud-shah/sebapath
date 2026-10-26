@@ -114,4 +114,19 @@ describe('StaffMfaSetupDetails', () => {
     expect(screen.getByRole('heading', { name: messages.heading })).toBeDefined();
     expect(screen.getByText(messages.privacy)).toBeDefined();
   });
+
+  it('renders the Supabase UTF-8 QR format with multiline SVG content', () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">\n' +
+      '<path fill="#000000" d="M0 0h10v10H0z"/>\n' +
+      '</svg>';
+
+    render(
+      <StaffMfaSetupDetails qrCode={`data:image/svg+xml;utf-8,${svg}`} secret="JBSWY3DPEHPK3PXP" />,
+    );
+
+    expect(screen.getByRole('img').getAttribute('src')).toBe(
+      `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    );
+  });
 });

@@ -10,6 +10,9 @@ import { getStaffMfaMessages } from '@/shared/i18n/get-staff-mfa-messages';
 import { verifyStaffMfa } from '../services/verify-staff-mfa';
 import type { StaffMfaFactor } from '../types/staff-mfa-state';
 import { StaffMfaChallenge } from './StaffMfaChallenge';
+import { getStaffRecoveryMessages } from '@/shared/i18n/get-staff-recovery-messages';
+
+import { removeUnfinishedStaffMfa } from '../services/remove-unfinished-staff-mfa';
 
 const preferences = vi.hoisted(() => ({
   locale: 'en' as 'bn' | 'en',
@@ -23,7 +26,12 @@ vi.mock('../services/verify-staff-mfa', () => ({
   verifyStaffMfa: vi.fn(),
 }));
 
+vi.mock('../services/remove-unfinished-staff-mfa', () => ({
+  removeUnfinishedStaffMfa: vi.fn(),
+}));
+
 const verifyMock = vi.mocked(verifyStaffMfa);
+const recoveryMock = vi.mocked(removeUnfinishedStaffMfa);
 
 const userId = '98000000-0000-4000-8000-000000000001';
 const otherUserId = '98000000-0000-4000-8000-000000000002';
@@ -45,6 +53,8 @@ describe('StaffMfaChallenge', () => {
     preferences.locale = 'en';
     verifyMock.mockReset();
     verifyMock.mockResolvedValue({ status: 'verified' });
+    recoveryMock.mockReset();
+    recoveryMock.mockResolvedValue({ status: 'removed' });
   });
 
   afterEach(() => {
@@ -213,5 +223,119 @@ describe('StaffMfaChallenge', () => {
 
     expect(screen.queryByRole('combobox')).toBeNull();
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
+  });
+
+  it.each(['bn', 'en'] as const)(
+    'requires confirmation before discarding setup in %s',
+    async (locale) => {
+      preferences.locale = locale;
+      const user = userEvent.setup();
+      const messages = getStaffRecoveryMessages(locale);
+      const onCheckState = vi.fn();
+
+      render(
+        <StaffMfaChallenge
+          userId={userId}
+          factors={factors}
+          unfinished
+          onVerified={vi.fn()}
+          onCheckState={onCheckState}
+        />,
+      );
+
+      await user.selectOptions(screen.getByRole('combobox'), secondFactor.id);
+      await user.click(screen.getByRole('button', { name: messages.restart }));
+
+      expect(recoveryMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(screen.getByText(messages.description)).toBeDefined();
+
+      await user.click(screen.getByRole('button', { name: messages.confirm }));
+
+      expect(await screen.findByText(messages.removedTitle)).toBeDefined();
+      expect(recoveryMock).toHaveBeenCalledExactlyOnceWith({
+        userId,
+        factorId: secondFactor.id,
+      });
+      expect(onCheckState).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('cancels recovery without removing a factor and restores focus', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffRecoveryMessages('en');
+
+    render(
+      <StaffMfaChallenge
+        userId={userId}
+        factors={[firstFactor]}
+        unfinished
+        onVerified={vi.fn()}
+        onCheckState={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: messages.restart }));
+    await user.click(screen.getByRole('button', { name: messages.cancel }));
+
+    expect(recoveryMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: messages.restart }));
+  });
+
+  it('does not offer recovery for verified authenticators', () => {
+    render(
+      <StaffMfaChallenge
+        userId={userId}
+        factors={[firstFactor]}
+        unfinished={false}
+        onVerified={vi.fn()}
+        onCheckState={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', {
+        name: getStaffRecoveryMessages('en').restart,
+      }),
+    ).toBeNull();
+
+    expect(recoveryMock).not.toHaveBeenCalled();
+  });
+
+  it('requires a state check after an uncertain removal result', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffRecoveryMessages('en');
+    const onCheckState = vi.fn();
+
+    recoveryMock.mockResolvedValue({
+      status: 'error',
+      kind: 'unavailable',
+    });
+
+    render(
+      <StaffMfaChallenge
+        userId={userId}
+        factors={[firstFactor]}
+        unfinished
+        onVerified={vi.fn()}
+        onCheckState={onCheckState}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: messages.restart }));
+    await user.click(screen.getByRole('button', { name: messages.confirm }));
+
+    expect(await screen.findByText(messages.unavailable)).toBeDefined();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: messages.confirm })).toBeNull();
+
+    expect(onCheckState).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: messages.checkState }));
+
+    expect(onCheckState).toHaveBeenCalledTimes(1);
+    expect(recoveryMock).toHaveBeenCalledTimes(1);
   });
 });

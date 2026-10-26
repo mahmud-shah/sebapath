@@ -20,7 +20,18 @@ export function StaffMfaSetupDetails({ qrCode, secret }: StaffMfaSetupDetailsPro
   const headingId = useId();
   const keyId = useId();
 
-  const hasQrCode = /^data:image\/svg\+xml(?:;charset=utf-8)?(?:;base64)?,.+$/i.test(qrCode);
+  const hasQrCode = /^data:image\/svg\+xml(?:;(?:charset=)?utf-8)?(?:;base64)?,[\s\S]+$/i.test(
+    qrCode,
+  );
+
+  const separatorIndex = qrCode.indexOf(',');
+  const qrPayload = qrCode.slice(separatorIndex + 1);
+
+  const imageSource =
+    hasQrCode && qrPayload.trimStart().startsWith('<')
+      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrPayload)}`
+      : qrCode;
+
   const hasSecret = /^[A-Z2-7]+=*$/i.test(secret);
 
   if (!hasQrCode || !hasSecret) {
@@ -42,7 +53,7 @@ export function StaffMfaSetupDetails({ qrCode, secret }: StaffMfaSetupDetailsPro
           {/* The enrollment QR is a private data URI and must not use an image optimizer. */}
 
           <img
-            src={qrCode}
+            src={imageSource}
             alt={messages.qrAlt}
             width={256}
             height={256}

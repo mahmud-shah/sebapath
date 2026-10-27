@@ -17,6 +17,7 @@ import styles from './StaffAuthPage.module.css';
 import { StaffMfaChallenge } from './StaffMfaChallenge';
 import { StaffMfaEnrollment } from './StaffMfaEnrollment';
 import { StaffSignInForm } from './StaffSignInForm';
+import { StaffAccessStatus } from './StaffAccessStatus';
 
 export function StaffAuthPage() {
   const { messages } = usePreferences();
@@ -157,13 +158,7 @@ function StaffAuthContent({ state, onReload }: StaffAuthPanelProps) {
       );
 
     case 'mfa-verified':
-      return (
-        <StaffFeedback
-          title={messages.verifiedTitle}
-          description={messages.verifiedDescription}
-          onRetry={onReload}
-        />
-      );
+      return <StaffAccessStatus userId={state.userId} onCheckState={onReload} />;
 
     case 'unsupported-factor':
       return (

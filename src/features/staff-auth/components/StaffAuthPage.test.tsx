@@ -11,6 +11,10 @@ import { signOutStaff } from '../services/sign-out-staff';
 import type { StaffAuthState } from '../types/staff-auth-state';
 import type { StaffSignOutResult } from '../types/staff-sign-out-result';
 import { StaffAuthPage } from './StaffAuthPage';
+import { getStaffAccessMessages } from '@/shared/i18n/get-staff-access-messages';
+
+import { fetchStaffAccess } from '../services/fetch-staff-access';
+import type { StaffAccessResult } from '../types/staff-access-result';
 
 const auth = vi.hoisted(() => ({
   state: { status: 'loading' } as StaffAuthState,
@@ -76,7 +80,12 @@ vi.mock('./StaffMfaChallenge', () => ({
   ),
 }));
 
+vi.mock('../services/fetch-staff-access', () => ({
+  fetchStaffAccess: vi.fn(),
+}));
+
 const signOutMock = vi.mocked(signOutStaff);
+const accessMock = vi.mocked(fetchStaffAccess);
 const messages = getStaffPageMessages('en');
 const userId = '98000000-0000-4000-8000-000000000001';
 
@@ -86,6 +95,16 @@ describe('StaffAuthPage', () => {
     auth.reload.mockReset();
     signOutMock.mockReset();
     signOutMock.mockResolvedValue({ status: 'signed-out' });
+
+    accessMock.mockReset();
+    accessMock.mockResolvedValue({
+      status: 'resolved',
+      access: {
+        user_id: userId,
+        role: 'none',
+        hospital_ids: [],
+      },
+    });
   });
 
   afterEach(() => {
@@ -160,13 +179,18 @@ describe('StaffAuthPage', () => {
     expect(auth.reload).toHaveBeenCalledTimes(1);
   });
 
-  it('does not describe MFA verification as administrative authorization', () => {
+  it('checks administrative access after MFA verification', async () => {
     auth.state = { status: 'mfa-verified', userId };
 
     render(<StaffAuthPage />);
 
-    expect(screen.getByRole('heading', { name: messages.verifiedTitle })).toBeDefined();
-    expect(screen.getByText(messages.verifiedDescription)).toBeDefined();
+    expect(
+      await screen.findByRole('heading', {
+        name: getStaffAccessMessages('en').noneTitle,
+      }),
+    ).toBeDefined();
+
+    expect(accessMock).toHaveBeenCalledWith(userId, expect.any(AbortSignal));
   });
 
   it('removes enrollment while signing out and reloads after success', async () => {
@@ -247,5 +271,82 @@ describe('StaffAuthPage', () => {
 
     expect(auth.reload).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Complete sign-in' })).toBeDefined();
+  });
+
+  it('does not request administrative access before MFA verification', () => {
+    auth.state = {
+      status: 'verification-required',
+      userId,
+      factors: [],
+    };
+
+    render(<StaffAuthPage />);
+
+    expect(screen.getByText('Existing challenge')).toBeDefined();
+    expect(accessMock).not.toHaveBeenCalled();
+  });
+
+  it('connects access rechecking to authentication reload', async () => {
+    const user = userEvent.setup();
+    auth.state = { status: 'mfa-verified', userId };
+    accessMock.mockResolvedValue({ status: 'unavailable' });
+
+    render(<StaffAuthPage />);
+
+    await screen.findByRole('heading', {
+      name: getStaffAccessMessages('en').unavailableTitle,
+    });
+
+    await user.click(
+      screen.getByRole('button', {
+        name: getStaffAccessMessages('en').checkAgain,
+      }),
+    );
+
+    expect(auth.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels access loading when sign-out begins', async () => {
+    const user = userEvent.setup();
+    let completeAccess: ((result: StaffAccessResult) => void) | undefined;
+
+    auth.state = { status: 'mfa-verified', userId };
+
+    accessMock.mockImplementation(
+      () =>
+        new Promise<StaffAccessResult>((resolve) => {
+          completeAccess = resolve;
+        }),
+    );
+
+    signOutMock.mockReturnValue(new Promise<StaffSignOutResult>(() => {}));
+
+    render(<StaffAuthPage />);
+
+    const signal = accessMock.mock.calls[0]?.[1];
+    expect(signal?.aborted).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: messages.signOut }));
+
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => {
+      completeAccess?.({
+        status: 'resolved',
+        access: {
+          user_id: userId,
+          role: 'super-admin',
+          hospital_ids: [],
+        },
+      });
+    });
+
+    expect(screen.getByRole('heading', { name: messages.signingOutTitle })).toBeDefined();
+
+    expect(
+      screen.queryByRole('heading', {
+        name: getStaffAccessMessages('en').superTitle,
+      }),
+    ).toBeNull();
   });
 });

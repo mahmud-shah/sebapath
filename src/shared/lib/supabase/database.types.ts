@@ -634,6 +634,15 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      set_hospital_admin_status: {
+        Args: {
+          p_hospital_id: string;
+          p_user_id: string;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
+        };
+        Returns: number;
+      };
       submit_broker_report: {
         Args: { p_category: string; p_hospital_id: string; p_room_id?: string };
         Returns: string;

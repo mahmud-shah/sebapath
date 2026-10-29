@@ -146,6 +146,7 @@ export type Database = {
           created_at: string;
           hospital_id: string;
           is_active: boolean;
+          revision: number;
           updated_at: string;
           user_id: string;
         };
@@ -153,6 +154,7 @@ export type Database = {
           created_at?: string;
           hospital_id: string;
           is_active?: boolean;
+          revision?: number;
           updated_at?: string;
           user_id: string;
         };
@@ -160,6 +162,7 @@ export type Database = {
           created_at?: string;
           hospital_id?: string;
           is_active?: boolean;
+          revision?: number;
           updated_at?: string;
           user_id?: string;
         };
@@ -630,6 +633,13 @@ export type Database = {
     };
 
     Functions: {
+      get_hospital_admin_membership: {
+        Args: {
+          p_hospital_id: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_access: {
         Args: Record<PropertyKey, never>;
         Returns: Json;

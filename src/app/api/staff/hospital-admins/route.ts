@@ -6,6 +6,9 @@ import { hospitalAdminChangeSchema } from '@/features/staff-admin/utils/hospital
 import { staffApiConfig } from '@/shared/config/staff-api';
 import { readLimitedJson } from '@/shared/lib/http/read-limited-json';
 import { RequestBodyError } from '@/shared/lib/http/request-body-error';
+import { loadHospitalAdminMembership } from '@/features/staff-admin/services/load-hospital-admin-membership';
+import type { HospitalAdminMembershipResult } from '@/features/staff-admin/types/hospital-admin-membership-result';
+import { hospitalAdminMembershipQuerySchema } from '@/features/staff-admin/utils/hospital-admin-membership.schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,4 +128,81 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   return finish(createChangeResponse(result));
+}
+function createMembershipResponse(result: HospitalAdminMembershipResult): NextResponse {
+  switch (result.status) {
+    case 'resolved':
+      return NextResponse.json({ data: result.data });
+
+    case 'invalid':
+      return errorResponse('INVALID_MEMBERSHIP_QUERY', 400);
+
+    case 'signed-out':
+      return errorResponse('AUTHENTICATION_REQUIRED', 401);
+
+    case 'mfa-required':
+      return errorResponse('MFA_REQUIRED', 403);
+
+    case 'account-unavailable':
+      return errorResponse('STAFF_ACCOUNT_UNAVAILABLE', 403);
+
+    case 'forbidden':
+      return errorResponse('SUPER_ADMIN_REQUIRED', 403);
+
+    case 'hospital-not-found':
+      return errorResponse('HOSPITAL_NOT_FOUND', 404);
+
+    case 'unavailable':
+      return errorResponse('MEMBERSHIP_LOOKUP_UNAVAILABLE', 503);
+  }
+}
+
+export async function GET(request: NextRequest): Promise<NextResponse> {
+  const pendingResponse = new NextResponse();
+  const finish = (response: NextResponse) => finalizeResponse(response, pendingResponse);
+
+  const searchParams = request.nextUrl.searchParams;
+  const queryValues = Object.fromEntries(
+    [...new Set(searchParams.keys())].map((key) => {
+      const values = searchParams.getAll(key);
+
+      return [key, values.length === 1 ? values[0] : values];
+    }),
+  );
+
+  const query = hospitalAdminMembershipQuerySchema.safeParse(queryValues);
+
+  if (!query.success) {
+    return finish(errorResponse('INVALID_MEMBERSHIP_QUERY', 400));
+  }
+
+  let result: HospitalAdminMembershipResult;
+
+  try {
+    result = await loadHospitalAdminMembership(
+      {
+        getAll: () => request.cookies.getAll(),
+
+        setAll: (cookies, headers) => {
+          for (const { name, value, options } of cookies) {
+            request.cookies.set(name, value);
+            pendingResponse.cookies.set(name, value, options);
+          }
+
+          for (const name of ['Cache-Control', 'Expires', 'Pragma']) {
+            const value = headers[name];
+
+            if (value !== undefined) {
+              pendingResponse.headers.set(name, value);
+            }
+          }
+        },
+      },
+      query.data,
+    );
+  } catch {
+    result = { status: 'unavailable' };
+  }
+
+  return finish(createMembershipResponse(result));
 }

@@ -11,6 +11,10 @@ vi.mock('@/features/staff-admin/services/change-hospital-admin', () => ({
   changeHospitalAdmin: vi.fn(),
 }));
 
+vi.mock('@/features/staff-admin/services/load-hospital-admin-membership', () => ({
+  loadHospitalAdminMembership: vi.fn(),
+}));
+
 const serviceMock = vi.mocked(changeHospitalAdmin);
 const origin = 'http://localhost:3001';
 const url = `${origin}${staffApiConfig.hospitalAdminPath}`;

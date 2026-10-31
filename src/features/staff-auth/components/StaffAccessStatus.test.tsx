@@ -91,6 +91,7 @@ describe('StaffAccessStatus', () => {
 
     expect(await screen.findByRole('heading', { name: messages.hospitalTitle })).toBeDefined();
     expect(screen.getByText(`${messages.hospitalCount} 1`)).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Look up assignment' })).toBeNull();
   });
 
   it('displays super administrator access', async () => {
@@ -110,6 +111,7 @@ describe('StaffAccessStatus', () => {
         name: getStaffAccessMessages('en').superTitle,
       }),
     ).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Look up assignment' })).toBeDefined();
   });
 
   it.each([

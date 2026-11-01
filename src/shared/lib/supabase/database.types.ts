@@ -644,6 +644,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      get_staff_hospitals: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       set_hospital_admin_status: {
         Args: {
           p_hospital_id: string;

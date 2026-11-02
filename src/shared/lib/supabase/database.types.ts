@@ -106,6 +106,7 @@ export type Database = {
           department_id: string;
           hospital_id: string;
           is_active: boolean;
+          revision: number;
           name_bn: string;
           name_en: string;
           slug: string;
@@ -116,6 +117,7 @@ export type Database = {
           department_id?: string;
           hospital_id: string;
           is_active?: boolean;
+          revision?: number;
           name_bn: string;
           name_en: string;
           slug: string;
@@ -126,6 +128,7 @@ export type Database = {
           department_id?: string;
           hospital_id?: string;
           is_active?: boolean;
+          revision?: number;
           name_bn?: string;
           name_en?: string;
           slug?: string;

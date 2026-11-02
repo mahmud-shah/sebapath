@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { HospitalAdminManagement } from '@/features/staff-admin/components/HospitalAdminManagement';
+import { StaffHospitalList } from '@/features/staff-hospitals/components/StaffHospitalList';
 
 import { getStaffAccessMessages } from '@/shared/i18n/get-staff-access-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -124,6 +125,11 @@ function StaffAccessStatusContent({ userId, onCheckState }: StaffAccessStatusPro
         <Button variant="secondary" onClick={onCheckState}>
           {messages.checkAgain}
         </Button>
+      ) : null}
+
+      {state.status === 'resolved' &&
+      (state.access.role === 'hospital-admin' || state.access.role === 'super-admin') ? (
+        <StaffHospitalList userId={userId} onCheckState={onCheckState} />
       ) : null}
       {state.status === 'resolved' && state.access.role === 'super-admin' ? (
         <HospitalAdminManagement onCheckState={onCheckState} />

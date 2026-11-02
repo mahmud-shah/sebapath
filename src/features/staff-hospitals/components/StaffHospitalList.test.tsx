@@ -1,0 +1,249 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
+import type { Locale } from '@/shared/i18n/types';
+
+import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
+import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
+import { StaffHospitalList } from './StaffHospitalList';
+
+const preferences = vi.hoisted(() => ({
+  locale: 'en' as Locale,
+}));
+
+vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
+  usePreferences: () => preferences,
+}));
+
+vi.mock('../services/fetch-staff-hospitals', () => ({
+  fetchStaffHospitals: vi.fn(),
+}));
+
+const fetchMock = vi.mocked(fetchStaffHospitals);
+const userId = 'a8000000-0000-4000-8000-000000000001';
+const otherUserId = 'a8000000-0000-4000-8000-000000000002';
+
+function resolved(id = userId): StaffHospitalsResult {
+  return {
+    status: 'resolved',
+    data: {
+      user_id: id,
+      hospitals: [
+        {
+          hospital_id: 'a0000000-0000-4000-8000-000000000001',
+          name_bn: 'ডেমো হাসপাতাল',
+          name_en: 'Demo Hospital',
+          is_demo: true,
+          is_active: false,
+        },
+      ],
+    },
+  };
+}
+
+describe('StaffHospitalList', () => {
+  beforeEach(() => {
+    preferences.locale = 'en';
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(resolved());
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('shows loading while the request is pending', () => {
+    fetchMock.mockReturnValue(new Promise<StaffHospitalsResult>(() => {}));
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
+    expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith(userId, expect.any(AbortSignal));
+  });
+
+  it.each(['bn', 'en'] as const)('shows hospital names and status in %s', async (locale) => {
+    preferences.locale = locale;
+    const messages = getStaffHospitalsMessages(locale);
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    const name = locale === 'bn' ? 'ডেমো হাসপাতাল' : 'Demo Hospital';
+
+    expect(await screen.findByRole('heading', { name, level: 3 })).toBeDefined();
+    expect(screen.getByText(messages.inactive)).toBeDefined();
+    expect(screen.getByText(messages.demo)).toBeDefined();
+    expect(screen.getByText(messages.demoDescription)).toBeDefined();
+    expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('false');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('shows active non-demo hospitals without a demo warning', async () => {
+    fetchMock.mockResolvedValue({
+      status: 'resolved',
+      data: {
+        user_id: userId,
+        hospitals: [
+          {
+            hospital_id: 'a0000000-0000-4000-8000-000000000001',
+            name_bn: 'হাসপাতাল',
+            name_en: 'Hospital',
+            is_demo: false,
+            is_active: true,
+          },
+        ],
+      },
+    });
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    expect(await screen.findByText(getStaffHospitalsMessages('en').active)).toBeDefined();
+    expect(screen.queryByText(getStaffHospitalsMessages('en').demo)).toBeNull();
+  });
+
+  it('shows the empty state', async () => {
+    fetchMock.mockResolvedValue({
+      status: 'resolved',
+      data: { user_id: userId, hospitals: [] },
+    });
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    expect(await screen.findByText(getStaffHospitalsMessages('en').empty)).toBeDefined();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it('retries a failed request only after the user clicks reload', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffHospitalsMessages('en');
+
+    fetchMock.mockResolvedValueOnce({ status: 'unavailable' });
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    await screen.findByText(messages.unavailable);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: messages.retry }));
+
+    expect(await screen.findByRole('heading', { name: 'Demo Hospital' })).toBeDefined();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['signed-out', 'mfa-required', 'account-unavailable', 'forbidden'] as const)(
+    'offers an account recheck for %s',
+    async (status) => {
+      const user = userEvent.setup();
+      const onCheckState = vi.fn();
+      const messages = getStaffHospitalsMessages('en');
+      fetchMock.mockResolvedValue({ status });
+
+      render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+      expect(await screen.findByText(messages[status])).toBeDefined();
+      expect(screen.queryByRole('list')).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: messages.checkAccess }));
+
+      expect(onCheckState).toHaveBeenCalledOnce();
+      expect(fetchMock).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('handles an unexpected rejection', async () => {
+    fetchMock.mockRejectedValue(new Error('Network failure'));
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    expect(await screen.findByText(getStaffHospitalsMessages('en').unavailable)).toBeDefined();
+  });
+
+  it('switches language without requesting hospitals again', async () => {
+    const onCheckState = vi.fn();
+    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+    await screen.findByRole('heading', { name: 'Demo Hospital' });
+
+    preferences.locale = 'bn';
+    rerender(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+    expect(screen.getByRole('heading', { name: 'ডেমো হাসপাতাল' })).toBeDefined();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('cancels on unmount and ignores a late response', async () => {
+    let complete: ((result: StaffHospitalsResult) => void) | undefined;
+
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<StaffHospitalsResult>((resolve) => {
+          complete = resolve;
+        }),
+    );
+
+    const { unmount } = render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    const signal = fetchMock.mock.calls[0]?.[1];
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => {
+      complete?.(resolved());
+    });
+
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('ignores a previous account response after switching accounts', async () => {
+    let completeOld: ((result: StaffHospitalsResult) => void) | undefined;
+
+    fetchMock
+      .mockImplementationOnce(
+        () =>
+          new Promise<StaffHospitalsResult>((resolve) => {
+            completeOld = resolve;
+          }),
+      )
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: { user_id: otherUserId, hospitals: [] },
+      });
+
+    const onCheckState = vi.fn();
+    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+    const oldSignal = fetchMock.mock.calls[0]?.[1];
+
+    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+
+    expect(oldSignal?.aborted).toBe(true);
+    await screen.findByText(getStaffHospitalsMessages('en').empty);
+
+    await act(async () => {
+      completeOld?.(resolved());
+    });
+
+    expect(screen.queryByRole('heading', { name: 'Demo Hospital' })).toBeNull();
+    expect(fetchMock).toHaveBeenLastCalledWith(otherUserId, expect.any(AbortSignal));
+  });
+
+  it('immediately removes loaded hospital data when the account changes', async () => {
+    const onCheckState = vi.fn();
+    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+    await screen.findByRole('heading', { name: 'Demo Hospital' });
+
+    fetchMock.mockReturnValue(new Promise<StaffHospitalsResult>(() => {}));
+
+    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+
+    expect(screen.queryByRole('heading', { name: 'Demo Hospital' })).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
+  });
+});

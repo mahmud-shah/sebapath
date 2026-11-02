@@ -23,6 +23,12 @@ vi.mock('../services/fetch-staff-access', () => ({
   fetchStaffAccess: vi.fn(),
 }));
 
+vi.mock('@/features/staff-hospitals/components/StaffHospitalList', () => ({
+  StaffHospitalList: ({ userId }: { userId: string }) => (
+    <div data-testid="staff-hospital-list">{userId}</div>
+  ),
+}));
+
 const accessMock = vi.mocked(fetchStaffAccess);
 const userId = '98000000-0000-4000-8000-000000000001';
 const otherUserId = '98000000-0000-4000-8000-000000000002';
@@ -61,6 +67,7 @@ describe('StaffAccessStatus', () => {
     ).toBeDefined();
     expect(screen.queryByRole('button')).toBeNull();
     expect(accessMock).toHaveBeenCalledWith(userId, expect.any(AbortSignal));
+    expect(screen.queryByTestId('staff-hospital-list')).toBeNull();
   });
 
   it.each(['bn', 'en'] as const)('explains missing administrative access in %s', async (locale) => {
@@ -73,6 +80,7 @@ describe('StaffAccessStatus', () => {
     expect(await screen.findByRole('heading', { name: messages.noneTitle })).toBeDefined();
     expect(screen.getByText(messages.noneDescription)).toBeDefined();
     expect(screen.queryByRole('heading', { name: messages.superTitle })).toBeNull();
+    expect(screen.queryByTestId('staff-hospital-list')).toBeNull();
   });
 
   it('displays hospital administrator access and the assignment count', async () => {
@@ -92,6 +100,7 @@ describe('StaffAccessStatus', () => {
     expect(await screen.findByRole('heading', { name: messages.hospitalTitle })).toBeDefined();
     expect(screen.getByText(`${messages.hospitalCount} 1`)).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Look up assignment' })).toBeNull();
+    expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
   });
 
   it('displays super administrator access', async () => {
@@ -112,6 +121,7 @@ describe('StaffAccessStatus', () => {
       }),
     ).toBeDefined();
     expect(screen.getByRole('button', { name: 'Look up assignment' })).toBeDefined();
+    expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
   });
 
   it.each([

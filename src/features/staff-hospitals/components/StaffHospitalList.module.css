@@ -1,0 +1,69 @@
+.section {
+  min-width: 0;
+  margin-top: var(--space-8);
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.8;
+}
+
+.feedback {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.feedback:empty {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hospital {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.8;
+}
+
+.secondaryName {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.label {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-muted);
+  font-size: var(--font-size-small);
+}
+
+.demoDescription {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

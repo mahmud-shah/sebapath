@@ -194,3 +194,4 @@ Current checklist: [Phase 6](docs/phase-6-checklist.md).
 - [Design system](docs/design-system.md)
 - [Hospital directory and search](docs/patient-directory.md)
 - [Test details and reporting](docs/test-details.md)
+- [Test planning and sharing](docs/test-planning.md)

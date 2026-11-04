@@ -125,14 +125,14 @@ begin
     select 1 from public.broker_reports
   ), 'AAL1 exposed private reports.';
 
-  update public.departments
-  set name_en = 'Unauthorized update'
-  where department_id = '92000000-0000-4000-8000-000000000751';
-
-  get diagnostics affected = row_count;
-
-  assert affected = 0,
-    'AAL1 unexpectedly updated public hospital content.';
+  begin
+    update public.departments
+    set name_en = 'Unauthorized update'
+    where department_id = '92000000-0000-4000-8000-000000000751';
+    raise exception 'Direct department update unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 end;
 $$;
 
@@ -167,15 +167,17 @@ begin
     )
   ) = 2, 'Super Admin must see both fixture hospitals.';
 
-  update public.departments
-  set name_en = 'Reviewed by Super Admin'
-  where department_id in (
-    '92000000-0000-4000-8000-000000000751',
-    '92000000-0000-4000-8000-000000000752'
-  );
-
-  get diagnostics affected = row_count;
-  assert affected = 2, 'Super Admin must update both fixture departments.';
+  begin
+    update public.departments
+    set name_en = 'Reviewed by Super Admin'
+    where department_id in (
+      '92000000-0000-4000-8000-000000000751',
+      '92000000-0000-4000-8000-000000000752'
+    );
+    raise exception 'Direct department update unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 
   update public.broker_reports
   set status = 'reviewed'
@@ -187,26 +189,33 @@ begin
   get diagnostics affected = row_count;
   assert affected = 2, 'Super Admin must review both fixture reports.';
 
-  insert into public.departments (
-    department_id,
-    hospital_id,
-    slug,
-    name_bn,
-    name_en
-  )
-  values (
-    '92000000-0000-4000-8000-000000000753',
-    '91000000-0000-4000-8000-000000000752',
-    'phase-7-temporary-department',
-    'অস্থায়ী বিভাগ',
-    'Temporary department'
-  );
+  begin
+    insert into public.departments (
+      department_id,
+      hospital_id,
+      slug,
+      name_bn,
+      name_en
+    )
+    values (
+      '92000000-0000-4000-8000-000000000753',
+      '91000000-0000-4000-8000-000000000752',
+      'phase-7-temporary-department',
+      'অস্থায়ী বিভাগ',
+      'Temporary department'
+    );
+    raise exception 'Direct department insertion unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 
-  delete from public.departments
-  where department_id = '92000000-0000-4000-8000-000000000753';
-
-  get diagnostics affected = row_count;
-  assert affected = 1, 'Super Admin could not delete the temporary department.';
+  begin
+    delete from public.departments
+    where department_id = '92000000-0000-4000-8000-000000000752';
+    raise exception 'Direct department deletion unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 end;
 $$;
 
@@ -233,15 +242,17 @@ begin
     where hospital_id = '91000000-0000-4000-8000-000000000752'
   ), 'Hospital admin can see an unassigned inactive hospital.';
 
-  update public.departments
-  set name_en = 'Reviewed by hospital admin'
-  where department_id in (
-    '92000000-0000-4000-8000-000000000751',
-    '92000000-0000-4000-8000-000000000752'
-  );
-
-  get diagnostics affected = row_count;
-  assert affected = 1, 'Hospital admin updated outside their assignment.';
+  begin
+    update public.departments
+    set name_en = 'Reviewed by hospital admin'
+    where department_id in (
+      '92000000-0000-4000-8000-000000000751',
+      '92000000-0000-4000-8000-000000000752'
+    );
+    raise exception 'Direct department update unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 
   update public.broker_reports
   set status = 'closed'
@@ -301,12 +312,14 @@ begin
     select 1 from public.broker_reports
   ), 'Revoked Super Admin retained report access.';
 
-  update public.departments
-  set name_en = 'Revoked update'
-  where department_id = '92000000-0000-4000-8000-000000000751';
-
-  get diagnostics affected = row_count;
-  assert affected = 0, 'Revoked Super Admin updated a department.';
+  begin
+    update public.departments
+    set name_en = 'Revoked update'
+    where department_id = '92000000-0000-4000-8000-000000000751';
+    raise exception 'Direct department update unexpectedly succeeded.';
+  exception
+    when insufficient_privilege then null;
+  end;
 end;
 $$;
 

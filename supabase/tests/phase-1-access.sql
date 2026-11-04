@@ -288,20 +288,25 @@ BEGIN
     FROM public.broker_reports
   ), 'Report visibility is not restricted to the assigned hospital.';
 
-  INSERT INTO public.departments (
-    department_id,
-    hospital_id,
-    slug,
-    name_bn,
-    name_en
-  )
-  VALUES (
-    '92000000-0000-4000-8000-000000000003',
-    '91000000-0000-4000-8000-000000000001',
-    'admin-created-department',
-    'অ্যাডমিন পরীক্ষামূলক বিভাগ',
-    'Admin-created fixture department'
-  );
+  BEGIN
+    INSERT INTO public.departments (
+      department_id,
+      hospital_id,
+      slug,
+      name_bn,
+      name_en
+    )
+    VALUES (
+      '92000000-0000-4000-8000-000000000003',
+      '91000000-0000-4000-8000-000000000001',
+      'admin-created-department',
+      'অ্যাডমিন পরীক্ষামূলক বিভাগ',
+      'Admin-created fixture department'
+    );
+    RAISE EXCEPTION 'Direct department insertion unexpectedly succeeded.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 
   UPDATE public.tests
   SET name_en = 'Updated by assigned admin'
@@ -388,12 +393,22 @@ BEGIN
 
   ASSERT v_denied, 'The admin can change a test hospital identifier.';
 
-  DELETE FROM public.departments
-  WHERE department_id = '92000000-0000-4000-8000-000000000003';
+  BEGIN
+    UPDATE public.departments
+    SET name_en = 'Unauthorized direct update'
+    WHERE department_id = '92000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'Direct department update unexpectedly succeeded.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
-
-  ASSERT v_rows = 1, 'The admin cannot delete their unused department.';
+  BEGIN
+    DELETE FROM public.departments
+    WHERE department_id = '92000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'Direct department deletion unexpectedly succeeded.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 END;
 $admin_tests$;
 

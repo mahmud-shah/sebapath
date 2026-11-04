@@ -651,6 +651,18 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      save_staff_department: {
+        Args: {
+          p_hospital_id: string;
+          p_department_id: string | null;
+          p_slug: string;
+          p_name_bn: string;
+          p_name_en: string;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
       set_hospital_admin_status: {
         Args: {
           p_hospital_id: string;

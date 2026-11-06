@@ -4,4 +4,5 @@ export const staffApiConfig = {
   hospitalAdminPath: '/api/staff/hospital-admins',
   requestTimeoutMs: 15_000,
   mutationMaxBodyBytes: 2_048,
+  departmentsPath: '/api/staff/departments',
 } as const;

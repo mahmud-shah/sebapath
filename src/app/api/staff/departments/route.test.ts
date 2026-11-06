@@ -10,6 +10,10 @@ vi.mock('@/features/staff-departments/services/save-staff-department', () => ({
   saveStaffDepartment: vi.fn(),
 }));
 
+vi.mock('@/features/staff-departments/services/load-staff-departments', () => ({
+  loadStaffDepartments: vi.fn(),
+}));
+
 const save = vi.mocked(saveStaffDepartment);
 const origin = 'http://localhost:3001';
 const change = {

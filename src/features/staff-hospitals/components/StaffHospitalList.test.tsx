@@ -10,6 +10,8 @@ import type { Locale } from '@/shared/i18n/types';
 import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
 import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
 import { StaffHospitalList } from './StaffHospitalList';
+import { fetchStaffDepartments } from '@/features/staff-departments/services/fetch-staff-departments';
+import type { StaffDepartmentsResult } from '@/features/staff-departments/types/staff-departments-result';
 
 const preferences = vi.hoisted(() => ({
   locale: 'en' as Locale,
@@ -23,7 +25,12 @@ vi.mock('../services/fetch-staff-hospitals', () => ({
   fetchStaffHospitals: vi.fn(),
 }));
 
+vi.mock('@/features/staff-departments/services/fetch-staff-departments', () => ({
+  fetchStaffDepartments: vi.fn(),
+}));
+
 const fetchMock = vi.mocked(fetchStaffHospitals);
+const departmentsMock = vi.mocked(fetchStaffDepartments);
 const userId = 'a8000000-0000-4000-8000-000000000001';
 const otherUserId = 'a8000000-0000-4000-8000-000000000002';
 
@@ -50,6 +57,8 @@ describe('StaffHospitalList', () => {
     preferences.locale = 'en';
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(resolved());
+    departmentsMock.mockReset();
+    departmentsMock.mockReturnValue(new Promise<StaffDepartmentsResult>(() => {}));
   });
 
   afterEach(() => {
@@ -245,5 +254,107 @@ describe('StaffHospitalList', () => {
 
     expect(screen.queryByRole('heading', { name: 'Demo Hospital' })).toBeNull();
     expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
+  });
+  it('loads departments only after selection and cancels when closed', async () => {
+    const user = userEvent.setup();
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    const button = await screen.findByRole('button', {
+      name: 'View departments: Demo Hospital',
+    });
+
+    expect(departmentsMock).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    await user.click(button);
+
+    expect(departmentsMock).toHaveBeenCalledExactlyOnceWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
+      expect.any(AbortSignal),
+    );
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+
+    const signal = departmentsMock.mock.calls[0]?.[2];
+
+    await user.click(button);
+
+    expect(signal?.aborted).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
+  });
+
+  it('switches the selected hospital and cancels the previous department request', async () => {
+    const user = userEvent.setup();
+
+    fetchMock.mockResolvedValue({
+      status: 'resolved',
+      data: {
+        user_id: userId,
+        hospitals: [
+          {
+            hospital_id: 'a0000000-0000-4000-8000-000000000001',
+            name_bn: 'হাসপাতাল ক',
+            name_en: 'Hospital A',
+            is_demo: true,
+            is_active: true,
+          },
+          {
+            hospital_id: 'a0000000-0000-4000-8000-000000000002',
+            name_bn: 'হাসপাতাল খ',
+            name_en: 'Hospital B',
+            is_demo: true,
+            is_active: true,
+          },
+        ],
+      },
+    });
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    await user.click(await screen.findByRole('button', { name: 'View departments: Hospital A' }));
+
+    const oldSignal = departmentsMock.mock.calls[0]?.[2];
+
+    await user.click(screen.getByRole('button', { name: 'View departments: Hospital B' }));
+
+    expect(oldSignal?.aborted).toBe(true);
+    expect(departmentsMock).toHaveBeenLastCalledWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000002' },
+      expect.any(AbortSignal),
+    );
+    expect(screen.getAllByRole('heading', { name: 'Departments' })).toHaveLength(1);
+    expect(
+      screen
+        .getByRole('button', { name: 'View departments: Hospital A' })
+        .getAttribute('aria-expanded'),
+    ).toBe('false');
+  });
+
+  it('clears department selection and cancels its request when the account changes', async () => {
+    const user = userEvent.setup();
+    const onCheckState = vi.fn();
+
+    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'View departments: Demo Hospital' }),
+    );
+
+    const signal = departmentsMock.mock.calls[0]?.[2];
+    fetchMock.mockResolvedValue(resolved(otherUserId));
+
+    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+
+    const button = await screen.findByRole('button', {
+      name: 'View departments: Demo Hospital',
+    });
+
+    expect(signal?.aborted).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
+    expect(departmentsMock).toHaveBeenCalledTimes(1);
   });
 });

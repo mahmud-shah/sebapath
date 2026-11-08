@@ -9,6 +9,8 @@ import { Button } from '@/shared/ui/Button';
 import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
 import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
 import styles from './StaffHospitalList.module.css';
+import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
+import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 
 type Props = Readonly<{
   userId: string;
@@ -36,8 +38,11 @@ function StaffHospitalListContent({
 }: Props & Readonly<{ onRetry: () => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffHospitalsMessages(locale);
+  const departmentMessages = getStaffDepartmentsMessages(locale);
   const headingId = useId();
+  const departmentPanelId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -112,6 +117,37 @@ function StaffHospitalListContent({
 
               {hospital.is_demo ? (
                 <p className={styles.demoDescription}>{messages.demoDescription}</p>
+              ) : null}
+              <div className={styles.actions}>
+                <Button
+                  variant="secondary"
+                  aria-expanded={selectedHospitalId === hospital.hospital_id}
+                  aria-controls={
+                    selectedHospitalId === hospital.hospital_id ? departmentPanelId : undefined
+                  }
+                  aria-label={`${departmentMessages.show}: ${
+                    locale === 'bn' ? hospital.name_bn : hospital.name_en
+                  }`}
+                  onClick={() =>
+                    setSelectedHospitalId((current) =>
+                      current === hospital.hospital_id ? null : hospital.hospital_id,
+                    )
+                  }
+                >
+                  {selectedHospitalId === hospital.hospital_id
+                    ? departmentMessages.hide
+                    : departmentMessages.show}
+                </Button>
+              </div>
+
+              {selectedHospitalId === hospital.hospital_id ? (
+                <div id={departmentPanelId}>
+                  <StaffDepartmentList
+                    userId={userId}
+                    hospitalId={hospital.hospital_id}
+                    onCheckState={onCheckState}
+                  />
+                </div>
               ) : null}
             </li>
           ))}

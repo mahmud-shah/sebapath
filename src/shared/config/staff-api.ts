@@ -5,4 +5,6 @@ export const staffApiConfig = {
   requestTimeoutMs: 15_000,
   mutationMaxBodyBytes: 2_048,
   departmentsPath: '/api/staff/departments',
+  roomsPath: '/api/staff/rooms',
+  roomMutationMaxBodyBytes: 98_304,
 } as const;

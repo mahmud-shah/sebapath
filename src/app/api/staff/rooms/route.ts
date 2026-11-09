@@ -1,0 +1,114 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+import { saveStaffRoom } from '@/features/staff-rooms/services/save-staff-room';
+import type { StaffRoomSaveResult } from '@/features/staff-rooms/types/staff-room-save-result';
+import { staffRoomChangeSchema } from '@/features/staff-rooms/utils/staff-room.schema';
+import { staffApiConfig } from '@/shared/config/staff-api';
+import { readLimitedJson } from '@/shared/lib/http/read-limited-json';
+import { RequestBodyError } from '@/shared/lib/http/request-body-error';
+
+export const dynamic = 'force-dynamic';
+
+function errorResponse(code: string, status: number): NextResponse {
+  return NextResponse.json({ error: { code } }, { status });
+}
+
+function createSaveResponse(result: StaffRoomSaveResult): NextResponse {
+  switch (result.status) {
+    case 'saved':
+      return NextResponse.json({ data: result.data });
+    case 'invalid':
+      return errorResponse('INVALID_ROOM_CHANGE', 400);
+    case 'signed-out':
+      return errorResponse('AUTHENTICATION_REQUIRED', 401);
+    case 'mfa-required':
+      return errorResponse('MFA_REQUIRED', 403);
+    case 'account-unavailable':
+      return errorResponse('STAFF_ACCOUNT_UNAVAILABLE', 403);
+    case 'forbidden':
+      return errorResponse('HOSPITAL_ACCESS_REQUIRED', 403);
+    case 'conflict':
+      return errorResponse('ROOM_CHANGE_CONFLICT', 409);
+    case 'slug-conflict':
+      return errorResponse('ROOM_SLUG_CONFLICT', 409);
+    case 'hospital-not-found':
+      return errorResponse('HOSPITAL_NOT_FOUND', 404);
+    case 'department-not-found':
+      return errorResponse('DEPARTMENT_NOT_FOUND', 404);
+    case 'room-not-found':
+      return errorResponse('ROOM_NOT_FOUND', 404);
+    case 'revision-limit':
+      return errorResponse('ROOM_REVISION_LIMIT', 422);
+    case 'unavailable':
+      return errorResponse('ROOM_SAVE_UNAVAILABLE', 503);
+    case 'outcome-unknown':
+      return errorResponse('ROOM_SAVE_OUTCOME_UNKNOWN', 503);
+  }
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const pendingResponse = new NextResponse();
+
+  function finish(response: NextResponse): NextResponse {
+    for (const cookie of pendingResponse.cookies.getAll()) {
+      response.cookies.set(cookie);
+    }
+
+    response.headers.set(
+      'Cache-Control',
+      'private, no-cache, no-store, must-revalidate, max-age=0',
+    );
+    response.headers.set('Expires', '0');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Vary', 'Cookie, Origin, Sec-Fetch-Site');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+
+    return response;
+  }
+
+  const origin = request.headers.get('origin');
+  const fetchSite = request.headers.get('sec-fetch-site');
+
+  if (origin !== request.nextUrl.origin || (fetchSite !== null && fetchSite !== 'same-origin')) {
+    return finish(errorResponse('INVALID_REQUEST_ORIGIN', 403));
+  }
+
+  let input: unknown;
+
+  try {
+    input = await readLimitedJson(request, staffApiConfig.roomMutationMaxBodyBytes);
+  } catch (error: unknown) {
+    if (error instanceof RequestBodyError) {
+      return finish(errorResponse(error.code, error.status));
+    }
+
+    return finish(errorResponse('ROOM_SAVE_UNAVAILABLE', 503));
+  }
+
+  const parsed = staffRoomChangeSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return finish(errorResponse('INVALID_ROOM_CHANGE', 400));
+  }
+
+  let result: StaffRoomSaveResult;
+
+  try {
+    result = await saveStaffRoom(
+      {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookies) => {
+          for (const { name, value, options } of cookies) {
+            request.cookies.set(name, value);
+            pendingResponse.cookies.set(name, value, options);
+          }
+        },
+      },
+      parsed.data,
+    );
+  } catch {
+    result = { status: 'outcome-unknown' };
+  }
+
+  return finish(createSaveResponse(result));
+}

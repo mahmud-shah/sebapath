@@ -324,6 +324,7 @@ export type Database = {
           map_verified_at: string | null;
           name_bn: string;
           name_en: string;
+          revision: number;
           room_id: string;
           room_number: string;
           slug: string;
@@ -349,6 +350,7 @@ export type Database = {
           map_verified_at?: string | null;
           name_bn: string;
           name_en: string;
+          revision?: number;
           room_id?: string;
           room_number: string;
           slug: string;
@@ -374,6 +376,7 @@ export type Database = {
           map_verified_at?: string | null;
           name_bn?: string;
           name_en?: string;
+          revision?: number;
           room_id?: string;
           room_number?: string;
           slug?: string;

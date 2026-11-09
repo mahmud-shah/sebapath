@@ -59,12 +59,15 @@ export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestD
         ) : null}
 
         <TestPlanSelection
-          key={hospital.hospital_id}
+          key={`plan:${hospital.hospital_id}`}
           hospitalId={hospital.hospital_id}
           locale={locale}
         />
 
-        <HospitalTestSearch key={hospital.hospital_id} hospitalId={hospital.hospital_id}>
+        <HospitalTestSearch
+          key={`search:${hospital.hospital_id}`}
+          hospitalId={hospital.hospital_id}
+        >
           {directory.data.length > 0 ? (
             <ul className={styles.list}>
               {directory.data.map((test) => (

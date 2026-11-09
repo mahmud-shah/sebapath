@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { BrokerReportForm } from '@/features/reports/components/BrokerReportForm';
+import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 import { appConfig } from '@/shared/config/app';
 import { getLocalizedText } from '@/shared/i18n/get-localized-text';
 import { getTestDetailMessages } from '@/shared/i18n/get-test-detail-messages';
@@ -13,6 +14,7 @@ import { PreferencesControls } from '@/shared/ui/PreferencesControls';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicTestDetail } from '../types/public-test-detail';
+import styles from './TestDetail.module.css';
 import { TestHelplineDetails } from './TestHelplineDetails';
 import { TestItemsDetails } from './TestItemsDetails';
 import { TestLocationDetails } from './TestLocationDetails';
@@ -20,8 +22,6 @@ import { TestPaymentDetails } from './TestPaymentDetails';
 import { TestPreparationDetails } from './TestPreparationDetails';
 import { TestPriceDetails } from './TestPriceDetails';
 import { TestTimingDetails } from './TestTimingDetails';
-import styles from './TestDetail.module.css';
-import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 
 type HospitalTestDetailPageProps = Readonly<{
   test: PublicTestDetail;
@@ -88,7 +88,7 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
         ) : null}
 
         <TestPlanSelection
-          key={`${test.hospital_id}:${test.test_id}`}
+          key={`plan:${test.hospital_id}:${test.test_id}`}
           hospitalId={test.hospital_id}
           testId={test.test_id}
           locale={locale}
@@ -112,7 +112,7 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
         <TestHelplineDetails hospital={hospital} />
 
         <BrokerReportForm
-          key={`${test.hospital_id}:${test.test_id}`}
+          key={`report:${test.hospital_id}:${test.test_id}`}
           hospitalId={test.hospital_id}
           isDemo={hospital.is_demo}
           room={test.room}

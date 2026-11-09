@@ -55,3 +55,6 @@
   border-radius: var(--radius-small);
   font-size: var(--font-size-small);
 }
+.actions {
+  margin-top: var(--space-3);
+}

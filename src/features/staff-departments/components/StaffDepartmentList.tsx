@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { getStaffDepartmentEditorMessages } from '@/shared/i18n/get-staff-department-editor-messages';
 import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
 
 import { fetchStaffDepartments } from '../services/fetch-staff-departments';
+import type { StaffDepartment } from '../types/staff-department';
 import type { StaffDepartmentsResult } from '../types/staff-departments-result';
+import { StaffDepartmentEditor } from './StaffDepartmentEditor';
 import styles from './StaffDepartmentList.module.css';
 
 type Props = Readonly<{
@@ -38,8 +41,10 @@ function StaffDepartmentListContent({
 }: Props & Readonly<{ onRetry: () => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffDepartmentsMessages(locale);
+  const editorMessages = getStaffDepartmentEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const [editing, setEditing] = useState<StaffDepartment | null | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,7 +97,24 @@ function StaffDepartmentListContent({
         {feedback}
       </p>
 
-      {departments.length > 0 ? (
+      {editing === undefined && state.status === 'resolved' ? (
+        <Button variant="secondary" onClick={() => setEditing(null)}>
+          {editorMessages.create}
+        </Button>
+      ) : null}
+
+      {editing !== undefined && state.status === 'resolved' ? (
+        <StaffDepartmentEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          department={editing}
+          onCancel={() => setEditing(undefined)}
+          onReload={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
+      {editing === undefined && departments.length > 0 ? (
         <ul className={styles.list}>
           {departments.map((department) => (
             <li key={department.department_id} className={styles.department}>
@@ -107,6 +129,18 @@ function StaffDepartmentListContent({
               <span className={styles.label}>
                 {department.is_active ? messages.active : messages.inactive}
               </span>
+
+              <div className={styles.actions}>
+                <Button
+                  variant="secondary"
+                  aria-label={`${editorMessages.edit}: ${
+                    locale === 'bn' ? department.name_bn : department.name_en
+                  }`}
+                  onClick={() => setEditing(department)}
+                >
+                  {editorMessages.edit}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>

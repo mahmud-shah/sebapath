@@ -672,6 +672,33 @@ export type Database = {
         };
         Returns: Json;
       };
+      save_staff_room: {
+        Args: {
+          p_hospital_id: string;
+          p_room_id: string | null;
+          p_department_id: string | null;
+          p_slug: string;
+          p_name_bn: string;
+          p_name_en: string;
+          p_building_name_bn: string;
+          p_building_name_en: string;
+          p_floor_number: number;
+          p_floor_label_bn: string;
+          p_floor_label_en: string;
+          p_room_number: string;
+          p_landmark_bn: string | null;
+          p_landmark_en: string | null;
+          p_directions_bn: string | null;
+          p_directions_en: string | null;
+          p_is_active: boolean;
+          p_map_latitude: number | null;
+          p_map_longitude: number | null;
+          p_map_target_type: string | null;
+          p_map_verified_at: string | null;
+          p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
       set_hospital_admin_status: {
         Args: {
           p_hospital_id: string;

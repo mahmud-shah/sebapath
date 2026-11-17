@@ -1,5 +1,3 @@
-# X:/sebapath/.gitignore - Keep dependencies, generated output and credentials out of Git.
-
 # Installed dependencies
 node_modules/
 

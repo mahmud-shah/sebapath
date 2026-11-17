@@ -58,14 +58,6 @@ const matchingResults: SearchResults = {
   },
 };
 
-// function renderSearch() {
-//   return render(
-//     <HospitalTestSearch hospitalId={hospitalId}>
-//       <p>Directory content</p>
-//     </HospitalTestSearch>,
-//   );
-// }
-
 function renderSearch() {
   return render(
     <TestPlanProvider>

@@ -2,12 +2,15 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { getStaffRoomEditorMessages } from '@/shared/i18n/get-staff-room-editor-messages';
 import { getStaffRoomsMessages } from '@/shared/i18n/get-staff-rooms-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
 
 import { fetchStaffRooms } from '../services/fetch-staff-rooms';
+import type { StaffRoom } from '../types/staff-room';
 import type { StaffRoomsResult } from '../types/staff-rooms-result';
+import { StaffRoomEditor } from './StaffRoomEditor';
 import styles from './StaffRoomList.module.css';
 
 type Props = Readonly<{
@@ -38,8 +41,10 @@ function StaffRoomListContent({
 }: Props & Readonly<{ onRetry: () => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffRoomsMessages(locale);
+  const editorMessages = getStaffRoomEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const [editing, setEditing] = useState<StaffRoom | null | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,7 +97,24 @@ function StaffRoomListContent({
         {feedback}
       </p>
 
-      {rooms.length > 0 ? (
+      {editing === undefined && state.status === 'resolved' ? (
+        <Button variant="secondary" onClick={() => setEditing(null)}>
+          {editorMessages.create}
+        </Button>
+      ) : null}
+
+      {editing !== undefined && state.status === 'resolved' ? (
+        <StaffRoomEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          room={editing}
+          onCancel={() => setEditing(undefined)}
+          onReload={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
+      {editing === undefined && rooms.length > 0 ? (
         <ul className={styles.list}>
           {rooms.map((room) => (
             <li key={room.room_id} className={styles.room}>
@@ -113,6 +135,16 @@ function StaffRoomListContent({
               <span className={styles.label}>
                 {room.is_active ? messages.active : messages.inactive}
               </span>
+
+              <div className={styles.actions}>
+                <Button
+                  variant="secondary"
+                  aria-label={`${editorMessages.edit}: ${locale === 'bn' ? room.name_bn : room.name_en}`}
+                  onClick={() => setEditing(room)}
+                >
+                  {editorMessages.edit}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>

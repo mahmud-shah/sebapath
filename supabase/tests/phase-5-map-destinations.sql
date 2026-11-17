@@ -205,14 +205,14 @@ begin
       end if;
 
       if target.table_name = 'rooms'
-        and not has_column_privilege(
+        and has_column_privilege(
           'authenticated',
           'public.rooms',
           column_name,
           'UPDATE'
         )
       then
-        raise exception 'FAIL: room map update permission missing';
+        raise exception 'FAIL: room map columns are writable outside save_staff_room';
       end if;
 
       if target.table_name = 'hospitals'

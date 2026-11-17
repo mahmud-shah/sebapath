@@ -144,6 +144,24 @@ describe('signInStaff', () => {
     });
   });
 
+  it.each([
+    { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' },
+    { name: 'AuthRetryableFetchError', status: 502, message: 'Bad Gateway' },
+    { name: 'AuthApiError', status: 0, message: 'Connection lost' },
+  ])('reports an unreachable provider as unavailable: $name / $status', async (error) => {
+    mocks.signInWithPassword.mockResolvedValue({
+      data: { user: null, session: null },
+      error,
+    });
+
+    expect(await signInStaff(credentials)).toEqual({
+      status: 'error',
+      kind: 'unavailable',
+    });
+
+    expect(mocks.signInWithPassword).toHaveBeenCalledTimes(1);
+  });
+
   it('handles network failures without exposing their details', async () => {
     mocks.signInWithPassword.mockRejectedValue(new Error('Synthetic internal network details'));
 

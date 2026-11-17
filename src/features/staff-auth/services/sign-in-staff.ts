@@ -27,7 +27,11 @@ export async function signInStaff(input: unknown): Promise<StaffSignInResult> {
         };
       }
 
-      if (error.status !== undefined && error.status >= 500) {
+      if (
+        error.name === 'AuthRetryableFetchError' ||
+        error.status === 0 ||
+        (error.status !== undefined && error.status >= 500)
+      ) {
         return {
           status: 'error',
           kind: 'unavailable',

@@ -141,6 +141,11 @@ function textbox(name: string) {
   return screen.getByRole('textbox', { name });
 }
 
+async function fill(user: ReturnType<typeof userEvent.setup>, name: string, value: string) {
+  await user.click(textbox(name));
+  await user.paste(value);
+}
+
 async function confirmSave(user: ReturnType<typeof userEvent.setup>) {
   const messages = getStaffRoomEditorMessages(preferences.locale);
 
@@ -246,23 +251,23 @@ describe('StaffRoomEditor', () => {
     setup(null);
     await ready();
 
-    await user.type(textbox(messages.slug), 'x-ray');
-    await user.type(textbox(messages.nameBn), 'এক্স-রে কক্ষ');
-    await user.type(textbox(messages.nameEn), '  X-ray Room  ');
+    await fill(user, messages.slug, 'x-ray');
+    await fill(user, messages.nameBn, 'এক্স-রে কক্ষ');
+    await fill(user, messages.nameEn, '  X-ray Room  ');
     await user.selectOptions(
       screen.getByRole('combobox', { name: messages.department }),
       radiologyId,
     );
-    await user.type(textbox(messages.buildingNameBn), 'নতুন ভবন');
-    await user.type(textbox(messages.buildingNameEn), 'New Building');
-    await user.type(textbox(messages.floorNumber), '২');
-    await user.type(textbox(messages.floorLabelBn), 'দ্বিতীয় তলা');
-    await user.type(textbox(messages.floorLabelEn), 'Second Floor');
-    await user.type(textbox(messages.roomNumber), '205');
-    await user.type(textbox(messages.landmarkBn), 'লিফটের পাশে');
-    await user.type(textbox(messages.landmarkEn), 'Next to the lift');
-    await user.type(textbox(messages.directionsBn), 'সিঁড়ি দিয়ে উঠে ডানে');
-    await user.type(textbox(messages.directionsEn), 'Take the stairs and turn right');
+    await fill(user, messages.buildingNameBn, 'নতুন ভবন');
+    await fill(user, messages.buildingNameEn, 'New Building');
+    await fill(user, messages.floorNumber, '২');
+    await fill(user, messages.floorLabelBn, 'দ্বিতীয় তলা');
+    await fill(user, messages.floorLabelEn, 'Second Floor');
+    await fill(user, messages.roomNumber, '205');
+    await fill(user, messages.landmarkBn, 'লিফটের পাশে');
+    await fill(user, messages.landmarkEn, 'Next to the lift');
+    await fill(user, messages.directionsBn, 'সিঁড়ি দিয়ে উঠে ডানে');
+    await fill(user, messages.directionsEn, 'Take the stairs and turn right');
     await user.click(screen.getByRole('checkbox', { name: messages.active }));
 
     await user.click(screen.getByRole('button', { name: messages.review }));
@@ -336,7 +341,7 @@ describe('StaffRoomEditor', () => {
     setup();
     await ready();
 
-    await user.type(textbox(messages.landmarkBn), 'লিফটের পাশে');
+    await fill(user, messages.landmarkBn, 'লিফটের পাশে');
     await user.click(screen.getByRole('button', { name: messages.review }));
 
     expect(textbox(messages.landmarkEn).getAttribute('aria-invalid')).toBe('true');
@@ -352,8 +357,8 @@ describe('StaffRoomEditor', () => {
     setup();
     await ready();
 
-    await user.type(textbox(messages.mapLatitude), '23.725123');
-    await user.type(textbox(messages.mapLongitude), '90.398456');
+    await fill(user, messages.mapLatitude, '23.725123');
+    await fill(user, messages.mapLongitude, '90.398456');
     await user.selectOptions(
       screen.getByRole('combobox', { name: messages.mapTargetType }),
       'entrance',
@@ -447,7 +452,7 @@ describe('StaffRoomEditor', () => {
     await ready();
 
     await user.clear(textbox(messages.nameEn));
-    await user.type(textbox(messages.nameEn), 'Updated Room');
+    await fill(user, messages.nameEn, 'Updated Room');
     await user.click(screen.getByRole('button', { name: messages.review }));
     await user.click(screen.getByRole('button', { name: messages.back }));
 
@@ -505,7 +510,7 @@ describe('StaffRoomEditor', () => {
       await ready();
 
       await user.clear(textbox(messages.nameEn));
-      await user.type(textbox(messages.nameEn), 'Edited Room');
+      await fill(user, messages.nameEn, 'Edited Room');
       await confirmSave(user);
 
       expect(await screen.findByText(messages[status])).toBeDefined();
@@ -621,7 +626,7 @@ describe('StaffRoomEditor', () => {
     await ready();
 
     await user.clear(textbox(messages.nameEn));
-    await user.type(textbox(messages.nameEn), 'Unsaved Room');
+    await fill(user, messages.nameEn, 'Unsaved Room');
 
     preferences.locale = 'bn';
     rerender(<StaffRoomEditor {...props} />);
@@ -659,7 +664,7 @@ describe('StaffRoomEditor', () => {
     expect(screen.queryByRole('button', { name: messages.create })).toBeNull();
 
     await user.clear(textbox(messages.nameEn));
-    await user.type(textbox(messages.nameEn), updatedRoom.name_en);
+    await fill(user, messages.nameEn, updatedRoom.name_en);
     await confirmSave(user);
 
     expect(await screen.findByText(messages.saved)).toBeDefined();

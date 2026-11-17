@@ -16,8 +16,6 @@ const messages = {
     checkAccess: 'অ্যাকাউন্টের অনুমতি যাচাই করুন',
     active: 'সক্রিয়',
     inactive: 'নিষ্ক্রিয়',
-    show: 'বিভাগ ও কক্ষ দেখুন',
-    hide: 'বিভাগ ও কক্ষের তালিকা বন্ধ করুন',
   },
   en: {
     heading: 'Departments',
@@ -34,8 +32,6 @@ const messages = {
     checkAccess: 'Check account access',
     active: 'Active',
     inactive: 'Inactive',
-    show: 'View departments and rooms',
-    hide: 'Close departments and rooms',
   },
 } as const;
 

@@ -16,6 +16,11 @@ const messages = {
     inactive: 'নিষ্ক্রিয়',
     demo: 'ডেমো তথ্য',
     demoDescription: 'ডেমো তথ্য বাস্তব চিকিৎসা, প্রস্তুতি বা অর্থ প্রদানের জন্য ব্যবহার করবেন না।',
+    manage: 'হাসপাতালের তথ্য পরিচালনা করুন',
+    close: 'পরিচালনা বন্ধ করুন',
+    sections: 'হাসপাতালের তথ্যের ধরন',
+    departmentsTab: 'বিভাগ',
+    roomsTab: 'কক্ষ',
   },
   en: {
     heading: 'Hospitals you manage',
@@ -32,6 +37,11 @@ const messages = {
     inactive: 'Inactive',
     demo: 'Demo data',
     demoDescription: 'Do not use demo data for actual medical care, preparation, or payments.',
+    manage: 'Manage hospital information',
+    close: 'Close management',
+    sections: 'Hospital information sections',
+    departmentsTab: 'Departments',
+    roomsTab: 'Rooms',
   },
 } as const;
 

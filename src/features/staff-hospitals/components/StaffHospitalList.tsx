@@ -4,10 +4,10 @@ import { useEffect, useId, useState } from 'react';
 
 import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
 import { StaffRoomList } from '@/features/staff-rooms/components/StaffRoomList';
-import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
+import { Tabs } from '@/shared/ui/Tabs';
 
 import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
 import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
@@ -39,11 +39,11 @@ function StaffHospitalListContent({
 }: Props & Readonly<{ onRetry: () => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffHospitalsMessages(locale);
-  const departmentMessages = getStaffDepartmentsMessages(locale);
   const headingId = useId();
-  const departmentPanelId = useId();
+  const managementPanelId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
+  const [selectedSection, setSelectedSection] = useState('departments');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -124,35 +124,52 @@ function StaffHospitalListContent({
                   variant="secondary"
                   aria-expanded={selectedHospitalId === hospital.hospital_id}
                   aria-controls={
-                    selectedHospitalId === hospital.hospital_id ? departmentPanelId : undefined
+                    selectedHospitalId === hospital.hospital_id ? managementPanelId : undefined
                   }
-                  aria-label={`${departmentMessages.show}: ${
-                    locale === 'bn' ? hospital.name_bn : hospital.name_en
-                  }`}
-                  onClick={() =>
+                  aria-label={`${
+                    selectedHospitalId === hospital.hospital_id ? messages.close : messages.manage
+                  }: ${locale === 'bn' ? hospital.name_bn : hospital.name_en}`}
+                  onClick={() => {
+                    setSelectedSection('departments');
                     setSelectedHospitalId((current) =>
                       current === hospital.hospital_id ? null : hospital.hospital_id,
-                    )
-                  }
+                    );
+                  }}
                 >
-                  {selectedHospitalId === hospital.hospital_id
-                    ? departmentMessages.hide
-                    : departmentMessages.show}
+                  {selectedHospitalId === hospital.hospital_id ? messages.close : messages.manage}
                 </Button>
               </div>
 
               {selectedHospitalId === hospital.hospital_id ? (
-                <div id={departmentPanelId}>
-                  <StaffDepartmentList
-                    userId={userId}
-                    hospitalId={hospital.hospital_id}
-                    onCheckState={onCheckState}
-                  />
-
-                  <StaffRoomList
-                    userId={userId}
-                    hospitalId={hospital.hospital_id}
-                    onCheckState={onCheckState}
+                <div id={managementPanelId}>
+                  <Tabs
+                    label={messages.sections}
+                    selectedId={selectedSection}
+                    onSelect={setSelectedSection}
+                    tabs={[
+                      {
+                        id: 'departments',
+                        label: messages.departmentsTab,
+                        content: (
+                          <StaffDepartmentList
+                            userId={userId}
+                            hospitalId={hospital.hospital_id}
+                            onCheckState={onCheckState}
+                          />
+                        ),
+                      },
+                      {
+                        id: 'rooms',
+                        label: messages.roomsTab,
+                        content: (
+                          <StaffRoomList
+                            userId={userId}
+                            hospitalId={hospital.hospital_id}
+                            onCheckState={onCheckState}
+                          />
+                        ),
+                      },
+                    ]}
                   />
                 </div>
               ) : null}

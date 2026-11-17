@@ -270,7 +270,7 @@ describe('StaffHospitalList', () => {
     render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
 
     const button = await screen.findByRole('button', {
-      name: 'View departments and rooms: Demo Hospital',
+      name: 'Manage hospital information: Demo Hospital',
     });
 
     expect(departmentsMock).not.toHaveBeenCalled();
@@ -290,7 +290,18 @@ describe('StaffHospitalList', () => {
       expect.any(AbortSignal),
     );
     expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Departments' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Departments' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Rooms' })).toBeNull();
+
+    await user.click(screen.getByRole('tab', { name: 'Rooms' }));
+
     expect(screen.getByRole('heading', { name: 'Rooms' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
+    expect(departmentsMock).toHaveBeenCalledTimes(1);
+    expect(roomsMock).toHaveBeenCalledTimes(1);
 
     const signal = departmentsMock.mock.calls[0]?.[2];
     const roomsSignal = roomsMock.mock.calls[0]?.[2];
@@ -333,14 +344,14 @@ describe('StaffHospitalList', () => {
     render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
 
     await user.click(
-      await screen.findByRole('button', { name: 'View departments and rooms: Hospital A' }),
+      await screen.findByRole('button', { name: 'Manage hospital information: Hospital A' }),
     );
 
     const oldSignal = departmentsMock.mock.calls[0]?.[2];
     const oldRoomsSignal = roomsMock.mock.calls[0]?.[2];
 
     await user.click(
-      screen.getByRole('button', { name: 'View departments and rooms: Hospital B' }),
+      screen.getByRole('button', { name: 'Manage hospital information: Hospital B' }),
     );
 
     expect(oldSignal?.aborted).toBe(true);
@@ -355,11 +366,11 @@ describe('StaffHospitalList', () => {
       { hospitalId: 'a0000000-0000-4000-8000-000000000002' },
       expect.any(AbortSignal),
     );
-    expect(screen.getAllByRole('heading', { name: 'Rooms' })).toHaveLength(1);
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
     expect(screen.getAllByRole('heading', { name: 'Departments' })).toHaveLength(1);
     expect(
       screen
-        .getByRole('button', { name: 'View departments and rooms: Hospital A' })
+        .getByRole('button', { name: 'Manage hospital information: Hospital A' })
         .getAttribute('aria-expanded'),
     ).toBe('false');
   });
@@ -371,7 +382,7 @@ describe('StaffHospitalList', () => {
     const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
 
     await user.click(
-      await screen.findByRole('button', { name: 'View departments and rooms: Demo Hospital' }),
+      await screen.findByRole('button', { name: 'Manage hospital information: Demo Hospital' }),
     );
 
     const signal = departmentsMock.mock.calls[0]?.[2];
@@ -380,12 +391,32 @@ describe('StaffHospitalList', () => {
     rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
 
     const button = await screen.findByRole('button', {
-      name: 'View departments and rooms: Demo Hospital',
+      name: 'Manage hospital information: Demo Hospital',
     });
 
     expect(signal?.aborted).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
     expect(departmentsMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens each hospital on the departments tab', async () => {
+    const user = userEvent.setup();
+
+    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+
+    const button = await screen.findByRole('button', {
+      name: 'Manage hospital information: Demo Hospital',
+    });
+
+    await user.click(button);
+    await user.click(screen.getByRole('tab', { name: 'Rooms' }));
+    await user.click(button);
+    await user.click(button);
+
+    expect(screen.getByRole('tab', { name: 'Departments' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Departments' })).toBeDefined();
   });
 });

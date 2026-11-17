@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
+import { StaffRoomList } from '@/features/staff-rooms/components/StaffRoomList';
+import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
@@ -9,8 +12,6 @@ import { Button } from '@/shared/ui/Button';
 import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
 import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
 import styles from './StaffHospitalList.module.css';
-import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
-import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 
 type Props = Readonly<{
   userId: string;
@@ -143,6 +144,12 @@ function StaffHospitalListContent({
               {selectedHospitalId === hospital.hospital_id ? (
                 <div id={departmentPanelId}>
                   <StaffDepartmentList
+                    userId={userId}
+                    hospitalId={hospital.hospital_id}
+                    onCheckState={onCheckState}
+                  />
+
+                  <StaffRoomList
                     userId={userId}
                     hospitalId={hospital.hospital_id}
                     onCheckState={onCheckState}

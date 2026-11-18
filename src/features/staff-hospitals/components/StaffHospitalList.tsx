@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
 import { StaffRoomList } from '@/features/staff-rooms/components/StaffRoomList';
+import { StaffTestList } from '@/features/staff-tests/components/StaffTestList';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
@@ -163,6 +164,17 @@ function StaffHospitalListContent({
                         label: messages.roomsTab,
                         content: (
                           <StaffRoomList
+                            userId={userId}
+                            hospitalId={hospital.hospital_id}
+                            onCheckState={onCheckState}
+                          />
+                        ),
+                      },
+                      {
+                        id: 'tests',
+                        label: messages.testsTab,
+                        content: (
+                          <StaffTestList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
                             onCheckState={onCheckState}

@@ -21,6 +21,7 @@ const messages = {
     sections: 'হাসপাতালের তথ্যের ধরন',
     departmentsTab: 'বিভাগ',
     roomsTab: 'কক্ষ',
+    testsTab: 'পরীক্ষা',
   },
   en: {
     heading: 'Hospitals you manage',
@@ -42,6 +43,7 @@ const messages = {
     sections: 'Hospital information sections',
     departmentsTab: 'Departments',
     roomsTab: 'Rooms',
+    testsTab: 'Tests',
   },
 } as const;
 

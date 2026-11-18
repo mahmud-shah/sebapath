@@ -8,6 +8,8 @@ import { fetchStaffDepartments } from '@/features/staff-departments/services/fet
 import type { StaffDepartmentsResult } from '@/features/staff-departments/types/staff-departments-result';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
 import type { StaffRoomsResult } from '@/features/staff-rooms/types/staff-rooms-result';
+import { fetchStaffTests } from '@/features/staff-tests/services/fetch-staff-tests';
+import type { StaffTestsResult } from '@/features/staff-tests/types/staff-tests-result';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import type { Locale } from '@/shared/i18n/types';
 
@@ -35,9 +37,14 @@ vi.mock('@/features/staff-rooms/services/fetch-staff-rooms', () => ({
   fetchStaffRooms: vi.fn(),
 }));
 
+vi.mock('@/features/staff-tests/services/fetch-staff-tests', () => ({
+  fetchStaffTests: vi.fn(),
+}));
+
 const fetchMock = vi.mocked(fetchStaffHospitals);
 const departmentsMock = vi.mocked(fetchStaffDepartments);
 const roomsMock = vi.mocked(fetchStaffRooms);
+const testsMock = vi.mocked(fetchStaffTests);
 const userId = 'a8000000-0000-4000-8000-000000000001';
 const otherUserId = 'a8000000-0000-4000-8000-000000000002';
 
@@ -68,6 +75,8 @@ describe('StaffHospitalList', () => {
     departmentsMock.mockReturnValue(new Promise<StaffDepartmentsResult>(() => {}));
     roomsMock.mockReset();
     roomsMock.mockReturnValue(new Promise<StaffRoomsResult>(() => {}));
+    testsMock.mockReset();
+    testsMock.mockReturnValue(new Promise<StaffTestsResult>(() => {}));
   });
 
   afterEach(() => {
@@ -264,7 +273,7 @@ describe('StaffHospitalList', () => {
     expect(screen.queryByRole('heading', { name: 'Demo Hospital' })).toBeNull();
     expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
   });
-  it('loads departments and rooms only after selection and cancels when closed', async () => {
+  it('loads departments, rooms and tests only after selection and cancels when closed', async () => {
     const user = userEvent.setup();
 
     render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
@@ -275,6 +284,7 @@ describe('StaffHospitalList', () => {
 
     expect(departmentsMock).not.toHaveBeenCalled();
     expect(roomsMock).not.toHaveBeenCalled();
+    expect(testsMock).not.toHaveBeenCalled();
     expect(button.getAttribute('aria-expanded')).toBe('false');
 
     await user.click(button);
@@ -285,6 +295,11 @@ describe('StaffHospitalList', () => {
       expect.any(AbortSignal),
     );
     expect(roomsMock).toHaveBeenCalledExactlyOnceWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
+      expect.any(AbortSignal),
+    );
+    expect(testsMock).toHaveBeenCalledExactlyOnceWith(
       userId,
       { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
       expect.any(AbortSignal),
@@ -300,22 +315,31 @@ describe('StaffHospitalList', () => {
 
     expect(screen.getByRole('heading', { name: 'Rooms' })).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
+
+    await user.click(screen.getByRole('tab', { name: 'Tests' }));
+
+    expect(screen.getByRole('heading', { name: 'Tests' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Rooms' })).toBeNull();
     expect(departmentsMock).toHaveBeenCalledTimes(1);
     expect(roomsMock).toHaveBeenCalledTimes(1);
+    expect(testsMock).toHaveBeenCalledTimes(1);
 
     const signal = departmentsMock.mock.calls[0]?.[2];
     const roomsSignal = roomsMock.mock.calls[0]?.[2];
+    const testsSignal = testsMock.mock.calls[0]?.[2];
 
     await user.click(button);
 
     expect(signal?.aborted).toBe(true);
     expect(roomsSignal?.aborted).toBe(true);
+    expect(testsSignal?.aborted).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Rooms' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Tests' })).toBeNull();
   });
 
-  it('switches the selected hospital and cancels the previous department and room requests', async () => {
+  it('switches the selected hospital and cancels the previous hospital requests', async () => {
     const user = userEvent.setup();
 
     fetchMock.mockResolvedValue({
@@ -349,6 +373,7 @@ describe('StaffHospitalList', () => {
 
     const oldSignal = departmentsMock.mock.calls[0]?.[2];
     const oldRoomsSignal = roomsMock.mock.calls[0]?.[2];
+    const oldTestsSignal = testsMock.mock.calls[0]?.[2];
 
     await user.click(
       screen.getByRole('button', { name: 'Manage hospital information: Hospital B' }),
@@ -362,6 +387,12 @@ describe('StaffHospitalList', () => {
     );
     expect(oldRoomsSignal?.aborted).toBe(true);
     expect(roomsMock).toHaveBeenLastCalledWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000002' },
+      expect.any(AbortSignal),
+    );
+    expect(oldTestsSignal?.aborted).toBe(true);
+    expect(testsMock).toHaveBeenLastCalledWith(
       userId,
       { hospitalId: 'a0000000-0000-4000-8000-000000000002' },
       expect.any(AbortSignal),

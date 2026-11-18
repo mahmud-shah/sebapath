@@ -308,21 +308,23 @@ BEGIN
     WHEN insufficient_privilege THEN NULL;
   END;
 
-  UPDATE public.tests
-  SET name_en = 'Updated by assigned admin'
-  WHERE test_id = '94000000-0000-4000-8000-000000000001';
+  BEGIN
+    UPDATE public.tests
+    SET name_en = 'Direct update by assigned admin'
+    WHERE test_id = '94000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'Direct test update unexpectedly succeeded.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
-
-  ASSERT v_rows = 1, 'The admin cannot update their own hospital test.';
-
-  UPDATE public.tests
-  SET name_en = 'Unauthorized cross-hospital update'
-  WHERE test_id = '94000000-0000-4000-8000-000000000002';
-
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
-
-  ASSERT v_rows = 0, 'The admin can update another hospital test.';
+  BEGIN
+    UPDATE public.tests
+    SET name_en = 'Unauthorized cross-hospital update'
+    WHERE test_id = '94000000-0000-4000-8000-000000000002';
+    RAISE EXCEPTION 'Direct cross-hospital test update unexpectedly succeeded.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 
   UPDATE public.broker_reports
   SET status = 'reviewed'
@@ -488,8 +490,6 @@ WHERE hospital_id = '91000000-0000-4000-8000-000000000001'
 SET LOCAL ROLE authenticated;
 
 DO $revoked_admin_tests$
-DECLARE
-  v_rows bigint;
 BEGIN
   ASSERT auth.uid() = '99000000-0000-4000-8000-000000000001'::uuid,
     'The admin identity changed unexpectedly.';
@@ -503,13 +503,14 @@ BEGIN
     FROM public.broker_reports
   ), 'A revoked admin can still read private reports.';
 
-  UPDATE public.tests
-  SET name_en = 'Unauthorized revoked-admin update'
-  WHERE test_id = '94000000-0000-4000-8000-000000000001';
-
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
-
-  ASSERT v_rows = 0, 'A revoked admin can still change hospital tests.';
+  BEGIN
+    UPDATE public.tests
+    SET name_en = 'Unauthorized revoked-admin update'
+    WHERE test_id = '94000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'A revoked admin can still change hospital tests.';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
 END;
 $revoked_admin_tests$;
 

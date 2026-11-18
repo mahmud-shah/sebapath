@@ -3,9 +3,11 @@
 ## Scope
 
 Phase 2 provides hospital directory data, test search, test details,
-notices, and anonymous broker reporting.
+notices, and anonymous broker reporting. Phase 7 adds staff endpoints for
+managing hospital information.
 
-Patient-facing endpoints require no login.
+Patient-facing endpoints require no login. Staff endpoints require a signed-in
+staff session with multi-factor authentication.
 
 The seeded Dhaka Medical College Hospital dataset is demonstration data.
 Its locations and instructions must not be presented as verified hospital
@@ -184,6 +186,60 @@ A report submission is not idempotent. Repeating a successful request can
 create another report. Clients must not automatically retry report
 submissions after an uncertain network outcome.
 
+## Staff endpoints
+
+| Method | Path                                           | Purpose                                   |
+| ------ | ---------------------------------------------- | ----------------------------------------- |
+| GET    | /api/staff/access                              | The caller's staff role and hospitals     |
+| GET    | /api/staff/hospitals                           | Hospitals the caller manages              |
+| GET    | /api/staff/hospital-admins?hospitalId=&userId= | Look up a hospital admin membership       |
+| POST   | /api/staff/hospital-admins                     | Assign or revoke a hospital admin         |
+| GET    | /api/staff/departments?hospitalId=             | List a hospital's departments for editing |
+| POST   | /api/staff/departments                         | Create or update a department             |
+| GET    | /api/staff/rooms?hospitalId=                   | List a hospital's rooms for editing       |
+| POST   | /api/staff/rooms                               | Create or update a room                   |
+| GET    | /api/staff/tests?hospitalId=                   | List a hospital's tests for editing       |
+| POST   | /api/staff/tests                               | Create or update a test                   |
+
+Hospital admin changes require a super admin. Content endpoints require a
+super admin or an admin of the requested hospital.
+
+All staff endpoints:
+
+- read the session from cookies and forward refreshed session cookies;
+- return private, no-store responses with the nosniff header;
+- verify that the response belongs to the caller and the requested hospital;
+- return generic error codes only.
+
+POST requests must come from the same origin and use `application/json`.
+Body limits are 2,048 bytes for department and admin changes, 96 KiB for
+rooms and 160 KiB for tests.
+
+Saves require the revision the editor loaded. A stale revision returns a
+`*_CHANGE_CONFLICT` code with HTTP 409. An uncertain result returns a
+`*_OUTCOME_UNKNOWN` code with HTTP 503, and clients do not retry it
+automatically, because the change may already have been made.
+
+Common staff error codes:
+
+| Status | Code                        | Meaning                                  |
+| ------ | --------------------------- | ---------------------------------------- |
+| 400    | `INVALID_*`                 | Invalid query or change                  |
+| 401    | `AUTHENTICATION_REQUIRED`   | No signed-in session                     |
+| 403    | `MFA_REQUIRED`              | Authenticator code not yet entered       |
+| 403    | `STAFF_ACCOUNT_UNAVAILABLE` | Account cannot be used                   |
+| 403    | `HOSPITAL_ACCESS_REQUIRED`  | Caller does not manage this hospital     |
+| 403    | `STAFF_ACCESS_REQUIRED`     | Caller has no staff role                 |
+| 403    | `SUPER_ADMIN_REQUIRED`      | Admin changes need a super admin         |
+| 403    | `INVALID_REQUEST_ORIGIN`    | POST from another origin                 |
+| 404    | `*_NOT_FOUND`               | Hospital or referenced record not found  |
+| 409    | `*_CHANGE_CONFLICT`         | Record changed since it was loaded       |
+| 409    | `*_SLUG_CONFLICT`           | Identifier already used in this hospital |
+| 422    | `*_REVISION_LIMIT`          | Record reached its revision limit        |
+| 422    | `ADMIN_USER_NOT_ELIGIBLE`   | Account cannot become a hospital admin   |
+| 503    | `*_UNAVAILABLE`             | Request could not be completed           |
+| 503    | `*_OUTCOME_UNKNOWN`         | Change may or may not have completed     |
+
 ## Environment
 
 The local environment file contains:
@@ -211,22 +267,19 @@ Generated types live at:
 
     src/shared/lib/supabase/database.types.ts
 
-Regenerate them after applying database schema changes.
-
-The generated type definition must include the submit_broker_report
-function. Do not manually invent generated table or function types.
+The Supabase CLI is not used for this project, so the file is updated by
+hand in the same change as each migration. Every new column, function
+argument and return type must match the migration exactly.
 
 ## Database verification
 
-Run the SQL verification scripts separately in the Supabase SQL Editor:
+Run the SQL verification scripts separately in the Supabase SQL Editor.
+The full list is in [database.md](database.md). The report tests are:
 
-- supabase/tests/phase-1-constraints.sql
-- supabase/tests/phase-1-access.sql
-- supabase/tests/phase-1-visibility.sql
 - supabase/tests/phase-2-report-submission.sql
 
-Read each script before running it. These scripts use transactions and
-roll back their test fixtures.
+Read each script before running it. These scripts roll back their test
+fixtures.
 
 The report SQL test checks permissions, valid categories, invalid inputs,
 room ownership, hospital availability, quota exhaustion, hospital quota
@@ -266,6 +319,6 @@ During development:
 
 ## Interface work
 
-Phase 2 implements backend behavior. Patient screens, language switching,
-interactive search, test planning, admin screens, and offline operation
-are implemented in their respective later phases.
+Phase 2 implemented the patient backend. Patient screens, search and test
+planning followed in Phases 3–6, and staff screens in Phase 7. Offline
+operation is planned for Phase 8.

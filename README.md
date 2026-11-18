@@ -8,8 +8,7 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–5 are approved. Phase 6 implementation is complete within its revised
-scope and is undergoing final acceptance.
+Phases 0–6 are approved. Phase 7, staff administration, is in progress.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -43,6 +42,11 @@ real hospital visits, payments, or test preparation.
 
 Language and light, dark, or system appearance preferences persist locally.
 
+Hospital staff sign in at `/staff` with an authenticator app. A super admin
+assigns hospital admins. Staff can create and edit departments, rooms and
+tests, including verified test prices. Every change is reviewed before it is
+saved, and stale edits are rejected.
+
 ## Delivery plan
 
 1. Build and test the web MVP.
@@ -61,7 +65,7 @@ Android development is outside the current web implementation phases.
 - Tailwind CSS
 - ESLint and Prettier
 - Vitest
-- Supabase PostgreSQL; staff authentication interfaces are planned for later phases
+- Supabase PostgreSQL and Supabase Auth with multi-factor authentication for staff
 - PWA offline support in Phase 8
 
 ## Requirements
@@ -185,7 +189,7 @@ to GitHub. Credentials and local environment files must not be committed.
 Work proceeds one phase at a time. A later phase begins only after the
 current acceptance checklist passes and the developer explicitly approves it.
 
-Current checklist: [Phase 6](docs/phase-6-checklist.md).
+Current checklist: [Phase 7](docs/phase-7-checklist.md).
 
 ## Documentation
 

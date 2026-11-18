@@ -11,23 +11,55 @@ hospital navigation, prices, preparation instructions, or service availability.
 
 ## Database files
 
-Run migrations in this order:
+Run migrations in filename order.
 
-1. `supabase/migrations/202610210001_create_locations.sql`
-2. `supabase/migrations/202610210002_create_tests.sql`
-3. `supabase/migrations/202610210003_create_checklists_and_notices.sql`
-4. `supabase/migrations/202610210004_create_reports_and_admins.sql`
-5. `supabase/migrations/202610210005_access_policies.sql`
+Phase 1 schema:
 
-After all migrations succeed, run:
+1. `202610210001_create_locations.sql`: hospitals, departments, rooms
+2. `202610210002_create_tests.sql`: tests, aliases, preparation steps
+3. `202610210003_create_checklists_and_notices.sql`: checklist items, notices
+4. `202610210004_create_reports_and_admins.sql`: broker reports, hospital admins
+5. `202610210005_access_policies.sql`: grants and row-level security
 
-- `supabase/seed.sql`
+Phase 2 and Phase 5:
 
-Database tests:
+6. `202610210006_submit_broker_reports.sql`: report submission function
+7. `202610220001_add_verified_map_destinations.sql`: verified map locations
 
-- `supabase/tests/phase-1-constraints.sql`
-- `supabase/tests/phase-1-access.sql`
-- `supabase/tests/phase-1-visibility.sql`
+Phase 7 staff access:
+
+8. `202610240001_require_admin_mfa.sql`: MFA for hospital admins
+9. `202610240002_create_super_admin_registry.sql`: super admin registry
+10. `202610240003_manage_super_admin_roles.sql`: audited super admin changes
+11. `202610240004_bootstrap_super_admin.sql`: one-time first super admin
+12. `202610240005_super_admin_hospital_access.sql`: super admin access to every hospital
+13. `202610240006_manage_hospital_admin_roles.sql`: audited hospital admin assignment
+14. `202610260001_get_staff_access.sql`: caller's role and hospitals
+15. `202610290001_get_hospital_admin_membership.sql`: membership lookup
+16. `202610310001_get_staff_hospitals.sql`: hospitals the caller manages
+
+Phase 7 hospital content:
+
+17. `202611020001_add_department_revision.sql`
+18. `202611020002_save_staff_department.sql`
+19. `202611060001_get_staff_departments.sql`
+20. `202611090001_add_room_revision.sql`
+21. `202611090002_save_staff_room.sql`
+22. `202611090003_get_staff_rooms.sql`
+23. `202611180001_add_test_revision.sql`
+24. `202611180002_save_staff_test.sql`
+25. `202611180003_get_staff_tests.sql`
+
+All files are in `supabase/migrations/`. After all migrations succeed, run
+`supabase/seed.sql` once.
+
+Database tests are in `supabase/tests/`. Run each file separately, after the
+migrations its phase depends on.
+
+Two-session concurrency tests are in `supabase/tests/manual/`. Each set has a
+setup file, two session files that run at the same time in separate SQL
+Editor tabs, and a file that verifies the result and cleans up. Read the
+setup file before starting a set.
 
 ## Manual setup
 
@@ -40,6 +72,10 @@ Use a development Supabase project.
 5. Run the complete seed file once.
 6. Run each complete database test separately.
 7. Run the cleanup queries supplied with the tests.
+
+Phase 7 tests require `plpgsql.check_asserts` to be on, which is the
+PostgreSQL default. Each Phase 7 test is a single `do` block that removes its
+own fixtures and ends with a `PASS` notice.
 
 The migrations and seed are intended for initial setup. Do not rerun them
 blindly against an existing database.
@@ -72,6 +108,19 @@ changes should use a new migration.
 | `notices`              | Hospital, room or test notices with publication windows             |
 | `broker_reports`       | Structured anonymous reports                                        |
 | `hospital_admins`      | Hospital-specific staff memberships                                 |
+
+Private tables in `sebapath_private`:
+
+| Table                      | Purpose                                     |
+| -------------------------- | ------------------------------------------- |
+| `super_admins`             | Super admin memberships                     |
+| `super_admin_bootstrap`    | Record of the one-time first super admin    |
+| `admin_role_lock`          | Serializes role changes against staff saves |
+| `super_admin_audit_log`    | Super admin changes                         |
+| `hospital_admin_audit_log` | Hospital admin assignments and revocations  |
+| `department_audit_log`     | Department saves                            |
+| `room_audit_log`           | Room saves                                  |
+| `test_audit_log`           | Test saves                                  |
 
 ## Hospital isolation
 
@@ -124,20 +173,73 @@ Consumers must handle an unavailable room without inventing directions.
 
 ## Staff access
 
-Admin authorization comes from an active `hospital_admins` membership.
+There are two staff roles:
 
-The authorization helper is:
+- A super admin manages every hospital and assigns hospital admins.
+- A hospital admin manages the hospitals they are assigned to.
 
-`sebapath_private.is_hospital_admin(hospital_id)`
+Both roles require multi-factor authentication. A role counts only when the
+session has reached `aal2`, meaning the staff member has entered an
+authenticator code.
+
+The authorization helpers are:
+
+- `sebapath_private.is_super_admin()`
+- `sebapath_private.is_hospital_admin(hospital_id)`
+- `sebapath_private.can_manage_hospital(hospital_id)`, true for either role
 
 Keep `sebapath_private` outside the schemas exposed through the Data API.
 
-Hospital admins can manage permitted directory records belonging to their
-assigned hospital. They cannot grant themselves memberships or change
-record hospital identifiers through the granted update permissions.
+### First super admin
 
-Hospital records and admin membership assignments require a trusted
-administrative process. There is no patient account system.
+1. Create the staff account in Supabase Authentication.
+2. Run as `postgres` in the SQL Editor:
+
+   ```sql
+   select sebapath_private.bootstrap_super_admin('<auth user id>');
+   ```
+
+3. Sign in at `/staff` and set up the authenticator app.
+
+The bootstrap runs once. It refuses to run again, or when a super admin
+already exists or has ever existed.
+
+### Role changes
+
+`set_super_admin_status` changes super admin membership and refuses to
+deactivate the last active super admin. It has no interface yet.
+
+`set_hospital_admin_status` assigns or revokes a hospital admin. Only a super
+admin can call it, through the hospital admin form on the staff page.
+
+Both changes are audited and use revisions to reject stale requests.
+
+### Editing hospital content
+
+Departments, rooms and tests are changed only through
+`save_staff_department`, `save_staff_room` and `save_staff_test`. Direct
+inserts, updates and deletes on those tables are revoked.
+
+Each save function:
+
+- requires MFA and `can_manage_hospital` for the hospital;
+- checks that referenced departments and rooms belong to the same hospital;
+- requires the revision the editor loaded, so a stale edit is rejected;
+- writes an audit record;
+- takes the role lock, so a save cannot complete after its author's access
+  was revoked.
+
+A database trigger increments `revision` on every change. Staff cannot set
+it directly.
+
+Test prices are verified by the server clock. When staff confirm a price,
+`price_verified_at` is set to the time of saving. An unconfirmed price keeps
+its earlier verification only if the price type, amount and source are all
+unchanged; otherwise the verification is cleared.
+
+Aliases, preparation steps, checklist items, notices and report status are
+still written directly under row-level security. They will move to save
+functions when their editors are built.
 
 ## Anonymous reports
 
@@ -147,9 +249,10 @@ The application does not request names, phone numbers, medical information,
 attachments or free-text allegations for these reports.
 
 Direct report insertion is denied to anonymous and authenticated database
-roles. A validated server endpoint will be implemented in Phase 2.
+roles. Reports are submitted through the server endpoint, which calls
+`submit_broker_report` with the service role.
 
-Admins can read reports for their assigned hospital and update report status.
+Staff can read reports for hospitals they manage and update report status.
 
 Do not interpret an empty report table as evidence that no incidents occurred.
 
@@ -245,6 +348,18 @@ Tests cover:
 - Membership revocation
 - Inactive records and dependent visibility
 - Notice publication windows
+
+Phase 7 tests also cover:
+
+- MFA requirements for every staff function
+- Super admin bootstrap, role changes and last super admin protection
+- Hospital admin assignment, revocation and isolation
+- Department, room and test saves, revisions and audit records
+- Server-side price verification
+- Rejected direct writes to departments, rooms and tests
+
+The manual two-session tests cover role changes, revocation during a save,
+and conflicting department and room saves.
 
 These tests do not perform real login, exercise HTTP endpoints or verify
 hospital information.

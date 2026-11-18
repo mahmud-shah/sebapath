@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { paymentsConfig } from '@/shared/config/payments';
+import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
 import { getStaffTestsMessages } from '@/shared/i18n/get-staff-tests-messages';
 import type { Locale } from '@/shared/i18n/types';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -12,6 +13,7 @@ import { Button } from '@/shared/ui/Button';
 import { fetchStaffTests } from '../services/fetch-staff-tests';
 import type { StaffTest } from '../types/staff-test';
 import type { StaffTestsResult } from '../types/staff-tests-result';
+import { StaffTestEditor } from './StaffTestEditor';
 import styles from './StaffTestList.module.css';
 
 type Props = Readonly<{
@@ -65,8 +67,10 @@ function StaffTestListContent({
 }: Props & Readonly<{ onRetry: () => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffTestsMessages(locale);
+  const editorMessages = getStaffTestEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const [editing, setEditing] = useState<StaffTest | null | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,7 +123,24 @@ function StaffTestListContent({
         {feedback}
       </p>
 
-      {tests.length > 0 ? (
+      {editing === undefined && state.status === 'resolved' ? (
+        <Button variant="secondary" onClick={() => setEditing(null)}>
+          {editorMessages.create}
+        </Button>
+      ) : null}
+
+      {editing !== undefined && state.status === 'resolved' ? (
+        <StaffTestEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          test={editing}
+          onCancel={() => setEditing(undefined)}
+          onReload={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
+      {editing === undefined && tests.length > 0 ? (
         <ul className={styles.list}>
           {tests.map((test) => (
             <li key={test.test_id} className={styles.test}>
@@ -143,6 +164,16 @@ function StaffTestListContent({
                 ) : null}
 
                 <Badge>{test.is_active ? messages.active : messages.inactive}</Badge>
+              </div>
+
+              <div className={styles.actions}>
+                <Button
+                  variant="secondary"
+                  aria-label={`${editorMessages.edit}: ${locale === 'bn' ? test.name_bn : test.name_en}`}
+                  onClick={() => setEditing(test)}
+                >
+                  {editorMessages.edit}
+                </Button>
               </div>
             </li>
           ))}

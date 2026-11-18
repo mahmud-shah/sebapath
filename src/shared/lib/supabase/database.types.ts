@@ -538,6 +538,7 @@ export type Database = {
           price_verified_at: string | null;
           report_delivery_bn: string | null;
           report_delivery_en: string | null;
+          revision: number;
           room_id: string | null;
           sample_collection_hours_bn: string | null;
           sample_collection_hours_en: string | null;
@@ -566,6 +567,7 @@ export type Database = {
           price_verified_at?: string | null;
           report_delivery_bn?: string | null;
           report_delivery_en?: string | null;
+          revision?: number;
           room_id?: string | null;
           sample_collection_hours_bn?: string | null;
           sample_collection_hours_en?: string | null;
@@ -594,6 +596,7 @@ export type Database = {
           price_verified_at?: string | null;
           report_delivery_bn?: string | null;
           report_delivery_en?: string | null;
+          revision?: number;
           room_id?: string | null;
           sample_collection_hours_bn?: string | null;
           sample_collection_hours_en?: string | null;
@@ -666,6 +669,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_staff_tests: {
+        Args: {
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
       save_staff_department: {
         Args: {
           p_hospital_id: string;
@@ -701,6 +710,36 @@ export type Database = {
           p_map_longitude: number | null;
           p_map_target_type: string | null;
           p_map_verified_at: string | null;
+          p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
+      save_staff_test: {
+        Args: {
+          p_hospital_id: string;
+          p_test_id: string | null;
+          p_department_id: string;
+          p_room_id: string | null;
+          p_payment_room_id: string | null;
+          p_slug: string;
+          p_name_bn: string;
+          p_name_en: string;
+          p_explanation_bn: string;
+          p_explanation_en: string;
+          p_operating_hours_bn: string | null;
+          p_operating_hours_en: string | null;
+          p_sample_collection_hours_bn: string | null;
+          p_sample_collection_hours_en: string | null;
+          p_report_delivery_bn: string | null;
+          p_report_delivery_en: string | null;
+          p_fasting_required: boolean | null;
+          p_token_required: boolean | null;
+          p_appointment_required: boolean | null;
+          p_cost_type: string | null;
+          p_cost_amount: number | null;
+          p_price_source: string | null;
+          p_price_verified: boolean;
+          p_is_active: boolean;
           p_expected_revision: number | null;
         };
         Returns: Json;

@@ -7,4 +7,6 @@ export const staffApiConfig = {
   departmentsPath: '/api/staff/departments',
   roomsPath: '/api/staff/rooms',
   roomMutationMaxBodyBytes: 98_304,
+  testsPath: '/api/staff/tests',
+  testMutationMaxBodyBytes: 163_840,
 } as const;

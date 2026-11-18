@@ -4,8 +4,8 @@ import { staffAccessSchema } from '@/features/staff-auth/utils/staff-access.sche
 import { apiConfig } from '@/shared/config/api';
 import { createStaffServerClient } from '@/shared/lib/supabase/create-staff-server-client';
 
-import type { StaffTest, StaffTestChange } from '../types/staff-test';
 import type { StaffTestSaveResult } from '../types/staff-test-save-result';
+import { savedTestMatchesChange } from '../utils/saved-test-matches-change';
 import { staffTestChangeSchema, staffTestSchema } from '../utils/staff-test.schema';
 
 type StaffServerCookies = Parameters<typeof createStaffServerClient>[0];
@@ -63,45 +63,6 @@ function saveFailure(code: string, message: string): StaffTestSaveResult {
   }
 
   return { status: 'outcome-unknown' };
-}
-
-function matchesChange(test: StaffTest, change: StaffTestChange) {
-  const previousRevision = change.expectedRevision;
-  const validRevision =
-    previousRevision === null
-      ? test.revision === 0
-      : test.revision === previousRevision ||
-        (previousRevision < Number.MAX_SAFE_INTEGER && test.revision === previousRevision + 1);
-
-  const validVerification = !change.priceVerified || test.price_verified_at !== null;
-
-  return (
-    test.hospital_id === change.hospitalId &&
-    (change.testId === null || test.test_id === change.testId) &&
-    test.department_id === change.departmentId &&
-    test.room_id === change.roomId &&
-    test.payment_room_id === change.paymentRoomId &&
-    test.slug === change.slug &&
-    test.name_bn === change.nameBn &&
-    test.name_en === change.nameEn &&
-    test.explanation_bn === change.explanationBn &&
-    test.explanation_en === change.explanationEn &&
-    test.operating_hours_bn === change.operatingHoursBn &&
-    test.operating_hours_en === change.operatingHoursEn &&
-    test.sample_collection_hours_bn === change.sampleCollectionHoursBn &&
-    test.sample_collection_hours_en === change.sampleCollectionHoursEn &&
-    test.report_delivery_bn === change.reportDeliveryBn &&
-    test.report_delivery_en === change.reportDeliveryEn &&
-    test.fasting_required === change.fastingRequired &&
-    test.token_required === change.tokenRequired &&
-    test.appointment_required === change.appointmentRequired &&
-    test.cost_type === change.costType &&
-    test.cost_amount === change.costAmount &&
-    test.price_source === change.priceSource &&
-    test.is_active === change.isActive &&
-    validVerification &&
-    validRevision
-  );
 }
 
 export async function saveStaffTest(
@@ -199,7 +160,7 @@ export async function saveStaffTest(
 
     const saved = staffTestSchema.safeParse(result.data);
 
-    if (!saved.success || !matchesChange(saved.data, change)) {
+    if (!saved.success || !savedTestMatchesChange(saved.data, change)) {
       return { status: 'outcome-unknown' };
     }
 

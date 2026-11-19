@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { paymentsConfig } from '@/shared/config/payments';
+import { getStaffTestAliasEditorMessages } from '@/shared/i18n/get-staff-test-alias-editor-messages';
 import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
 import { getStaffTestsMessages } from '@/shared/i18n/get-staff-tests-messages';
 import type { Locale } from '@/shared/i18n/types';
@@ -13,6 +14,7 @@ import { Button } from '@/shared/ui/Button';
 import { fetchStaffTests } from '../services/fetch-staff-tests';
 import type { StaffTest } from '../types/staff-test';
 import type { StaffTestsResult } from '../types/staff-tests-result';
+import { StaffTestAliasEditor } from './StaffTestAliasEditor';
 import { StaffTestEditor } from './StaffTestEditor';
 import styles from './StaffTestList.module.css';
 
@@ -68,9 +70,11 @@ function StaffTestListContent({
   const { locale } = usePreferences();
   const messages = getStaffTestsMessages(locale);
   const editorMessages = getStaffTestEditorMessages(locale);
+  const aliasMessages = getStaffTestAliasEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [editing, setEditing] = useState<StaffTest | null | undefined>(undefined);
+  const [aliasesFor, setAliasesFor] = useState<StaffTest | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -99,6 +103,7 @@ function StaffTestListContent({
   }, [userId, hospitalId]);
 
   const tests = state.status === 'resolved' ? state.data.tests : [];
+  const browsing = editing === undefined && aliasesFor === undefined;
   const feedback =
     state.status === 'resolved'
       ? tests.length === 0
@@ -123,7 +128,7 @@ function StaffTestListContent({
         {feedback}
       </p>
 
-      {editing === undefined && state.status === 'resolved' ? (
+      {browsing && state.status === 'resolved' ? (
         <Button variant="secondary" onClick={() => setEditing(null)}>
           {editorMessages.create}
         </Button>
@@ -140,7 +145,18 @@ function StaffTestListContent({
         />
       ) : null}
 
-      {editing === undefined && tests.length > 0 ? (
+      {aliasesFor !== undefined && state.status === 'resolved' ? (
+        <StaffTestAliasEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          test={aliasesFor}
+          onClose={() => setAliasesFor(undefined)}
+          onReloadTests={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
+      {browsing && tests.length > 0 ? (
         <ul className={styles.list}>
           {tests.map((test) => (
             <li key={test.test_id} className={styles.test}>
@@ -173,6 +189,13 @@ function StaffTestListContent({
                   onClick={() => setEditing(test)}
                 >
                   {editorMessages.edit}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-label={`${aliasMessages.open}: ${locale === 'bn' ? test.name_bn : test.name_en}`}
+                  onClick={() => setAliasesFor(test)}
+                >
+                  {aliasMessages.open}
                 </Button>
               </div>
             </li>

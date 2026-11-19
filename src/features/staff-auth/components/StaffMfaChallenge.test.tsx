@@ -96,7 +96,8 @@ describe('StaffMfaChallenge', () => {
       />,
     );
 
-    await user.type(screen.getByRole('textbox', { name: messages.code }), '123456');
+    await user.click(screen.getByRole('textbox', { name: messages.code }));
+    await user.paste('123456');
 
     await user.selectOptions(screen.getByRole('combobox'), secondFactor.id);
 
@@ -106,7 +107,8 @@ describe('StaffMfaChallenge', () => {
 
     expect(input.value).toBe('');
 
-    await user.type(input, '012345');
+    await user.click(input);
+    await user.paste('012345');
     await user.click(screen.getByRole('button', { name: messages.submit }));
 
     expect(await screen.findByText(messages.verifiedTitle)).toBeDefined();

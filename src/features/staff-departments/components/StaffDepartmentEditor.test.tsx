@@ -139,12 +139,12 @@ describe('StaffDepartmentEditor', () => {
     const messages = getStaffDepartmentEditorMessages('en');
     setup(null);
 
-    await user.type(screen.getByRole('textbox', { name: messages.slug }), 'clinical-pathology');
-    await user.type(screen.getByRole('textbox', { name: messages.nameBn }), 'ক্লিনিক্যাল প্যাথলজি');
-    await user.type(
-      screen.getByRole('textbox', { name: messages.nameEn }),
-      '  Clinical Pathology  ',
-    );
+    await user.click(screen.getByRole('textbox', { name: messages.slug }));
+    await user.paste('clinical-pathology');
+    await user.click(screen.getByRole('textbox', { name: messages.nameBn }));
+    await user.paste('ক্লিনিক্যাল প্যাথলজি');
+    await user.click(screen.getByRole('textbox', { name: messages.nameEn }));
+    await user.paste('  Clinical Pathology  ');
     await user.click(screen.getByRole('checkbox', { name: messages.active }));
 
     saveMock.mockResolvedValue({
@@ -206,7 +206,8 @@ describe('StaffDepartmentEditor', () => {
 
     const nameInput = screen.getByRole('textbox', { name: messages.nameEn });
     await user.clear(nameInput);
-    await user.type(nameInput, 'Updated Pathology');
+    await user.click(nameInput);
+    await user.paste('Updated Pathology');
     await user.click(screen.getByRole('button', { name: messages.review }));
     await user.click(screen.getByRole('button', { name: messages.back }));
 
@@ -265,7 +266,8 @@ describe('StaffDepartmentEditor', () => {
 
       const nameInput = screen.getByRole('textbox', { name: messages.nameEn });
       await user.clear(nameInput);
-      await user.type(nameInput, 'Edited Pathology');
+      await user.click(nameInput);
+      await user.paste('Edited Pathology');
 
       await confirmSave(user);
 
@@ -385,7 +387,8 @@ describe('StaffDepartmentEditor', () => {
 
     const nameInput = screen.getByRole('textbox', { name: messages.nameEn });
     await user.clear(nameInput);
-    await user.type(nameInput, 'Unsaved Pathology');
+    await user.click(nameInput);
+    await user.paste('Unsaved Pathology');
 
     preferences.locale = 'bn';
     rerender(<StaffDepartmentEditor {...props} />);
@@ -406,7 +409,8 @@ describe('StaffDepartmentEditor', () => {
 
     const nameInput = screen.getByRole('textbox', { name: messages.nameEn });
     await user.clear(nameInput);
-    await user.type(nameInput, 'Previous account draft');
+    await user.click(nameInput);
+    await user.paste('Previous account draft');
     await user.click(screen.getByRole('button', { name: messages.review }));
 
     rerender(<StaffDepartmentEditor {...props} userId="98000000-0000-4000-8000-000000000002" />);
@@ -459,7 +463,8 @@ describe('StaffDepartmentEditor', () => {
 
     const nameInput = screen.getByRole('textbox', { name: messages.nameEn });
     await user.clear(nameInput);
-    await user.type(nameInput, updatedDepartment.name_en);
+    await user.click(nameInput);
+    await user.paste(updatedDepartment.name_en);
     await confirmSave(user);
 
     expect(await screen.findByText(messages.saved)).toBeDefined();

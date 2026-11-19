@@ -1,0 +1,40 @@
+import type { Locale } from './types';
+
+const messages = {
+  bn: {
+    heading: 'প্রয়োজনীয় জিনিসের তালিকা',
+    loading: 'প্রয়োজনীয় জিনিসের তালিকা আনা হচ্ছে…',
+    empty: 'এই হাসপাতালে এখনো কোনো প্রয়োজনীয় জিনিস যোগ করা হয়নি।',
+    unavailable: 'প্রয়োজনীয় জিনিসের তালিকা আনা যায়নি। আবার চেষ্টা করুন।',
+    invalid: 'হাসপাতালের তথ্য সঠিক নয়। অ্যাকাউন্টের অনুমতি আবার যাচাই করুন।',
+    'signed-out': 'আপনার সেশন শেষ হয়েছে। আবার সাইন ইন করুন।',
+    'mfa-required': 'তালিকা দেখতে নিরাপত্তা যাচাই সম্পন্ন করুন।',
+    'account-unavailable': 'এই অ্যাকাউন্ট দিয়ে বর্তমানে প্রশাসনিক তথ্য দেখা যাচ্ছে না।',
+    forbidden: 'এই হাসপাতালের প্রয়োজনীয় জিনিস দেখার প্রশাসনিক অনুমতি নেই।',
+    'hospital-not-found': 'হাসপাতালটি পাওয়া যায়নি। অ্যাকাউন্টের অনুমতি আবার যাচাই করুন।',
+    retry: 'তালিকা আবার আনুন',
+    checkAccess: 'অ্যাকাউন্টের অনুমতি যাচাই করুন',
+    active: 'সক্রিয়',
+    inactive: 'নিষ্ক্রিয়',
+  },
+  en: {
+    heading: 'Items to bring',
+    loading: 'Loading items to bring…',
+    empty: 'No items to bring have been added to this hospital yet.',
+    unavailable: 'The item list could not be loaded. Please try again.',
+    invalid: 'The hospital information is invalid. Check your account access again.',
+    'signed-out': 'Your session has ended. Please sign in again.',
+    'mfa-required': 'Complete security verification to view items to bring.',
+    'account-unavailable': 'Administrative information is currently unavailable for this account.',
+    forbidden: 'You do not have administrative access to this hospital’s items to bring.',
+    'hospital-not-found': 'The hospital could not be found. Check your account access again.',
+    retry: 'Reload item list',
+    checkAccess: 'Check account access',
+    active: 'Active',
+    inactive: 'Inactive',
+  },
+} as const;
+
+export function getStaffChecklistItemsMessages(locale: Locale) {
+  return messages[locale];
+}

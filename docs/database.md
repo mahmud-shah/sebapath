@@ -49,6 +49,8 @@ Phase 7 hospital content:
 23. `202611180001_add_test_revision.sql`
 24. `202611180002_save_staff_test.sql`
 25. `202611180003_get_staff_tests.sql`
+26. `202611190001_save_staff_test_aliases.sql`
+27. `202611190002_get_staff_test_aliases.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -121,6 +123,7 @@ Private tables in `sebapath_private`:
 | `department_audit_log`     | Department saves                            |
 | `room_audit_log`           | Room saves                                  |
 | `test_audit_log`           | Test saves                                  |
+| `test_alias_audit_log`     | Test alias saves                            |
 
 ## Hospital isolation
 
@@ -237,9 +240,14 @@ Test prices are verified by the server clock. When staff confirm a price,
 its earlier verification only if the price type, amount and source are all
 unchanged; otherwise the verification is cleared.
 
-Aliases, preparation steps, checklist items, notices and report status are
-still written directly under row-level security. They will move to save
-functions when their editors are built.
+Test aliases are changed only through `save_staff_test_aliases`, which
+replaces a test's whole alias list in one save. Instead of a revision, the
+editor sends back the list it loaded; if the current list differs, the save
+is rejected as a conflict. A test can have at most 20 aliases.
+
+Preparation steps, checklist items, notices and report status are still
+written directly under row-level security. They will move to save functions
+when their editors are built.
 
 ## Anonymous reports
 
@@ -354,9 +362,9 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room and test saves, revisions and audit records
+- Department, room, test and test alias saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms and tests
+- Rejected direct writes to departments, rooms, tests and test aliases
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting department and room saves.

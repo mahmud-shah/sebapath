@@ -669,6 +669,13 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_staff_test_aliases: {
+        Args: {
+          p_hospital_id: string;
+          p_test_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_tests: {
         Args: {
           p_hospital_id: string;
@@ -741,6 +748,15 @@ export type Database = {
           p_price_verified: boolean;
           p_is_active: boolean;
           p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
+      save_staff_test_aliases: {
+        Args: {
+          p_hospital_id: string;
+          p_test_id: string;
+          p_expected_aliases: Json;
+          p_aliases: Json;
         };
         Returns: Json;
       };

@@ -63,6 +63,7 @@ export type Database = {
           item_id: string;
           name_bn: string;
           name_en: string;
+          revision: number;
           slug: string;
           updated_at: string;
         };
@@ -75,6 +76,7 @@ export type Database = {
           item_id?: string;
           name_bn: string;
           name_en: string;
+          revision?: number;
           slug: string;
           updated_at?: string;
         };
@@ -87,6 +89,7 @@ export type Database = {
           item_id?: string;
           name_bn?: string;
           name_en?: string;
+          revision?: number;
           slug?: string;
           updated_at?: string;
         };
@@ -657,6 +660,12 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      get_staff_checklist_items: {
+        Args: {
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_departments: {
         Args: {
           p_hospital_id: string;
@@ -686,6 +695,20 @@ export type Database = {
       get_staff_tests: {
         Args: {
           p_hospital_id: string;
+        };
+        Returns: Json;
+      };
+      save_staff_checklist_item: {
+        Args: {
+          p_hospital_id: string;
+          p_item_id: string | null;
+          p_slug: string;
+          p_name_bn: string;
+          p_name_en: string;
+          p_description_bn: string | null;
+          p_description_en: string | null;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
         };
         Returns: Json;
       };

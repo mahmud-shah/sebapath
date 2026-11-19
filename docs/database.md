@@ -53,6 +53,9 @@ Phase 7 hospital content:
 27. `202611190002_get_staff_test_aliases.sql`
 28. `202611190003_save_staff_test_preparations.sql`
 29. `202611190004_get_staff_test_preparations.sql`
+30. `202611190005_add_checklist_item_revision.sql`
+31. `202611190006_save_staff_checklist_item.sql`
+32. `202611190007_get_staff_checklist_items.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -127,6 +130,7 @@ Private tables in `sebapath_private`:
 | `test_audit_log`             | Test saves                                  |
 | `test_alias_audit_log`       | Test alias saves                            |
 | `test_preparation_audit_log` | Test preparation step saves                 |
+| `checklist_item_audit_log`   | Checklist item saves                        |
 
 ## Hospital isolation
 
@@ -222,9 +226,10 @@ Both changes are audited and use revisions to reject stale requests.
 
 ### Editing hospital content
 
-Departments, rooms and tests are changed only through
-`save_staff_department`, `save_staff_room` and `save_staff_test`. Direct
-inserts, updates and deletes on those tables are revoked.
+Departments, rooms, tests and checklist items are changed only through
+`save_staff_department`, `save_staff_room`, `save_staff_test` and
+`save_staff_checklist_item`. Direct inserts, updates and deletes on those
+tables are revoked.
 
 Each save function:
 
@@ -253,8 +258,8 @@ Preparation steps are saved the same way through
 so reordering counts as a change, and saved steps are numbered from one.
 A test can have at most 20 steps.
 
-Checklist items, notices and report status are still written directly under
-row-level security. They will move to save functions
+Links between tests and checklist items, notices and report status are still
+written directly under row-level security. They will move to save functions
 when their editors are built.
 
 ## Anonymous reports
@@ -370,9 +375,9 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room, test, alias and preparation saves, revisions and audit records
+- Department, room, test, alias, preparation and checklist item saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms, tests, aliases and preparation steps
+- Rejected direct writes to departments, rooms, tests, aliases, preparation steps and checklist items
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting department and room saves.

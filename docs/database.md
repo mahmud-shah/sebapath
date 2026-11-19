@@ -51,6 +51,8 @@ Phase 7 hospital content:
 25. `202611180003_get_staff_tests.sql`
 26. `202611190001_save_staff_test_aliases.sql`
 27. `202611190002_get_staff_test_aliases.sql`
+28. `202611190003_save_staff_test_preparations.sql`
+29. `202611190004_get_staff_test_preparations.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -113,17 +115,18 @@ changes should use a new migration.
 
 Private tables in `sebapath_private`:
 
-| Table                      | Purpose                                     |
-| -------------------------- | ------------------------------------------- |
-| `super_admins`             | Super admin memberships                     |
-| `super_admin_bootstrap`    | Record of the one-time first super admin    |
-| `admin_role_lock`          | Serializes role changes against staff saves |
-| `super_admin_audit_log`    | Super admin changes                         |
-| `hospital_admin_audit_log` | Hospital admin assignments and revocations  |
-| `department_audit_log`     | Department saves                            |
-| `room_audit_log`           | Room saves                                  |
-| `test_audit_log`           | Test saves                                  |
-| `test_alias_audit_log`     | Test alias saves                            |
+| Table                        | Purpose                                     |
+| ---------------------------- | ------------------------------------------- |
+| `super_admins`               | Super admin memberships                     |
+| `super_admin_bootstrap`      | Record of the one-time first super admin    |
+| `admin_role_lock`            | Serializes role changes against staff saves |
+| `super_admin_audit_log`      | Super admin changes                         |
+| `hospital_admin_audit_log`   | Hospital admin assignments and revocations  |
+| `department_audit_log`       | Department saves                            |
+| `room_audit_log`             | Room saves                                  |
+| `test_audit_log`             | Test saves                                  |
+| `test_alias_audit_log`       | Test alias saves                            |
+| `test_preparation_audit_log` | Test preparation step saves                 |
 
 ## Hospital isolation
 
@@ -245,8 +248,13 @@ replaces a test's whole alias list in one save. Instead of a revision, the
 editor sends back the list it loaded; if the current list differs, the save
 is rejected as a conflict. A test can have at most 20 aliases.
 
-Preparation steps, checklist items, notices and report status are still
-written directly under row-level security. They will move to save functions
+Preparation steps are saved the same way through
+`save_staff_test_preparations`. The list's order is part of the comparison,
+so reordering counts as a change, and saved steps are numbered from one.
+A test can have at most 20 steps.
+
+Checklist items, notices and report status are still written directly under
+row-level security. They will move to save functions
 when their editors are built.
 
 ## Anonymous reports
@@ -362,9 +370,9 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room, test and test alias saves, revisions and audit records
+- Department, room, test, alias and preparation saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms, tests and test aliases
+- Rejected direct writes to departments, rooms, tests, aliases and preparation steps
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting department and room saves.

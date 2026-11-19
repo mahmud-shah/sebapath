@@ -5,6 +5,8 @@ export const staffApiConfig = {
   requestTimeoutMs: 15_000,
   mutationMaxBodyBytes: 2_048,
   departmentsPath: '/api/staff/departments',
+  checklistItemsPath: '/api/staff/checklist-items',
+  checklistItemMutationMaxBodyBytes: 32_768,
   roomsPath: '/api/staff/rooms',
   roomMutationMaxBodyBytes: 98_304,
   testsPath: '/api/staff/tests',

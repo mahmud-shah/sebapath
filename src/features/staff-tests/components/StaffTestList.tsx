@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import { paymentsConfig } from '@/shared/config/payments';
 import { getStaffTestAliasEditorMessages } from '@/shared/i18n/get-staff-test-alias-editor-messages';
 import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
+import { getStaffTestPreparationEditorMessages } from '@/shared/i18n/get-staff-test-preparation-editor-messages';
 import { getStaffTestsMessages } from '@/shared/i18n/get-staff-tests-messages';
 import type { Locale } from '@/shared/i18n/types';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -16,6 +17,7 @@ import type { StaffTest } from '../types/staff-test';
 import type { StaffTestsResult } from '../types/staff-tests-result';
 import { StaffTestAliasEditor } from './StaffTestAliasEditor';
 import { StaffTestEditor } from './StaffTestEditor';
+import { StaffTestPreparationEditor } from './StaffTestPreparationEditor';
 import styles from './StaffTestList.module.css';
 
 type Props = Readonly<{
@@ -71,10 +73,12 @@ function StaffTestListContent({
   const messages = getStaffTestsMessages(locale);
   const editorMessages = getStaffTestEditorMessages(locale);
   const aliasMessages = getStaffTestAliasEditorMessages(locale);
+  const preparationMessages = getStaffTestPreparationEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [editing, setEditing] = useState<StaffTest | null | undefined>(undefined);
   const [aliasesFor, setAliasesFor] = useState<StaffTest | undefined>(undefined);
+  const [preparationsFor, setPreparationsFor] = useState<StaffTest | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -103,7 +107,8 @@ function StaffTestListContent({
   }, [userId, hospitalId]);
 
   const tests = state.status === 'resolved' ? state.data.tests : [];
-  const browsing = editing === undefined && aliasesFor === undefined;
+  const browsing =
+    editing === undefined && aliasesFor === undefined && preparationsFor === undefined;
   const feedback =
     state.status === 'resolved'
       ? tests.length === 0
@@ -156,6 +161,17 @@ function StaffTestListContent({
         />
       ) : null}
 
+      {preparationsFor !== undefined && state.status === 'resolved' ? (
+        <StaffTestPreparationEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          test={preparationsFor}
+          onClose={() => setPreparationsFor(undefined)}
+          onReloadTests={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
       {browsing && tests.length > 0 ? (
         <ul className={styles.list}>
           {tests.map((test) => (
@@ -196,6 +212,13 @@ function StaffTestListContent({
                   onClick={() => setAliasesFor(test)}
                 >
                   {aliasMessages.open}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-label={`${preparationMessages.open}: ${locale === 'bn' ? test.name_bn : test.name_en}`}
+                  onClick={() => setPreparationsFor(test)}
+                >
+                  {preparationMessages.open}
                 </Button>
               </div>
             </li>

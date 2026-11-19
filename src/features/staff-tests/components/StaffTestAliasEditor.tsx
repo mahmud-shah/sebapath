@@ -22,7 +22,7 @@ import {
   testAliasKey,
   testAliasLimits,
 } from '../utils/staff-test-aliases.schema';
-import styles from './StaffTestAliasEditor.module.css';
+import styles from './StaffTestListEditor.module.css';
 
 type Props = Readonly<{
   userId: string;

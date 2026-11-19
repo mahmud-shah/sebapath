@@ -34,6 +34,7 @@
 
 .row {
   display: grid;
+  margin: 0;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4);
@@ -106,4 +107,39 @@
 
 .actions p {
   flex-basis: 100%;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.fieldLabel {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.textarea {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.textarea[aria-invalid='true'] {
+  border-color: var(--color-error-text);
+}
+
+.textarea:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }

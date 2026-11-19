@@ -9,4 +9,6 @@ export const staffApiConfig = {
   roomMutationMaxBodyBytes: 98_304,
   testsPath: '/api/staff/tests',
   testMutationMaxBodyBytes: 163_840,
+  testAliasesPath: '/api/staff/test-aliases',
+  testAliasMutationMaxBodyBytes: 131_072,
 } as const;

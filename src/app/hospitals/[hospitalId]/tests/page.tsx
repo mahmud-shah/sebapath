@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { HospitalTestDirectoryPage } from '@/features/hospitals/components/HospitalTestDirectoryPage';
 import { listPublicHospitals } from '@/features/hospitals/services/list-public-hospitals';
 import { hospitalIdSchema } from '@/features/hospitals/utils/hospital-id.schema';
+import { listCurrentNotices } from '@/features/notices/services/list-current-notices';
+import { selectHospitalNotices } from '@/features/notices/utils/select-notices';
 import { listPublicTests } from '@/features/tests/services/list-public-tests';
 import { testDirectoryQuerySchema } from '@/features/tests/utils/test-directory-query.schema';
 
@@ -29,11 +31,16 @@ export default async function HospitalTestsPage({ params, searchParams }: Hospit
     notFound();
   }
 
-  const directory = await listPublicTests(
-    hospital.hospital_id,
-    query.data.page,
-    query.data.pageSize,
-  );
+  const [directory, notices] = await Promise.all([
+    listPublicTests(hospital.hospital_id, query.data.page, query.data.pageSize),
+    listCurrentNotices(hospital.hospital_id).catch(() => null),
+  ]);
 
-  return <HospitalTestDirectoryPage hospital={hospital} directory={directory} />;
+  return (
+    <HospitalTestDirectoryPage
+      hospital={hospital}
+      directory={directory}
+      notices={notices === null ? null : selectHospitalNotices(notices)}
+    />
+  );
 }

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 
+import { HospitalNotices } from '@/features/notices/components/HospitalNotices';
+import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { BrokerReportForm } from '@/features/reports/components/BrokerReportForm';
 import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 import { appConfig } from '@/shared/config/app';
@@ -25,9 +27,10 @@ import { TestTimingDetails } from './TestTimingDetails';
 
 type HospitalTestDetailPageProps = Readonly<{
   test: PublicTestDetail;
+  notices: readonly PublicNotice[] | null;
 }>;
 
-export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
+export function HospitalTestDetailPage({ test, notices }: HospitalTestDetailPageProps) {
   const { locale, messages } = usePreferences();
   const detailMessages = getTestDetailMessages(locale);
   const hospital = test.hospital;
@@ -86,6 +89,8 @@ export function HospitalTestDetailPage({ test }: HospitalTestDetailPageProps) {
             tone="warning"
           />
         ) : null}
+
+        <HospitalNotices notices={notices} />
 
         <TestPlanSelection
           key={`plan:${test.hospital_id}:${test.test_id}`}

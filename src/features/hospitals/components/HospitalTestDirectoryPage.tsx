@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 
+import { HospitalNotices } from '@/features/notices/components/HospitalNotices';
+import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { HospitalTestSearch } from '@/features/search/components/HospitalTestSearch';
 import { TestSummaryCard } from '@/features/tests/components/TestSummaryCard';
 import type { TestDirectoryPage } from '@/features/tests/types/test-directory-page';
@@ -20,9 +22,14 @@ import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelec
 type HospitalTestDirectoryPageProps = Readonly<{
   hospital: PublicHospital;
   directory: TestDirectoryPage;
+  notices: readonly PublicNotice[] | null;
 }>;
 
-export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestDirectoryPageProps) {
+export function HospitalTestDirectoryPage({
+  hospital,
+  directory,
+  notices,
+}: HospitalTestDirectoryPageProps) {
   const { locale, messages } = usePreferences();
   const { page, page_size: pageSize, has_more: hasMore } = directory.pagination;
   const hospitalName = locale === 'bn' ? hospital.name_bn : hospital.name_en;
@@ -57,6 +64,8 @@ export function HospitalTestDirectoryPage({ hospital, directory }: HospitalTestD
             tone="warning"
           />
         ) : null}
+
+        <HospitalNotices notices={notices} />
 
         <TestPlanSelection
           key={`plan:${hospital.hospital_id}`}

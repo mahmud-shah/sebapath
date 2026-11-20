@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 
 import { hospitalIdSchema } from '@/features/hospitals/utils/hospital-id.schema';
+import { listCurrentNotices } from '@/features/notices/services/list-current-notices';
+import { selectTestNotices } from '@/features/notices/utils/select-notices';
 import { HospitalTestDetailPage } from '@/features/tests/components/HospitalTestDetailPage';
 import { getPublicTestDetail } from '@/features/tests/services/get-public-test-detail';
 import { testIdSchema } from '@/features/tests/utils/test-id.schema';
@@ -23,11 +25,19 @@ export default async function TestDetailPage({ params }: TestDetailPageProps) {
     notFound();
   }
 
-  const test = await getPublicTestDetail(hospitalId.data, testId.data);
+  const [test, notices] = await Promise.all([
+    getPublicTestDetail(hospitalId.data, testId.data),
+    listCurrentNotices(hospitalId.data).catch(() => null),
+  ]);
 
   if (test === null) {
     notFound();
   }
 
-  return <HospitalTestDetailPage test={test} />;
+  return (
+    <HospitalTestDetailPage
+      test={test}
+      notices={notices === null ? null : selectTestNotices(notices, test)}
+    />
+  );
 }

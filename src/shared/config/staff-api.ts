@@ -15,4 +15,6 @@ export const staffApiConfig = {
   testAliasMutationMaxBodyBytes: 131_072,
   testPreparationsPath: '/api/staff/test-preparations',
   testPreparationMutationMaxBodyBytes: 1_572_864,
+  testChecklistItemsPath: '/api/staff/test-checklist-items',
+  testChecklistItemMutationMaxBodyBytes: 8_192,
 } as const;

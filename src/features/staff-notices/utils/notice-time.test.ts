@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   hospitalLocalToTimestamp,
@@ -69,4 +69,64 @@ describe('hospital local time', () => {
       expect(hospitalLocalToTimestamp(value)).toBeNull();
     },
   );
+});
+
+describe('hospital local time across browser differences', () => {
+  const NativeDateTimeFormat = Intl.DateTimeFormat;
+
+  function replaceDateTimeFormat(
+    adjust: (parts: Intl.DateTimeFormatPart[]) => Intl.DateTimeFormatPart[],
+  ) {
+    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (
+      locales?: string | string[],
+      options?: Intl.DateTimeFormatOptions,
+    ) {
+      if (options?.timeZoneName !== undefined) {
+        throw new RangeError('timeZoneName is not supported');
+      }
+
+      const format = new NativeDateTimeFormat(locales, options);
+
+      return {
+        format: format.format.bind(format),
+        formatToParts: (date?: Date | number) => adjust(format.formatToParts(date)),
+        resolvedOptions: format.resolvedOptions.bind(format),
+      };
+    } as unknown as typeof Intl.DateTimeFormat);
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('does not depend on time zone names', () => {
+    replaceDateTimeFormat((parts) => parts);
+
+    expect(hospitalLocalToTimestamp('2026-11-21T09:30')).toBe('2026-11-21T09:30:00+06:00');
+    expect(hospitalTimestampToLocal('2026-11-21T03:30:00Z')).toBe('2026-11-21T09:30');
+  });
+
+  it('reads midnight written as hour 24', () => {
+    replaceDateTimeFormat((parts) =>
+      parts.map((part) =>
+        part.type === 'hour' && Number(part.value) === 0 ? { ...part, value: '24' } : part,
+      ),
+    );
+
+    expect(hospitalLocalToTimestamp('2026-12-31T00:00')).toBe('2026-12-31T00:00:00+06:00');
+    expect(hospitalTimestampToLocal('2026-12-30T18:00:00Z')).toBe('2026-12-31T00:00');
+  });
+
+  it('rejects a value the browser cannot read instead of failing', () => {
+    replaceDateTimeFormat((parts) => parts.filter((part) => part.type !== 'hour'));
+
+    expect(hospitalLocalToTimestamp('2026-11-21T09:30')).toBeNull();
+    expect(hospitalTimestampToLocal('2026-11-21T03:30:00Z')).toBe('');
+  });
+});
+
+describe('unreadable stored times', () => {
+  it('shows an empty field', () => {
+    expect(hospitalTimestampToLocal('not a time')).toBe('');
+  });
 });

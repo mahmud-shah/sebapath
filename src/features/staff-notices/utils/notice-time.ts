@@ -29,32 +29,55 @@ export function timestampsMatch(expected: string | null, actual: string | null):
   return expectedValue !== null && actualValue !== null && expectedValue === actualValue;
 }
 
-function hospitalOffsetMinutes(instant: number): number {
-  const offset = new Intl.DateTimeFormat('en-US', {
-    timeZone: appConfig.timezone,
-    timeZoneName: 'longOffset',
-  })
-    .formatToParts(instant)
-    .find((part) => part.type === 'timeZoneName')?.value;
+type WallClock = Readonly<{
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}>;
 
-  const match = /^GMT(?:([+-])(\d{2}):(\d{2}))?$/.exec(offset ?? '');
-
-  if (!match) {
-    throw new Error('UNSUPPORTED_TIME_ZONE_OFFSET');
+// Read only numeric date parts: browsers format time zone names differently.
+function hospitalWallClock(instant: number): WallClock | null {
+  if (!Number.isFinite(instant)) {
+    return null;
   }
 
-  const minutes = Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: appConfig.timezone,
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+  }).formatToParts(instant);
 
-  return match[1] === '-' ? -minutes : minutes;
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((item) => item.type === type)?.value);
+
+  const clock = {
+    year: part('year'),
+    month: part('month'),
+    day: part('day'),
+    // Some engines write midnight as 24 even when asked for a 0–23 clock.
+    hour: part('hour') % 24,
+    minute: part('minute'),
+  };
+
+  return Object.values(clock).every(Number.isInteger) ? clock : null;
+}
+
+function pad(value: number, length = 2): string {
+  return String(value).padStart(length, '0');
 }
 
 function formatOffset(minutes: number): string {
   const sign = minutes < 0 ? '-' : '+';
   const absolute = Math.abs(minutes);
 
-  return `${sign}${String(Math.floor(absolute / 60)).padStart(2, '0')}:${String(
-    absolute % 60,
-  ).padStart(2, '0')}`;
+  return `${sign}${pad(Math.floor(absolute / 60))}:${pad(absolute % 60)}`;
 }
 
 export function hospitalLocalToTimestamp(value: string): string | null {
@@ -68,25 +91,28 @@ export function hospitalLocalToTimestamp(value: string): string | null {
     return null;
   }
 
-  const offset = hospitalOffsetMinutes(asUtc);
+  // The wall clock at the UTC reading of the value gives the zone's offset for that day.
+  const clock = hospitalWallClock(asUtc);
+
+  if (clock === null) {
+    return null;
+  }
+
+  const offset =
+    (Date.UTC(clock.year, clock.month - 1, clock.day, clock.hour, clock.minute) - asUtc) / 60_000;
   const timestamp = `${value}:00${formatOffset(offset)}`;
 
   return hospitalTimestampToLocal(timestamp) === value ? timestamp : null;
 }
 
 export function hospitalTimestampToLocal(value: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: appConfig.timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(value));
+  const clock = hospitalWallClock(Date.parse(value));
 
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((item) => item.type === type)?.value ?? '';
+  if (clock === null) {
+    return '';
+  }
 
-  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+  return `${pad(clock.year, 4)}-${pad(clock.month)}-${pad(clock.day)}T${pad(clock.hour)}:${pad(
+    clock.minute,
+  )}`;
 }

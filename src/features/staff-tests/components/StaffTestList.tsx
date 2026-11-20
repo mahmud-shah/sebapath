@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { paymentsConfig } from '@/shared/config/payments';
+import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
 import { getStaffTestAliasEditorMessages } from '@/shared/i18n/get-staff-test-alias-editor-messages';
 import { getStaffTestChecklistItemEditorMessages } from '@/shared/i18n/get-staff-test-checklist-item-editor-messages';
 import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
@@ -54,13 +55,17 @@ function describePrice(test: StaffTest, locale: Locale) {
 }
 
 export function StaffTestList(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [reload, setReload] = useState<Readonly<{ attempt: number; revealId: string | null }>>({
+    attempt: 0,
+    revealId: null,
+  });
 
   return (
     <StaffTestListContent
-      key={`${props.userId}:${props.hospitalId}:${attempt}`}
+      key={`${props.userId}:${props.hospitalId}:${reload.attempt}`}
       {...props}
-      onRetry={() => setAttempt((value) => value + 1)}
+      revealId={reload.revealId}
+      onReload={(revealId) => setReload((current) => ({ attempt: current.attempt + 1, revealId }))}
     />
   );
 }
@@ -69,8 +74,9 @@ function StaffTestListContent({
   userId,
   hospitalId,
   onCheckState,
-  onRetry,
-}: Props & Readonly<{ onRetry: () => void }>) {
+  revealId,
+  onReload,
+}: Props & Readonly<{ revealId: string | null; onReload: (revealId: string | null) => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffTestsMessages(locale);
   const editorMessages = getStaffTestEditorMessages(locale);
@@ -79,6 +85,7 @@ function StaffTestListContent({
   const checklistItemMessages = getStaffTestChecklistItemEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const revealTarget = useRevealRecord(revealId, state.status === 'resolved');
   const [editing, setEditing] = useState<StaffTest | null | undefined>(undefined);
   const [aliasesFor, setAliasesFor] = useState<StaffTest | undefined>(undefined);
   const [preparationsFor, setPreparationsFor] = useState<StaffTest | undefined>(undefined);
@@ -152,7 +159,7 @@ function StaffTestListContent({
           hospitalId={hospitalId}
           test={editing}
           onCancel={() => setEditing(undefined)}
-          onReload={onRetry}
+          onReload={onReload}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -163,7 +170,7 @@ function StaffTestListContent({
           hospitalId={hospitalId}
           test={aliasesFor}
           onClose={() => setAliasesFor(undefined)}
-          onReloadTests={onRetry}
+          onReloadTests={() => onReload(null)}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -174,7 +181,7 @@ function StaffTestListContent({
           hospitalId={hospitalId}
           test={preparationsFor}
           onClose={() => setPreparationsFor(undefined)}
-          onReloadTests={onRetry}
+          onReloadTests={() => onReload(null)}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -185,7 +192,7 @@ function StaffTestListContent({
           hospitalId={hospitalId}
           test={checklistItemsFor}
           onClose={() => setChecklistItemsFor(undefined)}
-          onReloadTests={onRetry}
+          onReloadTests={() => onReload(null)}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -220,6 +227,7 @@ function StaffTestListContent({
                 <Button
                   variant="secondary"
                   aria-label={`${editorMessages.edit}: ${locale === 'bn' ? test.name_bn : test.name_en}`}
+                  ref={revealTarget(test.test_id)}
                   onClick={() => setEditing(test)}
                 >
                   {editorMessages.edit}
@@ -252,7 +260,7 @@ function StaffTestListContent({
       ) : null}
 
       {state.status === 'unavailable' ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={() => onReload(null)}>
           {messages.retry}
         </Button>
       ) : null}

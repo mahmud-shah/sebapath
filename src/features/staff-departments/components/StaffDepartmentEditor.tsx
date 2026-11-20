@@ -18,7 +18,7 @@ type Props = Readonly<{
   hospitalId: string;
   department: StaffDepartment | null;
   onCancel: () => void;
-  onReload: () => void;
+  onReload: (recordId: string | null) => void;
   onCheckState: () => void;
 }>;
 
@@ -51,6 +51,7 @@ function EditorContent({ hospitalId, department, onCancel, onReload, onCheckStat
   const [review, setReview] = useState<StaffDepartmentChange | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffDepartmentSaveResult['status'] | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -154,6 +155,10 @@ function EditorContent({ hospitalId, department, onCancel, onReload, onCheckStat
     setBusy(false);
     setReview(null);
     setOutcome(result.status);
+
+    if (result.status === 'saved') {
+      setSavedId(result.data.department_id);
+    }
   }
 
   return (
@@ -266,7 +271,10 @@ function EditorContent({ hospitalId, department, onCancel, onReload, onCheckStat
               {messages.checkAccess}
             </Button>
           ) : (
-            <Button variant="secondary" onClick={onReload}>
+            <Button
+              variant="secondary"
+              onClick={() => onReload(savedId ?? department?.department_id ?? null)}
+            >
               {messages.reload}
             </Button>
           )}

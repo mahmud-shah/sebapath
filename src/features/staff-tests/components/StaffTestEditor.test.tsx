@@ -48,6 +48,8 @@ const testsMock = vi.mocked(fetchStaffTests);
 const departmentsMock = vi.mocked(fetchStaffDepartments);
 const roomsMock = vi.mocked(fetchStaffRooms);
 
+const scrollIntoView = vi.fn();
+
 const userId = '98000000-0000-4000-8000-000000000001';
 const hospitalId = '10000000-0000-4000-8000-000000000001';
 const otherHospitalId = '10000000-0000-4000-8000-000000000002';
@@ -256,6 +258,8 @@ function summary(label: string) {
 
 describe('StaffTestEditor', () => {
   beforeEach(() => {
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     preferences.locale = 'en';
     saveMock.mockReset();
     testsMock.mockReset();
@@ -296,7 +300,7 @@ describe('StaffTestEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(test.test_id);
     },
   );
 
@@ -341,7 +345,7 @@ describe('StaffTestEditor', () => {
   it('creates a complete test with a verified price', async () => {
     const user = userEvent.setup();
     const messages = getStaffTestEditorMessages('en');
-    setup(null);
+    const { props } = setup(null);
     await ready();
 
     await fill(user, messages.slug, 'x-ray');
@@ -415,6 +419,10 @@ describe('StaffTestEditor', () => {
       isActive: false,
       expectedRevision: null,
     });
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(test.test_id);
   }, 15_000);
 
   it('rejects blank required fields and focuses the first invalid input', async () => {
@@ -724,7 +732,7 @@ describe('StaffTestEditor', () => {
 
     await user.click(screen.getByRole('button', { name: messages.reload }));
 
-    expect(props.onReload).toHaveBeenCalledTimes(1);
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(test.test_id);
     expect(props.onCheckState).not.toHaveBeenCalled();
   });
 
@@ -815,6 +823,56 @@ describe('StaffTestEditor', () => {
     expect(screen.getByDisplayValue('Unsaved Test')).toBeDefined();
     expect(departmentsMock).toHaveBeenCalledTimes(1);
     expect(roomsMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the saved test after loading the current list', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffTestEditorMessages('en');
+    const listed: StaffTest[] = ['First', 'Second', 'Third'].map((name, index) => ({
+      ...test,
+      test_id: `b3000000-0000-4000-8000-00000000000${index}`,
+      slug: `test-${index}`,
+      name_en: `${name} test`,
+    }));
+    const [first, target, third] = listed as [StaffTest, StaffTest, StaffTest];
+    const saved = { ...target, is_active: false, revision: target.revision + 1 };
+
+    testsMock
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, tests: listed },
+      })
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: {
+          user_id: userId,
+          hospital_id: hospitalId,
+          tests: [first, saved, third],
+        },
+      });
+    saveMock.mockResolvedValue({ status: 'saved', data: saved });
+
+    render(<StaffTestList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
+    );
+    await ready();
+    await user.click(screen.getByRole('checkbox', { name: messages.active }));
+    await confirmSave(user);
+    await screen.findByText(messages.saved);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    const editButton = await screen.findByRole('button', {
+      name: `${messages.edit}: ${target.name_en}`,
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'center' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(editButton.closest('li'));
+    expect(document.activeElement).toBe(editButton);
   });
 
   it('opens from the test list and uses the freshly loaded revision after a save', async () => {

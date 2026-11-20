@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
 import { getStaffChecklistItemEditorMessages } from '@/shared/i18n/get-staff-checklist-item-editor-messages';
 import { getStaffChecklistItemsMessages } from '@/shared/i18n/get-staff-checklist-items-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -22,13 +23,17 @@ type Props = Readonly<{
 type ListState = StaffChecklistItemsResult | Readonly<{ status: 'loading' }>;
 
 export function StaffChecklistItemList(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [reload, setReload] = useState<Readonly<{ attempt: number; revealId: string | null }>>({
+    attempt: 0,
+    revealId: null,
+  });
 
   return (
     <StaffChecklistItemListContent
-      key={`${props.userId}:${props.hospitalId}:${attempt}`}
+      key={`${props.userId}:${props.hospitalId}:${reload.attempt}`}
       {...props}
-      onRetry={() => setAttempt((value) => value + 1)}
+      revealId={reload.revealId}
+      onReload={(revealId) => setReload((current) => ({ attempt: current.attempt + 1, revealId }))}
     />
   );
 }
@@ -37,13 +42,15 @@ function StaffChecklistItemListContent({
   userId,
   hospitalId,
   onCheckState,
-  onRetry,
-}: Props & Readonly<{ onRetry: () => void }>) {
+  revealId,
+  onReload,
+}: Props & Readonly<{ revealId: string | null; onReload: (revealId: string | null) => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffChecklistItemsMessages(locale);
   const editorMessages = getStaffChecklistItemEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const revealTarget = useRevealRecord(revealId, state.status === 'resolved');
   const [editing, setEditing] = useState<StaffChecklistItem | null | undefined>(undefined);
 
   useEffect(() => {
@@ -109,7 +116,7 @@ function StaffChecklistItemListContent({
           hospitalId={hospitalId}
           item={editing}
           onCancel={() => setEditing(undefined)}
-          onReload={onRetry}
+          onReload={onReload}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -136,6 +143,7 @@ function StaffChecklistItemListContent({
                   aria-label={`${editorMessages.edit}: ${
                     locale === 'bn' ? item.name_bn : item.name_en
                   }`}
+                  ref={revealTarget(item.item_id)}
                   onClick={() => setEditing(item)}
                 >
                   {editorMessages.edit}
@@ -147,7 +155,7 @@ function StaffChecklistItemListContent({
       ) : null}
 
       {state.status === 'unavailable' ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={() => onReload(null)}>
           {messages.retry}
         </Button>
       ) : null}

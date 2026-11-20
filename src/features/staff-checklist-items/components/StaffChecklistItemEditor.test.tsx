@@ -33,9 +33,12 @@ vi.mock('../services/fetch-staff-checklist-items', () => ({
 const saveMock = vi.mocked(sendStaffChecklistItemChange);
 const fetchMock = vi.mocked(fetchStaffChecklistItems);
 
+const scrollIntoView = vi.fn();
+
 const userId = '98000000-0000-4000-8000-000000000001';
 const hospitalId = '10000000-0000-4000-8000-000000000001';
 const otherHospitalId = '10000000-0000-4000-8000-000000000002';
+const createdItemId = 'b9000000-0000-4000-8000-000000000001';
 
 const item: StaffChecklistItem = {
   item_id: '20000000-0000-4000-8000-000000000001',
@@ -84,6 +87,8 @@ async function confirmSave(user: ReturnType<typeof userEvent.setup>) {
 
 describe('StaffChecklistItemEditor', () => {
   beforeEach(() => {
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     preferences.locale = 'en';
     saveMock.mockReset();
     fetchMock.mockReset();
@@ -134,14 +139,14 @@ describe('StaffChecklistItemEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(item.item_id);
     },
   );
 
   it('creates an inactive item with normalized names and explicit null identity and revision', async () => {
     const user = userEvent.setup();
     const messages = getStaffChecklistItemEditorMessages('en');
-    setup(null);
+    const { props } = setup(null);
 
     await user.click(screen.getByRole('textbox', { name: messages.slug }));
     await user.paste('previous-reports');
@@ -155,6 +160,7 @@ describe('StaffChecklistItemEditor', () => {
       status: 'saved',
       data: {
         ...item,
+        item_id: createdItemId,
         slug: 'previous-reports',
         name_bn: 'আগের রিপোর্ট',
         name_en: 'Previous reports',
@@ -185,6 +191,10 @@ describe('StaffChecklistItemEditor', () => {
       isActive: false,
       expectedRevision: null,
     });
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(createdItemId);
   });
 
   it('saves a description given in both languages and shows it in the review', async () => {
@@ -387,7 +397,7 @@ describe('StaffChecklistItemEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(item.item_id);
       expect(props.onCheckState).not.toHaveBeenCalled();
     },
   );
@@ -508,6 +518,61 @@ describe('StaffChecklistItemEditor', () => {
     expect(screen.getByDisplayValue(item.name_en)).toBeDefined();
     expect(screen.queryByRole('button', { name: messages.confirm })).toBeNull();
     expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the saved item after loading the current list', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffChecklistItemEditorMessages('en');
+    const listed: StaffChecklistItem[] = ['First', 'Second', 'Third'].map((name, index) => ({
+      ...item,
+      item_id: `b4000000-0000-4000-8000-00000000000${index}`,
+      slug: `item-${index}`,
+      name_en: `${name} item`,
+    }));
+    const [first, target, third] = listed as [
+      StaffChecklistItem,
+      StaffChecklistItem,
+      StaffChecklistItem,
+    ];
+    const saved = { ...target, is_active: false, revision: target.revision + 1 };
+
+    fetchMock
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, items: listed },
+      })
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: {
+          user_id: userId,
+          hospital_id: hospitalId,
+          items: [first, saved, third],
+        },
+      });
+    saveMock.mockResolvedValue({ status: 'saved', data: saved });
+
+    render(
+      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
+    );
+    await user.click(screen.getByRole('checkbox', { name: messages.active }));
+    await confirmSave(user);
+    await screen.findByText(messages.saved);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    const editButton = await screen.findByRole('button', {
+      name: `${messages.edit}: ${target.name_en}`,
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'center' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(editButton.closest('li'));
+    expect(document.activeElement).toBe(editButton);
   });
 
   it('uses the freshly loaded revision when editing again after a save', async () => {

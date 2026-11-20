@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
 import { getStaffDepartmentEditorMessages } from '@/shared/i18n/get-staff-department-editor-messages';
 import { getStaffDepartmentsMessages } from '@/shared/i18n/get-staff-departments-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -22,13 +23,17 @@ type Props = Readonly<{
 type ListState = StaffDepartmentsResult | Readonly<{ status: 'loading' }>;
 
 export function StaffDepartmentList(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [reload, setReload] = useState<Readonly<{ attempt: number; revealId: string | null }>>({
+    attempt: 0,
+    revealId: null,
+  });
 
   return (
     <StaffDepartmentListContent
-      key={`${props.userId}:${props.hospitalId}:${attempt}`}
+      key={`${props.userId}:${props.hospitalId}:${reload.attempt}`}
       {...props}
-      onRetry={() => setAttempt((value) => value + 1)}
+      revealId={reload.revealId}
+      onReload={(revealId) => setReload((current) => ({ attempt: current.attempt + 1, revealId }))}
     />
   );
 }
@@ -37,13 +42,15 @@ function StaffDepartmentListContent({
   userId,
   hospitalId,
   onCheckState,
-  onRetry,
-}: Props & Readonly<{ onRetry: () => void }>) {
+  revealId,
+  onReload,
+}: Props & Readonly<{ revealId: string | null; onReload: (revealId: string | null) => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffDepartmentsMessages(locale);
   const editorMessages = getStaffDepartmentEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const revealTarget = useRevealRecord(revealId, state.status === 'resolved');
   const [editing, setEditing] = useState<StaffDepartment | null | undefined>(undefined);
 
   useEffect(() => {
@@ -109,7 +116,7 @@ function StaffDepartmentListContent({
           hospitalId={hospitalId}
           department={editing}
           onCancel={() => setEditing(undefined)}
-          onReload={onRetry}
+          onReload={onReload}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -136,6 +143,7 @@ function StaffDepartmentListContent({
                   aria-label={`${editorMessages.edit}: ${
                     locale === 'bn' ? department.name_bn : department.name_en
                   }`}
+                  ref={revealTarget(department.department_id)}
                   onClick={() => setEditing(department)}
                 >
                   {editorMessages.edit}
@@ -147,7 +155,7 @@ function StaffDepartmentListContent({
       ) : null}
 
       {state.status === 'unavailable' ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={() => onReload(null)}>
           {messages.retry}
         </Button>
       ) : null}

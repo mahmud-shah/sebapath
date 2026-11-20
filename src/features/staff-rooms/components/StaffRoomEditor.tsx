@@ -34,7 +34,7 @@ type Props = Readonly<{
   hospitalId: string;
   room: StaffRoom | null;
   onCancel: () => void;
-  onReload: () => void;
+  onReload: (recordId: string | null) => void;
   onCheckState: () => void;
 }>;
 
@@ -131,6 +131,7 @@ function EditorContent({ userId, hospitalId, room, onCancel, onReload, onCheckSt
   const [review, setReview] = useState<StaffRoomChange | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffRoomSaveResult['status'] | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const [departmentsAttempt, setDepartmentsAttempt] = useState(0);
   const [departmentsState, setDepartmentsState] = useState<DepartmentsState>({
     status: 'loading',
@@ -282,6 +283,10 @@ function EditorContent({ userId, hospitalId, room, onCancel, onReload, onCheckSt
     setBusy(false);
     setReview(null);
     setOutcome(result.status);
+
+    if (result.status === 'saved') {
+      setSavedId(result.data.room_id);
+    }
   }
 
   function formatVerifiedAt(change: StaffRoomChange) {
@@ -676,7 +681,7 @@ function EditorContent({ userId, hospitalId, room, onCancel, onReload, onCheckSt
               {messages.checkAccess}
             </Button>
           ) : (
-            <Button variant="secondary" onClick={onReload}>
+            <Button variant="secondary" onClick={() => onReload(savedId ?? room?.room_id ?? null)}>
               {messages.reload}
             </Button>
           )}

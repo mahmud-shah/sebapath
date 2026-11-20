@@ -38,7 +38,7 @@ type Props = Readonly<{
   hospitalId: string;
   test: StaffTest | null;
   onCancel: () => void;
-  onReload: () => void;
+  onReload: (recordId: string | null) => void;
   onCheckState: () => void;
 }>;
 
@@ -157,6 +157,7 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
   const [review, setReview] = useState<StaffTestChange | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffTestSaveResult['status'] | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [optionsState, setOptionsState] = useState<OptionsState>({ status: 'loading' });
 
@@ -370,6 +371,10 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
     setBusy(false);
     setReview(null);
     setOutcome(result.status);
+
+    if (result.status === 'saved') {
+      setSavedId(result.data.test_id);
+    }
   }
 
   function textPair(field: 'operatingHours' | 'sampleCollectionHours' | 'reportDelivery') {
@@ -767,7 +772,7 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
               {messages.checkAccess}
             </Button>
           ) : (
-            <Button variant="secondary" onClick={onReload}>
+            <Button variant="secondary" onClick={() => onReload(savedId ?? test?.test_id ?? null)}>
               {messages.reload}
             </Button>
           )}

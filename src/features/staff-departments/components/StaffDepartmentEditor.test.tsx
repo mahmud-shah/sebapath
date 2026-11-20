@@ -33,9 +33,12 @@ vi.mock('../services/fetch-staff-departments', () => ({
 const saveMock = vi.mocked(sendStaffDepartmentChange);
 const fetchMock = vi.mocked(fetchStaffDepartments);
 
+const scrollIntoView = vi.fn();
+
 const userId = '98000000-0000-4000-8000-000000000001';
 const hospitalId = '10000000-0000-4000-8000-000000000001';
 const otherHospitalId = '10000000-0000-4000-8000-000000000002';
+const createdDepartmentId = 'b9000000-0000-4000-8000-000000000001';
 
 const department: StaffDepartment = {
   department_id: '20000000-0000-4000-8000-000000000001',
@@ -82,6 +85,8 @@ async function confirmSave(user: ReturnType<typeof userEvent.setup>) {
 
 describe('StaffDepartmentEditor', () => {
   beforeEach(() => {
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     preferences.locale = 'en';
     saveMock.mockReset();
     fetchMock.mockReset();
@@ -130,14 +135,14 @@ describe('StaffDepartmentEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(department.department_id);
     },
   );
 
   it('creates an inactive department with normalized names and explicit null identity and revision', async () => {
     const user = userEvent.setup();
     const messages = getStaffDepartmentEditorMessages('en');
-    setup(null);
+    const { props } = setup(null);
 
     await user.click(screen.getByRole('textbox', { name: messages.slug }));
     await user.paste('clinical-pathology');
@@ -151,6 +156,7 @@ describe('StaffDepartmentEditor', () => {
       status: 'saved',
       data: {
         ...department,
+        department_id: createdDepartmentId,
         slug: 'clinical-pathology',
         name_bn: 'ক্লিনিক্যাল প্যাথলজি',
         name_en: 'Clinical Pathology',
@@ -177,6 +183,10 @@ describe('StaffDepartmentEditor', () => {
       isActive: false,
       expectedRevision: null,
     });
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(createdDepartmentId);
   });
 
   it('rejects blank fields and focuses the first invalid input', async () => {
@@ -298,7 +308,7 @@ describe('StaffDepartmentEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(department.department_id);
       expect(props.onCheckState).not.toHaveBeenCalled();
     },
   );
@@ -419,6 +429,55 @@ describe('StaffDepartmentEditor', () => {
     expect(screen.getByDisplayValue(department.name_en)).toBeDefined();
     expect(screen.queryByRole('button', { name: messages.confirm })).toBeNull();
     expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the saved department after loading the current list', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffDepartmentEditorMessages('en');
+    const listed: StaffDepartment[] = ['First', 'Second', 'Third'].map((name, index) => ({
+      ...department,
+      department_id: `b1000000-0000-4000-8000-00000000000${index}`,
+      slug: `department-${index}`,
+      name_en: `${name} department`,
+    }));
+    const [first, target, third] = listed as [StaffDepartment, StaffDepartment, StaffDepartment];
+    const saved = { ...target, is_active: false, revision: target.revision + 1 };
+
+    fetchMock
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, departments: listed },
+      })
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: {
+          user_id: userId,
+          hospital_id: hospitalId,
+          departments: [first, saved, third],
+        },
+      });
+    saveMock.mockResolvedValue({ status: 'saved', data: saved });
+
+    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
+    );
+    await user.click(screen.getByRole('checkbox', { name: messages.active }));
+    await confirmSave(user);
+    await screen.findByText(messages.saved);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    const editButton = await screen.findByRole('button', {
+      name: `${messages.edit}: ${target.name_en}`,
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'center' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(editButton.closest('li'));
+    expect(document.activeElement).toBe(editButton);
   });
 
   it('uses the freshly loaded revision when editing again after a save', async () => {

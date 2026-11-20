@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
 import { getStaffRoomEditorMessages } from '@/shared/i18n/get-staff-room-editor-messages';
 import { getStaffRoomsMessages } from '@/shared/i18n/get-staff-rooms-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -22,13 +23,17 @@ type Props = Readonly<{
 type ListState = StaffRoomsResult | Readonly<{ status: 'loading' }>;
 
 export function StaffRoomList(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [reload, setReload] = useState<Readonly<{ attempt: number; revealId: string | null }>>({
+    attempt: 0,
+    revealId: null,
+  });
 
   return (
     <StaffRoomListContent
-      key={`${props.userId}:${props.hospitalId}:${attempt}`}
+      key={`${props.userId}:${props.hospitalId}:${reload.attempt}`}
       {...props}
-      onRetry={() => setAttempt((value) => value + 1)}
+      revealId={reload.revealId}
+      onReload={(revealId) => setReload((current) => ({ attempt: current.attempt + 1, revealId }))}
     />
   );
 }
@@ -37,13 +42,15 @@ function StaffRoomListContent({
   userId,
   hospitalId,
   onCheckState,
-  onRetry,
-}: Props & Readonly<{ onRetry: () => void }>) {
+  revealId,
+  onReload,
+}: Props & Readonly<{ revealId: string | null; onReload: (revealId: string | null) => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffRoomsMessages(locale);
   const editorMessages = getStaffRoomEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
+  const revealTarget = useRevealRecord(revealId, state.status === 'resolved');
   const [editing, setEditing] = useState<StaffRoom | null | undefined>(undefined);
 
   useEffect(() => {
@@ -109,7 +116,7 @@ function StaffRoomListContent({
           hospitalId={hospitalId}
           room={editing}
           onCancel={() => setEditing(undefined)}
-          onReload={onRetry}
+          onReload={onReload}
           onCheckState={onCheckState}
         />
       ) : null}
@@ -140,6 +147,7 @@ function StaffRoomListContent({
                 <Button
                   variant="secondary"
                   aria-label={`${editorMessages.edit}: ${locale === 'bn' ? room.name_bn : room.name_en}`}
+                  ref={revealTarget(room.room_id)}
                   onClick={() => setEditing(room)}
                 >
                   {editorMessages.edit}
@@ -151,7 +159,7 @@ function StaffRoomListContent({
       ) : null}
 
       {state.status === 'unavailable' ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={() => onReload(null)}>
           {messages.retry}
         </Button>
       ) : null}

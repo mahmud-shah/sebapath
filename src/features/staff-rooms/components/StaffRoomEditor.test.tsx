@@ -40,6 +40,8 @@ const saveMock = vi.mocked(sendStaffRoomChange);
 const roomsMock = vi.mocked(fetchStaffRooms);
 const departmentsMock = vi.mocked(fetchStaffDepartments);
 
+const scrollIntoView = vi.fn();
+
 const userId = '98000000-0000-4000-8000-000000000001';
 const hospitalId = '10000000-0000-4000-8000-000000000001';
 const otherHospitalId = '10000000-0000-4000-8000-000000000002';
@@ -180,6 +182,8 @@ const unchangedChange = {
 
 describe('StaffRoomEditor', () => {
   beforeEach(() => {
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     preferences.locale = 'en';
     saveMock.mockReset();
     roomsMock.mockReset();
@@ -219,7 +223,7 @@ describe('StaffRoomEditor', () => {
 
       await user.click(screen.getByRole('button', { name: messages.reload }));
 
-      expect(props.onReload).toHaveBeenCalledTimes(1);
+      expect(props.onReload).toHaveBeenCalledExactlyOnceWith(room.room_id);
     },
   );
 
@@ -248,7 +252,7 @@ describe('StaffRoomEditor', () => {
   it('creates a room with a department, guidance and an inactive status', async () => {
     const user = userEvent.setup();
     const messages = getStaffRoomEditorMessages('en');
-    setup(null);
+    const { props } = setup(null);
     await ready();
 
     await fill(user, messages.slug, 'x-ray');
@@ -303,6 +307,10 @@ describe('StaffRoomEditor', () => {
       mapVerifiedAt: null,
       expectedRevision: null,
     });
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(room.room_id);
   }, 15_000);
 
   it('rejects blank required fields and focuses the first invalid input', async () => {
@@ -545,7 +553,7 @@ describe('StaffRoomEditor', () => {
 
     await user.click(screen.getByRole('button', { name: messages.reload }));
 
-    expect(props.onReload).toHaveBeenCalledTimes(1);
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(room.room_id);
     expect(props.onCheckState).not.toHaveBeenCalled();
   });
 
@@ -636,6 +644,56 @@ describe('StaffRoomEditor', () => {
     ).toBeDefined();
     expect(screen.getByDisplayValue('Unsaved Room')).toBeDefined();
     expect(departmentsMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the saved room after loading the current list', async () => {
+    const user = userEvent.setup();
+    const messages = getStaffRoomEditorMessages('en');
+    const listed: StaffRoom[] = ['First', 'Second', 'Third'].map((name, index) => ({
+      ...room,
+      room_id: `b2000000-0000-4000-8000-00000000000${index}`,
+      slug: `room-${index}`,
+      name_en: `${name} room`,
+    }));
+    const [first, target, third] = listed as [StaffRoom, StaffRoom, StaffRoom];
+    const saved = { ...target, is_active: false, revision: target.revision + 1 };
+
+    roomsMock
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, rooms: listed },
+      })
+      .mockResolvedValueOnce({
+        status: 'resolved',
+        data: {
+          user_id: userId,
+          hospital_id: hospitalId,
+          rooms: [first, saved, third],
+        },
+      });
+    saveMock.mockResolvedValue({ status: 'saved', data: saved });
+
+    render(<StaffRoomList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
+    );
+    await ready();
+    await user.click(screen.getByRole('checkbox', { name: messages.active }));
+    await confirmSave(user);
+    await screen.findByText(messages.saved);
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: messages.reload }));
+
+    const editButton = await screen.findByRole('button', {
+      name: `${messages.edit}: ${target.name_en}`,
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'center' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(editButton.closest('li'));
+    expect(document.activeElement).toBe(editButton);
   });
 
   it('opens from the room list and uses the freshly loaded revision after a save', async () => {

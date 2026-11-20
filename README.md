@@ -140,7 +140,8 @@ Open http://localhost:3001 and inspect the page and browser console.
 | src/features/test-plan   | Test selection, checklists, plan sharing, and location grouping |
 | src/features/search      | Search matching, requests, and interface                        |
 | src/features/reports     | Structured report validation, submission, and form              |
-| src/features/notices     | Hospital notice data access                                     |
+| src/features/notices     | Current hospital notices for patients                           |
+| src/features/staff-*     | Staff sign-in, roles and hospital information editors           |
 | src/features/setup       | Earlier development setup screen                                |
 | src/shared/config        | Shared non-secret configuration and design tokens               |
 | src/shared/i18n          | Bangla and English messages and localization helpers            |

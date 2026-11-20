@@ -208,6 +208,8 @@ submissions after an uncertain network outcome.
 | POST   | /api/staff/checklist-items                          | Create or update an item to bring              |
 | GET    | /api/staff/test-checklist-items?hospitalId=&testId= | A hospital's items and which ones a test links |
 | POST   | /api/staff/test-checklist-items                     | Replace the items a test links                 |
+| GET    | /api/staff/notices?hospitalId=                      | List a hospital's notices for editing          |
+| POST   | /api/staff/notices                                  | Create or update a notice                      |
 
 Hospital admin changes require a super admin. Content endpoints require a
 super admin or an admin of the requested hospital.
@@ -221,8 +223,9 @@ All staff endpoints:
 
 POST requests must come from the same origin and use `application/json`.
 Body limits are 2,048 bytes for department and admin changes, 8 KiB for
-test checklist links, 32 KiB for items to bring, 96 KiB for rooms, 128 KiB
-for search names, 160 KiB for tests and 1.5 MiB for preparation steps.
+test checklist links, 32 KiB for items to bring, 96 KiB for rooms and
+notices, 128 KiB for search names, 160 KiB for tests and 1.5 MiB for
+preparation steps.
 
 Saves of single records require the revision the editor loaded. Saves that
 replace a test's list of search names, preparation steps or linked items

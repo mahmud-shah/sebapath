@@ -58,7 +58,8 @@ Part A, hospital information:
 - [x] Part B: manage test search names (aliases).
 - [x] Part C: manage preparation steps, items to bring and the items each test
       links.
-- [ ] Part D: manage notices.
+- [x] Part D: manage notices, with a server-clock start and Dhaka-time
+      scheduling.
 
 ## Known gaps
 

@@ -7,6 +7,8 @@ export const staffApiConfig = {
   departmentsPath: '/api/staff/departments',
   checklistItemsPath: '/api/staff/checklist-items',
   checklistItemMutationMaxBodyBytes: 32_768,
+  noticesPath: '/api/staff/notices',
+  noticeMutationMaxBodyBytes: 98_304,
   roomsPath: '/api/staff/rooms',
   roomMutationMaxBodyBytes: 98_304,
   testsPath: '/api/staff/tests',

@@ -685,6 +685,13 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_staff_test_checklist_items: {
+        Args: {
+          p_hospital_id: string;
+          p_test_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_test_preparations: {
         Args: {
           p_hospital_id: string;
@@ -787,6 +794,15 @@ export type Database = {
           p_test_id: string;
           p_expected_aliases: Json;
           p_aliases: Json;
+        };
+        Returns: Json;
+      };
+      save_staff_test_checklist_items: {
+        Args: {
+          p_hospital_id: string;
+          p_test_id: string;
+          p_expected_item_ids: string[];
+          p_item_ids: string[];
         };
         Returns: Json;
       };

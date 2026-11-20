@@ -56,6 +56,8 @@ Phase 7 hospital content:
 30. `202611190005_add_checklist_item_revision.sql`
 31. `202611190006_save_staff_checklist_item.sql`
 32. `202611190007_get_staff_checklist_items.sql`
+33. `202611200001_save_staff_test_checklist_items.sql`
+34. `202611200002_get_staff_test_checklist_items.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -118,19 +120,20 @@ changes should use a new migration.
 
 Private tables in `sebapath_private`:
 
-| Table                        | Purpose                                     |
-| ---------------------------- | ------------------------------------------- |
-| `super_admins`               | Super admin memberships                     |
-| `super_admin_bootstrap`      | Record of the one-time first super admin    |
-| `admin_role_lock`            | Serializes role changes against staff saves |
-| `super_admin_audit_log`      | Super admin changes                         |
-| `hospital_admin_audit_log`   | Hospital admin assignments and revocations  |
-| `department_audit_log`       | Department saves                            |
-| `room_audit_log`             | Room saves                                  |
-| `test_audit_log`             | Test saves                                  |
-| `test_alias_audit_log`       | Test alias saves                            |
-| `test_preparation_audit_log` | Test preparation step saves                 |
-| `checklist_item_audit_log`   | Checklist item saves                        |
+| Table                           | Purpose                                     |
+| ------------------------------- | ------------------------------------------- |
+| `super_admins`                  | Super admin memberships                     |
+| `super_admin_bootstrap`         | Record of the one-time first super admin    |
+| `admin_role_lock`               | Serializes role changes against staff saves |
+| `super_admin_audit_log`         | Super admin changes                         |
+| `hospital_admin_audit_log`      | Hospital admin assignments and revocations  |
+| `department_audit_log`          | Department saves                            |
+| `room_audit_log`                | Room saves                                  |
+| `test_audit_log`                | Test saves                                  |
+| `test_alias_audit_log`          | Test alias saves                            |
+| `test_preparation_audit_log`    | Test preparation step saves                 |
+| `checklist_item_audit_log`      | Checklist item saves                        |
+| `test_checklist_item_audit_log` | Test checklist link saves                   |
 
 ## Hospital isolation
 
@@ -258,9 +261,15 @@ Preparation steps are saved the same way through
 so reordering counts as a change, and saved steps are numbered from one.
 A test can have at most 20 steps.
 
-Links between tests and checklist items, notices and report status are still
-written directly under row-level security. They will move to save functions
-when their editors are built.
+Links between a test and checklist items are saved through
+`save_staff_test_checklist_items`, which replaces the test's whole set of
+item IDs. The editor sends back the set it loaded, and a different current
+set is rejected as a conflict. Every item must belong to the test's
+hospital. A test can link at most 50 items. Inactive items may stay linked,
+but patients do not see them.
+
+Notices and report status are still written directly under row-level
+security. They will move to save functions when their editors are built.
 
 ## Anonymous reports
 
@@ -375,9 +384,9 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room, test, alias, preparation and checklist item saves, revisions and audit records
+- Department, room, test, alias, preparation, checklist item and test checklist link saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms, tests, aliases, preparation steps and checklist items
+- Rejected direct writes to departments, rooms, tests, aliases, preparation steps, checklist items and test checklist links
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting department and room saves.

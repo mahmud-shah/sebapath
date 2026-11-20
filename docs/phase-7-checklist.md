@@ -55,8 +55,9 @@ Part A, hospital information:
 
 ## Remaining
 
-- [ ] Part B: manage test aliases.
-- [ ] Part C: manage preparation steps and checklist items.
+- [x] Part B: manage test search names (aliases).
+- [x] Part C: manage preparation steps, items to bring and the items each test
+      links.
 - [ ] Part D: manage notices.
 
 ## Known gaps

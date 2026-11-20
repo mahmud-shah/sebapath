@@ -188,18 +188,26 @@ submissions after an uncertain network outcome.
 
 ## Staff endpoints
 
-| Method | Path                                           | Purpose                                   |
-| ------ | ---------------------------------------------- | ----------------------------------------- |
-| GET    | /api/staff/access                              | The caller's staff role and hospitals     |
-| GET    | /api/staff/hospitals                           | Hospitals the caller manages              |
-| GET    | /api/staff/hospital-admins?hospitalId=&userId= | Look up a hospital admin membership       |
-| POST   | /api/staff/hospital-admins                     | Assign or revoke a hospital admin         |
-| GET    | /api/staff/departments?hospitalId=             | List a hospital's departments for editing |
-| POST   | /api/staff/departments                         | Create or update a department             |
-| GET    | /api/staff/rooms?hospitalId=                   | List a hospital's rooms for editing       |
-| POST   | /api/staff/rooms                               | Create or update a room                   |
-| GET    | /api/staff/tests?hospitalId=                   | List a hospital's tests for editing       |
-| POST   | /api/staff/tests                               | Create or update a test                   |
+| Method | Path                                                | Purpose                                        |
+| ------ | --------------------------------------------------- | ---------------------------------------------- |
+| GET    | /api/staff/access                                   | The caller's staff role and hospitals          |
+| GET    | /api/staff/hospitals                                | Hospitals the caller manages                   |
+| GET    | /api/staff/hospital-admins?hospitalId=&userId=      | Look up a hospital admin membership            |
+| POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
+| GET    | /api/staff/departments?hospitalId=                  | List a hospital's departments for editing      |
+| POST   | /api/staff/departments                              | Create or update a department                  |
+| GET    | /api/staff/rooms?hospitalId=                        | List a hospital's rooms for editing            |
+| POST   | /api/staff/rooms                                    | Create or update a room                        |
+| GET    | /api/staff/tests?hospitalId=                        | List a hospital's tests for editing            |
+| POST   | /api/staff/tests                                    | Create or update a test                        |
+| GET    | /api/staff/test-aliases?hospitalId=&testId=         | A test's search names                          |
+| POST   | /api/staff/test-aliases                             | Replace a test's search names                  |
+| GET    | /api/staff/test-preparations?hospitalId=&testId=    | A test's preparation steps                     |
+| POST   | /api/staff/test-preparations                        | Replace a test's preparation steps             |
+| GET    | /api/staff/checklist-items?hospitalId=              | List a hospital's items to bring               |
+| POST   | /api/staff/checklist-items                          | Create or update an item to bring              |
+| GET    | /api/staff/test-checklist-items?hospitalId=&testId= | A hospital's items and which ones a test links |
+| POST   | /api/staff/test-checklist-items                     | Replace the items a test links                 |
 
 Hospital admin changes require a super admin. Content endpoints require a
 super admin or an admin of the requested hospital.
@@ -212,10 +220,13 @@ All staff endpoints:
 - return generic error codes only.
 
 POST requests must come from the same origin and use `application/json`.
-Body limits are 2,048 bytes for department and admin changes, 96 KiB for
-rooms and 160 KiB for tests.
+Body limits are 2,048 bytes for department and admin changes, 8 KiB for
+test checklist links, 32 KiB for items to bring, 96 KiB for rooms, 128 KiB
+for search names, 160 KiB for tests and 1.5 MiB for preparation steps.
 
-Saves require the revision the editor loaded. A stale revision returns a
+Saves of single records require the revision the editor loaded. Saves that
+replace a test's list of search names, preparation steps or linked items
+send the list the editor loaded instead. Either way, a stale save returns a
 `*_CHANGE_CONFLICT` code with HTTP 409. An uncertain result returns a
 `*_OUTCOME_UNKNOWN` code with HTTP 503, and clients do not retry it
 automatically, because the change may already have been made.

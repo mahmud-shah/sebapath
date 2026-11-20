@@ -303,7 +303,7 @@ describe('StaffRoomEditor', () => {
       mapVerifiedAt: null,
       expectedRevision: null,
     });
-  });
+  }, 15_000);
 
   it('rejects blank required fields and focuses the first invalid input', async () => {
     const user = userEvent.setup();

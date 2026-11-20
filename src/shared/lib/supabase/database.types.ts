@@ -243,6 +243,7 @@ export type Database = {
           message_en: string;
           notice_id: string;
           notice_type: string;
+          revision: number;
           room_id: string | null;
           starts_at: string;
           test_id: string | null;
@@ -259,6 +260,7 @@ export type Database = {
           message_en: string;
           notice_id?: string;
           notice_type?: string;
+          revision?: number;
           room_id?: string | null;
           starts_at?: string;
           test_id?: string | null;
@@ -275,6 +277,7 @@ export type Database = {
           message_en?: string;
           notice_id?: string;
           notice_type?: string;
+          revision?: number;
           room_id?: string | null;
           starts_at?: string;
           test_id?: string | null;
@@ -672,6 +675,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_staff_notices: {
+        Args: {
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_rooms: {
         Args: {
           p_hospital_id: string;
@@ -726,6 +735,24 @@ export type Database = {
           p_slug: string;
           p_name_bn: string;
           p_name_en: string;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
+      save_staff_notice: {
+        Args: {
+          p_hospital_id: string;
+          p_notice_id: string | null;
+          p_test_id: string | null;
+          p_room_id: string | null;
+          p_title_bn: string;
+          p_title_en: string;
+          p_message_bn: string;
+          p_message_en: string;
+          p_notice_type: string;
+          p_starts_at: string | null;
+          p_ends_at: string | null;
           p_is_active: boolean;
           p_expected_revision: number | null;
         };

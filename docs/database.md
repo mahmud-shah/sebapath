@@ -58,6 +58,9 @@ Phase 7 hospital content:
 32. `202611190007_get_staff_checklist_items.sql`
 33. `202611200001_save_staff_test_checklist_items.sql`
 34. `202611200002_get_staff_test_checklist_items.sql`
+35. `202611210001_add_notice_revision.sql`
+36. `202611210002_save_staff_notice.sql`
+37. `202611210003_get_staff_notices.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -134,6 +137,7 @@ Private tables in `sebapath_private`:
 | `test_preparation_audit_log`    | Test preparation step saves                 |
 | `checklist_item_audit_log`      | Checklist item saves                        |
 | `test_checklist_item_audit_log` | Test checklist link saves                   |
+| `notice_audit_log`              | Notice saves                                |
 
 ## Hospital isolation
 
@@ -229,15 +233,16 @@ Both changes are audited and use revisions to reject stale requests.
 
 ### Editing hospital content
 
-Departments, rooms, tests and checklist items are changed only through
-`save_staff_department`, `save_staff_room`, `save_staff_test` and
-`save_staff_checklist_item`. Direct inserts, updates and deletes on those
-tables are revoked.
+Departments, rooms, tests, checklist items and notices are changed only
+through `save_staff_department`, `save_staff_room`, `save_staff_test`,
+`save_staff_checklist_item` and `save_staff_notice`. Direct inserts, updates
+and deletes on those tables are revoked.
 
 Each save function:
 
 - requires MFA and `can_manage_hospital` for the hospital;
-- checks that referenced departments and rooms belong to the same hospital;
+- checks that referenced departments, rooms and tests belong to the same
+  hospital;
 - requires the revision the editor loaded, so a stale edit is rejected;
 - writes an audit record;
 - takes the role lock, so a save cannot complete after its author's access
@@ -268,8 +273,13 @@ set is rejected as a conflict. Every item must belong to the test's
 hospital. A test can link at most 50 items. Inactive items may stay linked,
 but patients do not see them.
 
-Notices and report status are still written directly under row-level
-security. They will move to save functions when their editors are built.
+A notice without a start time starts at the time of the save request by the
+database clock, the same clock that decides when patients can see it, so a
+wrong device clock cannot hide or reveal a notice early. An end time must be
+after the start. Staff see every notice, including scheduled, expired and
+inactive ones.
+
+Report status is still written directly under row-level security.
 
 ## Anonymous reports
 
@@ -384,9 +394,9 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room, test, alias, preparation, checklist item and test checklist link saves, revisions and audit records
+- Department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms, tests, aliases, preparation steps, checklist items and test checklist links
+- Rejected direct writes to departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting department and room saves.

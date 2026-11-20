@@ -1,0 +1,111 @@
+'use client';
+
+import { z } from 'zod';
+
+import { staffApiConfig } from '@/shared/config/staff-api';
+
+import type { StaffTestChecklistItemsSaveResult } from '../types/staff-test-checklist-items';
+import { savedChecklistItemsMatchChange } from '../utils/saved-checklist-items-match-change';
+import {
+  savedTestChecklistItemsSchema,
+  staffTestChecklistItemsChangeSchema,
+} from '../utils/staff-test-checklist-items.schema';
+
+const responseSchema = z.strictObject({
+  data: savedTestChecklistItemsSchema,
+});
+
+const errorSchema = z.strictObject({
+  error: z.strictObject({
+    code: z.string(),
+  }),
+});
+
+type FailureStatus = Exclude<StaffTestChecklistItemsSaveResult['status'], 'saved'>;
+
+const errorMappings: ReadonlyArray<readonly [number, string, FailureStatus]> = [
+  [400, 'INVALID_TEST_CHECKLIST_ITEMS_CHANGE', 'invalid'],
+  [401, 'AUTHENTICATION_REQUIRED', 'signed-out'],
+  [403, 'MFA_REQUIRED', 'mfa-required'],
+  [403, 'STAFF_ACCOUNT_UNAVAILABLE', 'account-unavailable'],
+  [403, 'HOSPITAL_ACCESS_REQUIRED', 'forbidden'],
+  [409, 'TEST_CHECKLIST_ITEMS_CHANGE_CONFLICT', 'conflict'],
+  [404, 'HOSPITAL_NOT_FOUND', 'hospital-not-found'],
+  [404, 'TEST_NOT_FOUND', 'test-not-found'],
+  [404, 'CHECKLIST_ITEM_NOT_FOUND', 'checklist-item-not-found'],
+  [503, 'TEST_CHECKLIST_ITEMS_SAVE_UNAVAILABLE', 'unavailable'],
+  [503, 'TEST_CHECKLIST_ITEMS_SAVE_OUTCOME_UNKNOWN', 'outcome-unknown'],
+];
+
+export async function sendStaffTestChecklistItemsChange(
+  input: unknown,
+): Promise<StaffTestChecklistItemsSaveResult> {
+  const parsed = staffTestChecklistItemsChangeSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { status: 'invalid' };
+  }
+
+  const change = parsed.data;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, staffApiConfig.requestTimeoutMs);
+
+  try {
+    const response = await fetch(staffApiConfig.testChecklistItemsPath, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'error',
+      body: JSON.stringify(change),
+      signal: controller.signal,
+    });
+
+    if (controller.signal.aborted) {
+      return { status: 'outcome-unknown' };
+    }
+
+    const mediaType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+
+    if (mediaType !== 'application/json') {
+      return { status: 'outcome-unknown' };
+    }
+
+    const responseBody: unknown = await response.json();
+
+    if (controller.signal.aborted) {
+      return { status: 'outcome-unknown' };
+    }
+
+    if (response.status === 200) {
+      const saved = responseSchema.safeParse(responseBody);
+
+      if (!saved.success || !savedChecklistItemsMatchChange(saved.data.data, change)) {
+        return { status: 'outcome-unknown' };
+      }
+
+      return { status: 'saved', data: saved.data.data };
+    }
+
+    const error = errorSchema.safeParse(responseBody);
+
+    if (!error.success) {
+      return { status: 'outcome-unknown' };
+    }
+
+    const mapping = errorMappings.find(
+      ([status, code]) => status === response.status && code === error.data.error.code,
+    );
+
+    return { status: mapping?.[2] ?? 'outcome-unknown' };
+  } catch {
+    return { status: 'outcome-unknown' };
+  } finally {
+    clearTimeout(timeout);
+  }
+}

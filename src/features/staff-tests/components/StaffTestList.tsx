@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react';
 
 import { paymentsConfig } from '@/shared/config/payments';
 import { getStaffTestAliasEditorMessages } from '@/shared/i18n/get-staff-test-alias-editor-messages';
+import { getStaffTestChecklistItemEditorMessages } from '@/shared/i18n/get-staff-test-checklist-item-editor-messages';
 import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
 import { getStaffTestPreparationEditorMessages } from '@/shared/i18n/get-staff-test-preparation-editor-messages';
 import { getStaffTestsMessages } from '@/shared/i18n/get-staff-tests-messages';
@@ -16,6 +17,7 @@ import { fetchStaffTests } from '../services/fetch-staff-tests';
 import type { StaffTest } from '../types/staff-test';
 import type { StaffTestsResult } from '../types/staff-tests-result';
 import { StaffTestAliasEditor } from './StaffTestAliasEditor';
+import { StaffTestChecklistItemEditor } from './StaffTestChecklistItemEditor';
 import { StaffTestEditor } from './StaffTestEditor';
 import { StaffTestPreparationEditor } from './StaffTestPreparationEditor';
 import styles from './StaffTestList.module.css';
@@ -74,11 +76,13 @@ function StaffTestListContent({
   const editorMessages = getStaffTestEditorMessages(locale);
   const aliasMessages = getStaffTestAliasEditorMessages(locale);
   const preparationMessages = getStaffTestPreparationEditorMessages(locale);
+  const checklistItemMessages = getStaffTestChecklistItemEditorMessages(locale);
   const headingId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [editing, setEditing] = useState<StaffTest | null | undefined>(undefined);
   const [aliasesFor, setAliasesFor] = useState<StaffTest | undefined>(undefined);
   const [preparationsFor, setPreparationsFor] = useState<StaffTest | undefined>(undefined);
+  const [checklistItemsFor, setChecklistItemsFor] = useState<StaffTest | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -108,7 +112,10 @@ function StaffTestListContent({
 
   const tests = state.status === 'resolved' ? state.data.tests : [];
   const browsing =
-    editing === undefined && aliasesFor === undefined && preparationsFor === undefined;
+    editing === undefined &&
+    aliasesFor === undefined &&
+    preparationsFor === undefined &&
+    checklistItemsFor === undefined;
   const feedback =
     state.status === 'resolved'
       ? tests.length === 0
@@ -172,6 +179,17 @@ function StaffTestListContent({
         />
       ) : null}
 
+      {checklistItemsFor !== undefined && state.status === 'resolved' ? (
+        <StaffTestChecklistItemEditor
+          userId={userId}
+          hospitalId={hospitalId}
+          test={checklistItemsFor}
+          onClose={() => setChecklistItemsFor(undefined)}
+          onReloadTests={onRetry}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
       {browsing && tests.length > 0 ? (
         <ul className={styles.list}>
           {tests.map((test) => (
@@ -219,6 +237,13 @@ function StaffTestListContent({
                   onClick={() => setPreparationsFor(test)}
                 >
                   {preparationMessages.open}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-label={`${checklistItemMessages.open}: ${locale === 'bn' ? test.name_bn : test.name_en}`}
+                  onClick={() => setChecklistItemsFor(test)}
+                >
+                  {checklistItemMessages.open}
                 </Button>
               </div>
             </li>

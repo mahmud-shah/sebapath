@@ -23,6 +23,7 @@ const messages = {
     roomsTab: 'কক্ষ',
     testsTab: 'পরীক্ষা',
     checklistItemsTab: 'প্রয়োজনীয় জিনিস',
+    noticesTab: 'নোটিশ',
   },
   en: {
     heading: 'Hospitals you manage',
@@ -46,6 +47,7 @@ const messages = {
     roomsTab: 'Rooms',
     testsTab: 'Tests',
     checklistItemsTab: 'Items to bring',
+    noticesTab: 'Notices',
   },
 } as const;
 

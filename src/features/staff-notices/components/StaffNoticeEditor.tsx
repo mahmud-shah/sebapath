@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from 'react';
 
+import { noticeTypes, toNoticeType } from '@/features/notices/utils/notice-type';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
 import type { StaffRoom } from '@/features/staff-rooms/types/staff-room';
 import { fetchStaffTests } from '@/features/staff-tests/services/fetch-staff-tests';
@@ -29,7 +30,7 @@ import {
   type StaffNoticeFormValues,
 } from '../utils/build-staff-notice-change';
 import { timestampMicroseconds } from '../utils/notice-time';
-import { noticeTypes, staffNoticeChangeSchema } from '../utils/staff-notice.schema';
+import { staffNoticeChangeSchema } from '../utils/staff-notice.schema';
 import styles from './StaffNoticeEditor.module.css';
 
 type Props = Readonly<{
@@ -59,10 +60,6 @@ const fieldOrder: readonly Field[] = [
 
 function toField(path: PropertyKey | undefined): Field | null {
   return fieldOrder.find((field) => field === path) ?? null;
-}
-
-function toNoticeType(value: string): StaffNoticeFormValues['noticeType'] {
-  return noticeTypes.find((type) => type === value) ?? 'general';
 }
 
 export function StaffNoticeEditor(props: Props) {

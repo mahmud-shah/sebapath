@@ -1,9 +1,10 @@
+import type { NoticeType } from '@/features/notices/utils/notice-type';
+
 import type { StaffNotice } from '../types/staff-notice';
 import { hospitalLocalToTimestamp, hospitalTimestampToLocal } from './notice-time';
-import type { noticeTypes } from './staff-notice.schema';
 
 export type StaffNoticeFormValues = Readonly<{
-  noticeType: (typeof noticeTypes)[number];
+  noticeType: NoticeType;
   testId: string;
   roomId: string;
   titleBn: string;

@@ -1,13 +1,8 @@
 import { z } from 'zod';
 
-import { timestampMicroseconds } from './notice-time';
+import { noticeTypes } from '@/features/notices/utils/notice-type';
 
-export const noticeTypes = [
-  'general',
-  'service_unavailable',
-  'schedule_change',
-  'relocation',
-] as const;
+import { timestampMicroseconds } from './notice-time';
 
 export const noticeLimits = {
   titleMaxLength: 240,

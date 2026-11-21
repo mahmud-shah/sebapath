@@ -9,17 +9,12 @@ import { Card } from '@/shared/ui/Card';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicNotice } from '../types/public-notice';
+import { toNoticeType } from '../utils/notice-type';
 import styles from './HospitalNotices.module.css';
 
 type HospitalNoticesProps = Readonly<{
   notices: readonly PublicNotice[] | null;
 }>;
-
-const noticeTypes = ['general', 'service_unavailable', 'schedule_change', 'relocation'] as const;
-
-function typeOf(value: string) {
-  return noticeTypes.find((type) => type === value) ?? 'general';
-}
 
 export function HospitalNotices({ notices }: HospitalNoticesProps) {
   const { locale } = usePreferences();
@@ -52,7 +47,7 @@ export function HospitalNotices({ notices }: HospitalNoticesProps) {
         {notices.map((notice) => (
           <li key={notice.notice_id}>
             <Card tone="notice">
-              <p className={styles.type}>{messages[typeOf(notice.notice_type)]}</p>
+              <p className={styles.type}>{messages[toNoticeType(notice.notice_type)]}</p>
 
               <h3 lang={locale} className={styles.title}>
                 {locale === 'bn' ? notice.title_bn : notice.title_en}

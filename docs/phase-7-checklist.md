@@ -65,8 +65,6 @@ Part A, hospital information:
 
 - `set_super_admin_status` has no interface. Super admin changes are not yet
   possible from the app.
-- Two-session concurrency tests exist for role changes, departments and rooms,
-  but not yet for test saves.
 
 ## Final browser acceptance
 

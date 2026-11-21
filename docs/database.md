@@ -399,7 +399,7 @@ Phase 7 tests also cover:
 - Rejected direct writes to departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices
 
 The manual two-session tests cover role changes, revocation during a save,
-and conflicting department and room saves.
+and conflicting department, room and test saves.
 
 These tests do not perform real login, exercise HTTP endpoints or verify
 hospital information.

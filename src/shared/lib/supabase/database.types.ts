@@ -714,6 +714,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      get_super_admin_membership: {
+        Args: {
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
       save_staff_checklist_item: {
         Args: {
           p_hospital_id: string;
@@ -845,6 +851,14 @@ export type Database = {
       set_hospital_admin_status: {
         Args: {
           p_hospital_id: string;
+          p_user_id: string;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
+        };
+        Returns: number;
+      };
+      set_super_admin_status: {
+        Args: {
           p_user_id: string;
           p_is_active: boolean;
           p_expected_revision: number | null;

@@ -61,6 +61,7 @@ Phase 7 hospital content:
 35. `202611210001_add_notice_revision.sql`
 36. `202611210002_save_staff_notice.sql`
 37. `202611210003_get_staff_notices.sql`
+38. `202611220001_get_super_admin_membership.sql`: super admin membership lookup
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -392,7 +393,7 @@ Tests cover:
 Phase 7 tests also cover:
 
 - MFA requirements for every staff function
-- Super admin bootstrap, role changes and last super admin protection
+- Super admin bootstrap, role changes, membership lookup and last super admin protection
 - Hospital admin assignment, revocation and isolation
 - Department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
 - Server-side price verification

@@ -3,6 +3,7 @@ import type { Locale } from './types';
 const messages = {
   bn: {
     heading: 'হাসপাতালের নোটিশ',
+    testNotices: 'এই পরীক্ষার নোটিশ',
     unavailable:
       'এখন হাসপাতালের নোটিশ দেখানো যাচ্ছে না। যাওয়ার আগে হাসপাতাল থেকে সেবার অবস্থা নিশ্চিত হয়ে নিন।',
     until: 'চলবে',
@@ -13,6 +14,7 @@ const messages = {
   },
   en: {
     heading: 'Hospital notices',
+    testNotices: 'Notices for this test',
     unavailable:
       'Hospital notices cannot be shown right now. Confirm the service status with the hospital before you go.',
     until: 'Until',

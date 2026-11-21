@@ -26,3 +26,10 @@ export function selectTestNotices(
     );
   });
 }
+
+export function selectTestLinkedNotices(
+  notices: readonly PublicNotice[],
+  testId: string,
+): PublicNotice[] {
+  return notices.filter((notice) => notice.test_id === testId);
+}

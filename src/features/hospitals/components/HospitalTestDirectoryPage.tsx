@@ -4,6 +4,10 @@ import Link from 'next/link';
 
 import { HospitalNotices } from '@/features/notices/components/HospitalNotices';
 import type { PublicNotice } from '@/features/notices/types/public-notice';
+import {
+  selectHospitalNotices,
+  selectTestLinkedNotices,
+} from '@/features/notices/utils/select-notices';
 import { HospitalTestSearch } from '@/features/search/components/HospitalTestSearch';
 import { TestSummaryCard } from '@/features/tests/components/TestSummaryCard';
 import type { TestDirectoryPage } from '@/features/tests/types/test-directory-page';
@@ -65,7 +69,7 @@ export function HospitalTestDirectoryPage({
           />
         ) : null}
 
-        <HospitalNotices notices={notices} />
+        <HospitalNotices notices={notices === null ? null : selectHospitalNotices(notices)} />
 
         <TestPlanSelection
           key={`plan:${hospital.hospital_id}`}
@@ -76,12 +80,17 @@ export function HospitalTestDirectoryPage({
         <HospitalTestSearch
           key={`search:${hospital.hospital_id}`}
           hospitalId={hospital.hospital_id}
+          notices={notices ?? []}
         >
           {directory.data.length > 0 ? (
             <ul className={styles.list}>
               {directory.data.map((test) => (
                 <li key={test.test_id}>
-                  <TestSummaryCard test={test} locale={locale} />
+                  <TestSummaryCard
+                    test={test}
+                    locale={locale}
+                    notices={selectTestLinkedNotices(notices ?? [], test.test_id)}
+                  />
                 </li>
               ))}
             </ul>

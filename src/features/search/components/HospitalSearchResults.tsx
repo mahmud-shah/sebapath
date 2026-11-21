@@ -2,6 +2,8 @@
 
 import { useCallback } from 'react';
 
+import type { PublicNotice } from '@/features/notices/types/public-notice';
+import { selectTestLinkedNotices } from '@/features/notices/utils/select-notices';
 import { TestSummaryCard } from '@/features/tests/components/TestSummaryCard';
 import { usePublicResource } from '@/shared/hooks/use-public-resource';
 import { getSearchMessages } from '@/shared/i18n/get-search-messages';
@@ -15,9 +17,10 @@ import styles from './HospitalSearchResults.module.css';
 type HospitalSearchResultsProps = Readonly<{
   hospitalId: string;
   query: string;
+  notices: readonly PublicNotice[];
 }>;
 
-export function HospitalSearchResults({ hospitalId, query }: HospitalSearchResultsProps) {
+export function HospitalSearchResults({ hospitalId, query, notices }: HospitalSearchResultsProps) {
   const { locale } = usePreferences();
   const messages = getSearchMessages(locale);
 
@@ -78,7 +81,11 @@ export function HospitalSearchResults({ hospitalId, query }: HospitalSearchResul
         <ul className={styles.list}>
           {state.data.data.map((test) => (
             <li key={test.test_id}>
-              <TestSummaryCard test={test} locale={locale} />
+              <TestSummaryCard
+                test={test}
+                locale={locale}
+                notices={selectTestLinkedNotices(notices, test.test_id)}
+              />
             </li>
           ))}
         </ul>

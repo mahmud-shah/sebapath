@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PublicNotice } from '../types/public-notice';
-import { selectHospitalNotices, selectTestNotices } from './select-notices';
+import {
+  selectHospitalNotices,
+  selectTestLinkedNotices,
+  selectTestNotices,
+} from './select-notices';
 
 const testId = '40000000-0000-4000-8000-000000000001';
 const otherTestId = '40000000-0000-4000-8000-000000000002';
@@ -80,5 +84,14 @@ describe('selectTestNotices', () => {
         }),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('selectTestLinkedNotices', () => {
+  it('keeps only notices linked to the test, including one that also names a room', () => {
+    expect(ids(selectTestLinkedNotices(notices, testId))).toEqual([
+      'this-test',
+      'this-test-in-room',
+    ]);
   });
 });

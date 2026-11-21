@@ -4,7 +4,9 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { searchConfig } from '@/shared/config/search';
+import { getHospitalNoticesMessages } from '@/shared/i18n/get-hospital-notices-messages';
 import { searchBn } from '@/shared/i18n/search.bn';
 
 import { fetchHospitalSearch } from '../services/fetch-hospital-search';
@@ -58,10 +60,10 @@ const matchingResults: SearchResults = {
   },
 };
 
-function renderSearch() {
+function renderSearch(notices: readonly PublicNotice[] = []) {
   return render(
     <TestPlanProvider>
-      <HospitalTestSearch hospitalId={hospitalId}>
+      <HospitalTestSearch hospitalId={hospitalId} notices={notices}>
         <p>Directory content</p>
       </HospitalTestSearch>
     </TestPlanProvider>,
@@ -131,6 +133,52 @@ describe('HospitalTestSearch', () => {
     expect(screen.queryByText('Directory content')).toBeNull();
 
     expect(searchMock).toHaveBeenCalledWith(hospitalId, 'cbc', expect.any(AbortSignal));
+  });
+
+  it('marks a matching test with its own notices only', async () => {
+    const user = userEvent.setup();
+    searchMock.mockResolvedValue(matchingResults);
+    const notice: PublicNotice = {
+      notice_id: '70000000-0000-4000-8000-000000000001',
+      hospital_id: hospitalId,
+      test_id: '40000000-0000-4000-8000-000000000001',
+      room_id: null,
+      title_bn: 'সিবিসি বন্ধ',
+      title_en: 'CBC closed',
+      message_bn: 'মেশিন মেরামত চলছে।',
+      message_en: 'The machine is under repair.',
+      notice_type: 'service_unavailable',
+      starts_at: '2026-11-21T03:00:00+00:00',
+      ends_at: null,
+      updated_at: '2026-11-21T03:00:00+00:00',
+    };
+
+    renderSearch([
+      notice,
+      {
+        ...notice,
+        notice_id: '70000000-0000-4000-8000-000000000002',
+        title_bn: 'অন্য পরীক্ষা',
+        test_id: '40000000-0000-4000-8000-000000000002',
+      },
+      {
+        ...notice,
+        notice_id: '70000000-0000-4000-8000-000000000003',
+        title_bn: 'সাধারণ নোটিশ',
+        test_id: null,
+      },
+    ]);
+
+    await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+    await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+    const notices = await screen.findByRole('list', {
+      name: getHospitalNoticesMessages('bn').testNotices,
+    });
+
+    expect(notices.textContent).toBe(
+      `${getHospitalNoticesMessages('bn').service_unavailable} সিবিসি বন্ধ`,
+    );
   });
 
   it('shows an empty state and restores the directory when cleared', async () => {

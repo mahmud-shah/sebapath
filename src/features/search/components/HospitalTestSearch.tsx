@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 
+import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { searchConfig } from '@/shared/config/search';
 import { getSearchMessages } from '@/shared/i18n/get-search-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -15,10 +16,11 @@ import styles from './HospitalTestSearch.module.css';
 
 type HospitalTestSearchProps = Readonly<{
   hospitalId: string;
+  notices: readonly PublicNotice[];
   children: ReactNode;
 }>;
 
-export function HospitalTestSearch({ hospitalId, children }: HospitalTestSearchProps) {
+export function HospitalTestSearch({ hospitalId, notices, children }: HospitalTestSearchProps) {
   const { locale } = usePreferences();
   const messages = getSearchMessages(locale);
   const inputId = useId();
@@ -123,6 +125,7 @@ export function HospitalTestSearch({ hospitalId, children }: HospitalTestSearchP
         <HospitalSearchResults
           key={`${hospitalId}:${submitted.query}:${submitted.attempt}`}
           hospitalId={hospitalId}
+          notices={notices}
           query={submitted.query}
         />
       )}

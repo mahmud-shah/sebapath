@@ -4,7 +4,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { TestPlanProvider } from '@/features/test-plan/TestPlanProvider';
+import { getHospitalNoticesMessages } from '@/shared/i18n/get-hospital-notices-messages';
 import { testDetailBn } from '@/shared/i18n/test-detail.bn';
 import { testDetailEn } from '@/shared/i18n/test-detail.en';
 import { testPlanEn } from '@/shared/i18n/test-plan.en';
@@ -30,6 +32,64 @@ const testSummary: PublicTestSummary = {
 describe('TestSummaryCard', () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it.each(['bn', 'en'] as const)('marks the card with its notices in %s', (locale) => {
+    const messages = getHospitalNoticesMessages(locale);
+    const notice: PublicNotice = {
+      notice_id: '70000000-0000-4000-8000-000000000001',
+      hospital_id: testSummary.hospital_id,
+      test_id: testSummary.test_id,
+      room_id: null,
+      title_bn: 'সিবিসি বন্ধ',
+      title_en: 'CBC closed',
+      message_bn: 'মেশিন মেরামত চলছে।',
+      message_en: 'The machine is under repair.',
+      notice_type: 'service_unavailable',
+      starts_at: '2026-11-21T03:00:00+00:00',
+      ends_at: null,
+      updated_at: '2026-11-21T03:00:00+00:00',
+    };
+
+    render(
+      <TestPlanProvider>
+        <TestSummaryCard
+          test={testSummary}
+          locale={locale}
+          notices={[
+            notice,
+            {
+              ...notice,
+              notice_id: '70000000-0000-4000-8000-000000000002',
+              notice_type: 'relocation',
+              title_bn: 'কক্ষ বদল',
+              title_en: 'Room moved',
+            },
+          ]}
+        />
+      </TestPlanProvider>,
+    );
+
+    const list = screen.getByRole('list', { name: messages.testNotices });
+    const items = Array.from(list.querySelectorAll('li'));
+
+    expect(items.map((item) => item.textContent)).toEqual(
+      locale === 'bn'
+        ? [`${messages.service_unavailable} সিবিসি বন্ধ`, `${messages.relocation} কক্ষ বদল`]
+        : [`${messages.service_unavailable} CBC closed`, `${messages.relocation} Room moved`],
+    );
+    expect(items[0]?.querySelector('[lang]')?.getAttribute('lang')).toBe(locale);
+    expect(screen.getByRole('link').contains(list)).toBe(false);
+  });
+
+  it('shows no notice list without notices', () => {
+    render(
+      <TestPlanProvider>
+        <TestSummaryCard test={testSummary} locale="en" />
+      </TestPlanProvider>,
+    );
+
+    expect(screen.queryByRole('list')).toBeNull();
   });
 
   it.each([

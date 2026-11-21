@@ -29,6 +29,7 @@ Staff access:
 - [x] Bootstrap the first super admin once, as `postgres`.
 - [x] Audit super admin changes and protect the last super admin.
 - [x] Let a super admin assign and revoke hospital admins.
+- [x] Let a super admin grant and revoke super admin access.
 - [x] Reject role changes and saves that race with a revocation.
 
 Part A, hospital information:
@@ -61,17 +62,14 @@ Part A, hospital information:
 - [x] Part D: manage notices, with a server-clock start and Dhaka-time
       scheduling.
 
-## Known gaps
-
-- `set_super_admin_status` has no interface. Super admin changes are not yet
-  possible from the app.
-
 ## Final browser acceptance
 
 - [ ] Verify sign-in, authenticator setup and sign-out in Bangla and English.
 - [ ] Verify creating and editing a department, room and test.
 - [ ] Verify price verification is kept, removed and set as the review states.
 - [ ] Verify a hospital admin cannot see or change another hospital.
+- [ ] Verify granting and revoking super admin access, including the last super
+      admin refusal.
 - [ ] Verify light, dark and system appearance.
 - [ ] Verify mobile layout without horizontal overflow.
 - [ ] Verify keyboard access and visible focus.

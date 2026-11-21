@@ -194,6 +194,8 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/hospitals                                | Hospitals the caller manages                   |
 | GET    | /api/staff/hospital-admins?hospitalId=&userId=      | Look up a hospital admin membership            |
 | POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
+| GET    | /api/staff/super-admins?userId=                     | Look up a super admin membership               |
+| POST   | /api/staff/super-admins                             | Grant or revoke super admin access             |
 | GET    | /api/staff/departments?hospitalId=                  | List a hospital's departments for editing      |
 | POST   | /api/staff/departments                              | Create or update a department                  |
 | GET    | /api/staff/rooms?hospitalId=                        | List a hospital's rooms for editing            |
@@ -211,8 +213,8 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/notices?hospitalId=                      | List a hospital's notices for editing          |
 | POST   | /api/staff/notices                                  | Create or update a notice                      |
 
-Hospital admin changes require a super admin. Content endpoints require a
-super admin or an admin of the requested hospital.
+Hospital and super admin changes require a super admin. Content endpoints
+require a super admin or an admin of the requested hospital.
 
 All staff endpoints:
 
@@ -250,6 +252,7 @@ Common staff error codes:
 | 409    | `*_CHANGE_CONFLICT`         | Record changed since it was loaded       |
 | 409    | `*_SLUG_CONFLICT`           | Identifier already used in this hospital |
 | 422    | `*_REVISION_LIMIT`          | Record reached its revision limit        |
+| 409    | `LAST_SUPER_ADMIN`          | The only active super admin              |
 | 422    | `ADMIN_USER_NOT_ELIGIBLE`   | Account cannot become a hospital admin   |
 | 503    | `*_UNAVAILABLE`             | Request could not be completed           |
 | 503    | `*_OUTCOME_UNKNOWN`         | Change may or may not have completed     |

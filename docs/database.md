@@ -224,8 +224,9 @@ already exists or has ever existed.
 
 ### Role changes
 
-`set_super_admin_status` changes super admin membership and refuses to
-deactivate the last active super admin. It has no interface yet.
+`set_super_admin_status` grants or revokes super admin access and refuses to
+deactivate the last active super admin. Only a super admin can call it,
+through the super admin form on the staff page.
 
 `set_hospital_admin_status` assigns or revokes a hospital admin. Only a super
 admin can call it, through the hospital admin form on the staff page.

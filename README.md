@@ -43,9 +43,9 @@ real hospital visits, payments, or test preparation.
 Language and light, dark, or system appearance preferences persist locally.
 
 Hospital staff sign in at `/staff` with an authenticator app. A super admin
-assigns hospital admins. Staff can create and edit departments, rooms and
-tests, including verified test prices. Every change is reviewed before it is
-saved, and stale edits are rejected.
+assigns hospital admins and other super admins. Staff can create and edit
+departments, rooms and tests, including verified test prices. Every change is
+reviewed before it is saved, and stale edits are rejected.
 
 ## Delivery plan
 

@@ -100,6 +100,7 @@ describe('StaffAccessStatus', () => {
     expect(await screen.findByRole('heading', { name: messages.hospitalTitle })).toBeDefined();
     expect(screen.getByText(`${messages.hospitalCount} 1`)).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Look up assignment' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Look up super admin status' })).toBeNull();
     expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
   });
 
@@ -121,6 +122,7 @@ describe('StaffAccessStatus', () => {
       }),
     ).toBeDefined();
     expect(screen.getByRole('button', { name: 'Look up assignment' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Look up super admin status' })).toBeDefined();
     expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
   });
 

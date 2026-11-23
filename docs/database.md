@@ -62,6 +62,9 @@ Phase 7 hospital content:
 36. `202611210002_save_staff_notice.sql`
 37. `202611210003_get_staff_notices.sql`
 38. `202611220001_get_super_admin_membership.sql`: super admin membership lookup
+39. `202611220002_add_hospital_revision.sql`
+40. `202611220003_save_staff_hospital.sql`
+41. `202611220004_get_staff_hospital.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -139,6 +142,7 @@ Private tables in `sebapath_private`:
 | `checklist_item_audit_log`      | Checklist item saves                        |
 | `test_checklist_item_audit_log` | Test checklist link saves                   |
 | `notice_audit_log`              | Notice saves                                |
+| `hospital_audit_log`            | Hospital saves                              |
 
 ## Hospital isolation
 
@@ -232,6 +236,22 @@ through the super admin form on the staff page.
 admin can call it, through the hospital admin form on the staff page.
 
 Both changes are audited and use revisions to reject stale requests.
+
+### Hospitals
+
+`save_staff_hospital` creates a hospital or edits its names, web address
+name, helpline, map destination, demonstration status and visibility. Only a
+super admin can call it. Hospital admins can read their own hospitals through
+`get_staff_hospital`, but cannot change them. Direct writes to `hospitals`
+are revoked.
+
+A new hospital is hidden from patients until it is made active. A helpline
+cannot be stored without a verification date: a new or changed helpline must
+be confirmed, which sets `helpline_verified_at` to the time of saving, and an
+unchanged helpline keeps its date. Removing the helpline clears the date.
+
+Like the content saves below, a hospital save requires the loaded revision,
+writes an audit record and takes the role lock.
 
 ### Editing hospital content
 
@@ -396,12 +416,12 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes, membership lookup and last super admin protection
 - Hospital admin assignment, revocation and isolation
-- Department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
+- Hospital, department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices
+- Rejected direct writes to hospitals, departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices
 
 The manual two-session tests cover role changes, revocation during a save,
-and conflicting department, room and test saves.
+and conflicting hospital, department, room and test saves.
 
 These tests do not perform real login, exercise HTTP endpoints or verify
 hospital information.

@@ -196,6 +196,7 @@ export type Database = {
           map_verified_at: string | null;
           name_bn: string;
           name_en: string;
+          revision: number;
           slug: string;
           updated_at: string;
         };
@@ -212,6 +213,7 @@ export type Database = {
           map_verified_at?: string | null;
           name_bn: string;
           name_en: string;
+          revision?: number;
           slug: string;
           updated_at?: string;
         };
@@ -228,6 +230,7 @@ export type Database = {
           map_verified_at?: string | null;
           name_bn?: string;
           name_en?: string;
+          revision?: number;
           slug?: string;
           updated_at?: string;
         };
@@ -659,6 +662,12 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      get_staff_hospital: {
+        Args: {
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
       get_staff_hospitals: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
@@ -741,6 +750,24 @@ export type Database = {
           p_slug: string;
           p_name_bn: string;
           p_name_en: string;
+          p_is_active: boolean;
+          p_expected_revision: number | null;
+        };
+        Returns: Json;
+      };
+      save_staff_hospital: {
+        Args: {
+          p_hospital_id: string | null;
+          p_slug: string;
+          p_name_bn: string;
+          p_name_en: string;
+          p_helpline: string | null;
+          p_helpline_verified: boolean;
+          p_map_latitude: number | null;
+          p_map_longitude: number | null;
+          p_map_target_type: string | null;
+          p_map_verified_at: string | null;
+          p_is_demo: boolean;
           p_is_active: boolean;
           p_expected_revision: number | null;
         };

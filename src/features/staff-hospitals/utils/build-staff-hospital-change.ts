@@ -59,10 +59,10 @@ export function buildStaffHospitalChange(
 
   const mapVerifiedAt = mapEmpty
     ? null
-    : mapUnchanged
-      ? hospital.map_verified_at
-      : values.mapConfirmed
-        ? now()
+    : values.mapConfirmed
+      ? now()
+      : mapUnchanged
+        ? hospital.map_verified_at
         : null;
 
   return {

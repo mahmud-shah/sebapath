@@ -319,6 +319,71 @@ describe('StaffHospitalEditor', () => {
     expect(screen.getByText('Jan 15, 2026', { selector: 'dd' })).toBeDefined();
   });
 
+  it('shows the stored helpline date until the number changes', async () => {
+    const user = userEvent.setup();
+    setup();
+    await ready();
+
+    const box = screen.getByRole('checkbox', { name: messages().helplineConfirm });
+    const stored = `${messages().helplineVerifiedAt}: Jan 15, 2026. ${messages().keepVerificationHint}`;
+
+    expect(box).toHaveProperty('checked', false);
+    expect(document.getElementById(box.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      stored,
+    );
+
+    await replace(user, messages().helpline, '09610');
+
+    expect(screen.queryByText(stored)).toBeNull();
+    expect(screen.getByText(messages().helplineConfirmHint)).toBeDefined();
+
+    await replace(user, messages().helpline, '১৬২৬৩');
+
+    expect(screen.getByText(stored)).toBeDefined();
+  });
+
+  it('shows the stored map date until the location changes', async () => {
+    const user = userEvent.setup();
+    detailsMock.mockResolvedValue(
+      details({
+        ...hospital,
+        map_latitude: 24.9,
+        map_longitude: 91.8,
+        map_target_type: 'hospital',
+        map_verified_at: '2026-03-10T00:00:00+00:00',
+      }),
+    );
+    setup();
+    await ready();
+
+    const stored = `${messages().mapVerifiedAt}: Mar 10, 2026. ${messages().keepVerificationHint}`;
+
+    expect(screen.getByText(stored)).toBeDefined();
+
+    await user.click(screen.getByRole('checkbox', { name: messages().mapConfirm }));
+
+    expect(screen.getByText(stored)).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: messages().review }));
+
+    expect(screen.getByText(messages().verifiedNow, { selector: 'dd' })).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: messages().back }));
+    await user.click(screen.getByRole('checkbox', { name: messages().mapConfirm }));
+    await replace(user, messages().mapLatitude, '24.91');
+
+    expect(screen.queryByText(stored)).toBeNull();
+    expect(screen.getByText(messages().mapConfirmHint)).toBeDefined();
+  });
+
+  it('asks for confirmation on a new hospital without showing a stored date', () => {
+    setup(null);
+
+    expect(screen.getByText(messages().helplineConfirmHint)).toBeDefined();
+    expect(screen.getByText(messages().mapConfirmHint)).toBeDefined();
+    expect(screen.queryByText(new RegExp(messages().keepVerificationHint))).toBeNull();
+  });
+
   it('shows a fresh date when an unchanged helpline is verified again', async () => {
     const user = userEvent.setup();
     setup();

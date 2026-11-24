@@ -19,6 +19,7 @@ const messages = {
     helplineConfirmHint: 'নতুন বা পরিবর্তিত নম্বর সংরক্ষণের জন্য এটি প্রয়োজন।',
     helplineConfirmError: 'নম্বরটি যাচাই করে টিক দিন, অথবা নম্বরটি মুছে দিন।',
     helplineVerifiedAt: 'হেল্পলাইন শেষ যাচাই',
+    keepVerificationHint: 'এই তারিখ রাখতে টিক না দিয়ে রাখুন। আবার যাচাই করলে তবেই টিক দিন।',
     map: 'ম্যাপের অবস্থান',
     mapHint:
       'ঐচ্ছিক। রোগীরা এটি Google Maps-এ খুলতে পারবেন। সরেজমিনে যাচাই করা অবস্থান ছাড়া কিছু দেবেন না।',
@@ -89,6 +90,8 @@ const messages = {
     helplineConfirmHint: 'Required to save a new or changed number.',
     helplineConfirmError: 'Verify the number and tick this box, or clear the number.',
     helplineVerifiedAt: 'Helpline last verified',
+    keepVerificationHint:
+      'Leave this unticked to keep that date. Tick it only after verifying again.',
     map: 'Map location',
     mapHint:
       'Optional. Patients can open it in Google Maps. Enter only a location verified on site.',

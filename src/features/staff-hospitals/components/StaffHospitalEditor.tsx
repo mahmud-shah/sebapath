@@ -209,6 +209,19 @@ function EditorForm({
     outcome === 'unavailable'
   );
   const needsAccessCheck = outcome !== null && accessStatuses.has(outcome);
+  const unconfirmed = buildStaffHospitalChange(hospital, {
+    ...values,
+    helplineConfirmed: false,
+    mapConfirmed: false,
+  });
+  const storedHelplineDate =
+    hospital !== null && unconfirmed.helpline === hospital.helpline
+      ? hospital.helpline_verified_at
+      : null;
+  const storedMapDate =
+    hospital !== null && unconfirmed.mapVerifiedAt === hospital.map_verified_at
+      ? hospital.map_verified_at
+      : null;
 
   function update<K extends keyof StaffHospitalFormValues>(
     field: K,
@@ -405,7 +418,9 @@ function EditorForm({
           >
             {errors.helplineConfirmed
               ? messages.helplineConfirmError
-              : messages.helplineConfirmHint}
+              : storedHelplineDate === null
+                ? messages.helplineConfirmHint
+                : `${messages.helplineVerifiedAt}: ${formatDate(storedHelplineDate)}. ${messages.keepVerificationHint}`}
           </p>
         </fieldset>
 
@@ -470,7 +485,11 @@ function EditorForm({
             id={`${id}-map-confirm-hint`}
             className={errors.mapConfirmed ? styles.error : styles.hint}
           >
-            {errors.mapConfirmed ? messages.mapConfirmError : messages.mapConfirmHint}
+            {errors.mapConfirmed
+              ? messages.mapConfirmError
+              : storedMapDate === null
+                ? messages.mapConfirmHint
+                : `${messages.mapVerifiedAt}: ${formatDate(storedMapDate)}. ${messages.keepVerificationHint}`}
           </p>
         </fieldset>
 

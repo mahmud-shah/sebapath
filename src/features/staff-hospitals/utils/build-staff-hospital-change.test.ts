@@ -145,6 +145,16 @@ describe('buildStaffHospitalChange', () => {
     ).toBe('2026-02-01T00:00:00.000Z');
   });
 
+  it('stamps an unchanged map again when it was confirmed again', () => {
+    expect(
+      buildStaffHospitalChange(
+        hospital,
+        { ...getStaffHospitalFormValues(hospital), mapConfirmed: true },
+        now,
+      ).mapVerifiedAt,
+    ).toBe('2026-02-01T00:00:00.000Z');
+  });
+
   it.each([{ mapLongitude: '91.81' }, { mapTargetType: 'entrance' as const }])(
     'treats %j as a changed map',
     (override) => {

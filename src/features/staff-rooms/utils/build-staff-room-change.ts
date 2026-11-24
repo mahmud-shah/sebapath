@@ -24,7 +24,7 @@ export type StaffRoomFormValues = Readonly<{
 
 const banglaDigits = '০১২৩৪৫৬৭৮৯';
 
-function toAsciiDigits(value: string): string {
+export function toAsciiDigits(value: string): string {
   return value.replace(/[০-৯]/g, (digit) => String(banglaDigits.indexOf(digit)));
 }
 
@@ -37,7 +37,7 @@ function parseInteger(value: string): number {
   return /^-?\d+$/.test(normalized) ? Number(normalized) : Number.NaN;
 }
 
-function parseCoordinate(value: string): number | null {
+export function parseCoordinate(value: string): number | null {
   const normalized = toAsciiDigits(value.trim());
 
   if (normalized === '') {

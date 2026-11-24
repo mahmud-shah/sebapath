@@ -104,7 +104,7 @@ describe('StaffHospitalList', () => {
   it('shows loading while the request is pending', () => {
     fetchMock.mockReturnValue(new Promise<StaffHospitalsResult>(() => {}));
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
     expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true');
@@ -116,7 +116,7 @@ describe('StaffHospitalList', () => {
     preferences.locale = locale;
     const messages = getStaffHospitalsMessages(locale);
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     const name = locale === 'bn' ? 'ডেমো হাসপাতাল' : 'Demo Hospital';
 
@@ -145,7 +145,7 @@ describe('StaffHospitalList', () => {
       },
     });
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     expect(await screen.findByText(getStaffHospitalsMessages('en').active)).toBeDefined();
     expect(screen.queryByText(getStaffHospitalsMessages('en').demo)).toBeNull();
@@ -157,7 +157,7 @@ describe('StaffHospitalList', () => {
       data: { user_id: userId, hospitals: [] },
     });
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     expect(await screen.findByText(getStaffHospitalsMessages('en').empty)).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
@@ -169,7 +169,7 @@ describe('StaffHospitalList', () => {
 
     fetchMock.mockResolvedValueOnce({ status: 'unavailable' });
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     await screen.findByText(messages.unavailable);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -188,7 +188,9 @@ describe('StaffHospitalList', () => {
       const messages = getStaffHospitalsMessages('en');
       fetchMock.mockResolvedValue({ status });
 
-      render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+      render(
+        <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+      );
 
       expect(await screen.findByText(messages[status])).toBeDefined();
       expect(screen.queryByRole('list')).toBeNull();
@@ -203,19 +205,23 @@ describe('StaffHospitalList', () => {
   it('handles an unexpected rejection', async () => {
     fetchMock.mockRejectedValue(new Error('Network failure'));
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     expect(await screen.findByText(getStaffHospitalsMessages('en').unavailable)).toBeDefined();
   });
 
   it('switches language without requesting hospitals again', async () => {
     const onCheckState = vi.fn();
-    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+    const { rerender } = render(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+    );
 
     await screen.findByRole('heading', { name: 'Demo Hospital' });
 
     preferences.locale = 'bn';
-    rerender(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+    rerender(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+    );
 
     expect(screen.getByRole('heading', { name: 'ডেমো হাসপাতাল' })).toBeDefined();
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -231,7 +237,9 @@ describe('StaffHospitalList', () => {
         }),
     );
 
-    const { unmount } = render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    const { unmount } = render(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />,
+    );
 
     const signal = fetchMock.mock.calls[0]?.[1];
     unmount();
@@ -261,11 +269,19 @@ describe('StaffHospitalList', () => {
       });
 
     const onCheckState = vi.fn();
-    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+    const { rerender } = render(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+    );
 
     const oldSignal = fetchMock.mock.calls[0]?.[1];
 
-    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+    rerender(
+      <StaffHospitalList
+        canEditHospitals={false}
+        userId={otherUserId}
+        onCheckState={onCheckState}
+      />,
+    );
 
     expect(oldSignal?.aborted).toBe(true);
     await screen.findByText(getStaffHospitalsMessages('en').empty);
@@ -280,13 +296,21 @@ describe('StaffHospitalList', () => {
 
   it('immediately removes loaded hospital data when the account changes', async () => {
     const onCheckState = vi.fn();
-    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+    const { rerender } = render(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+    );
 
     await screen.findByRole('heading', { name: 'Demo Hospital' });
 
     fetchMock.mockReturnValue(new Promise<StaffHospitalsResult>(() => {}));
 
-    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+    rerender(
+      <StaffHospitalList
+        canEditHospitals={false}
+        userId={otherUserId}
+        onCheckState={onCheckState}
+      />,
+    );
 
     expect(screen.queryByRole('heading', { name: 'Demo Hospital' })).toBeNull();
     expect(screen.getByRole('status').textContent).toBe(getStaffHospitalsMessages('en').loading);
@@ -294,7 +318,7 @@ describe('StaffHospitalList', () => {
   it('loads every management section only after selection and cancels when closed', async () => {
     const user = userEvent.setup();
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     const button = await screen.findByRole('button', {
       name: 'Manage hospital information: Demo Hospital',
@@ -413,7 +437,7 @@ describe('StaffHospitalList', () => {
       },
     });
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     await user.click(
       await screen.findByRole('button', { name: 'Manage hospital information: Hospital A' }),
@@ -458,7 +482,9 @@ describe('StaffHospitalList', () => {
     const user = userEvent.setup();
     const onCheckState = vi.fn();
 
-    const { rerender } = render(<StaffHospitalList userId={userId} onCheckState={onCheckState} />);
+    const { rerender } = render(
+      <StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={onCheckState} />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: 'Manage hospital information: Demo Hospital' }),
@@ -467,7 +493,13 @@ describe('StaffHospitalList', () => {
     const signal = departmentsMock.mock.calls[0]?.[2];
     fetchMock.mockResolvedValue(resolved(otherUserId));
 
-    rerender(<StaffHospitalList userId={otherUserId} onCheckState={onCheckState} />);
+    rerender(
+      <StaffHospitalList
+        canEditHospitals={false}
+        userId={otherUserId}
+        onCheckState={onCheckState}
+      />,
+    );
 
     const button = await screen.findByRole('button', {
       name: 'Manage hospital information: Demo Hospital',
@@ -482,7 +514,7 @@ describe('StaffHospitalList', () => {
   it('opens each hospital on the departments tab', async () => {
     const user = userEvent.setup();
 
-    render(<StaffHospitalList userId={userId} onCheckState={vi.fn()} />);
+    render(<StaffHospitalList canEditHospitals={false} userId={userId} onCheckState={vi.fn()} />);
 
     const button = await screen.findByRole('button', {
       name: 'Manage hospital information: Demo Hospital',

@@ -241,14 +241,15 @@ Both changes are audited and use revisions to reject stale requests.
 
 `save_staff_hospital` creates a hospital or edits its names, web address
 name, helpline, map destination, demonstration status and visibility. Only a
-super admin can call it. Hospital admins can read their own hospitals through
-`get_staff_hospital`, but cannot change them. Direct writes to `hospitals`
+super admin can call it, through the hospital form on the staff page.
+Hospital admins can read their own hospitals through `get_staff_hospital`, but
+cannot change them. Direct writes to `hospitals`
 are revoked.
 
-A new hospital is hidden from patients until it is made active. A helpline
-cannot be stored without a verification date: a new or changed helpline must
-be confirmed, which sets `helpline_verified_at` to the time of saving, and an
-unchanged helpline keeps its date. Removing the helpline clears the date.
+Patients see a hospital only while it is active. A helpline cannot be stored
+without a verification date: a new or changed helpline must be confirmed,
+which sets `helpline_verified_at` to the time of saving, and an unchanged
+helpline keeps its date. Removing the helpline clears the date.
 
 Like the content saves below, a hospital save requires the loaded revision,
 writes an audit record and takes the role lock.

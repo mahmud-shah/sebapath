@@ -10,6 +10,10 @@ vi.mock('@/features/staff-hospitals/services/load-staff-hospitals', () => ({
   loadStaffHospitals: vi.fn(),
 }));
 
+vi.mock('@/features/staff-hospitals/services/save-staff-hospital', () => ({
+  saveStaffHospital: vi.fn(),
+}));
+
 const loadMock = vi.mocked(loadStaffHospitals);
 
 const data = {

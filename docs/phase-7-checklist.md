@@ -30,6 +30,8 @@ Staff access:
 - [x] Audit super admin changes and protect the last super admin.
 - [x] Let a super admin assign and revoke hospital admins.
 - [x] Let a super admin grant and revoke super admin access.
+- [x] Let a super admin add hospitals and edit their details, helpline, map
+      location, demonstration status and visibility.
 - [x] Reject role changes and saves that race with a revocation.
 
 Part A, hospital information:
@@ -70,6 +72,8 @@ Part A, hospital information:
 - [ ] Verify a hospital admin cannot see or change another hospital.
 - [ ] Verify granting and revoking super admin access, including the last super
       admin refusal.
+- [ ] Verify adding a hospital and editing its details as a super admin, and
+      that a hospital admin sees no add or edit actions.
 - [ ] Verify light, dark and system appearance.
 - [ ] Verify mobile layout without horizontal overflow.
 - [ ] Verify keyboard access and visible focus.

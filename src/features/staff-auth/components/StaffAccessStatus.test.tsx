@@ -24,8 +24,16 @@ vi.mock('../services/fetch-staff-access', () => ({
 }));
 
 vi.mock('@/features/staff-hospitals/components/StaffHospitalList', () => ({
-  StaffHospitalList: ({ userId }: { userId: string }) => (
-    <div data-testid="staff-hospital-list">{userId}</div>
+  StaffHospitalList: ({
+    userId,
+    canEditHospitals,
+  }: {
+    userId: string;
+    canEditHospitals: boolean;
+  }) => (
+    <div data-testid="staff-hospital-list" data-can-edit={String(canEditHospitals)}>
+      {userId}
+    </div>
   ),
 }));
 
@@ -102,6 +110,7 @@ describe('StaffAccessStatus', () => {
     expect(screen.queryByRole('button', { name: 'Look up assignment' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Look up super admin status' })).toBeNull();
     expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
+    expect(screen.getByTestId('staff-hospital-list').dataset.canEdit).toBe('false');
   });
 
   it('displays super administrator access', async () => {
@@ -124,6 +133,7 @@ describe('StaffAccessStatus', () => {
     expect(screen.getByRole('button', { name: 'Look up assignment' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Look up super admin status' })).toBeDefined();
     expect(screen.getByTestId('staff-hospital-list').textContent).toBe(userId);
+    expect(screen.getByTestId('staff-hospital-list').dataset.canEdit).toBe('true');
   });
 
   it.each([

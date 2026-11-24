@@ -130,7 +130,11 @@ function StaffAccessStatusContent({ userId, onCheckState }: StaffAccessStatusPro
 
       {state.status === 'resolved' &&
       (state.access.role === 'hospital-admin' || state.access.role === 'super-admin') ? (
-        <StaffHospitalList userId={userId} onCheckState={onCheckState} />
+        <StaffHospitalList
+          userId={userId}
+          canEditHospitals={state.access.role === 'super-admin'}
+          onCheckState={onCheckState}
+        />
       ) : null}
       {state.status === 'resolved' && state.access.role === 'super-admin' ? (
         <>

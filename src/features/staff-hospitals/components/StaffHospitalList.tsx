@@ -7,6 +7,8 @@ import { StaffDepartmentList } from '@/features/staff-departments/components/Sta
 import { StaffNoticeList } from '@/features/staff-notices/components/StaffNoticeList';
 import { StaffRoomList } from '@/features/staff-rooms/components/StaffRoomList';
 import { StaffTestList } from '@/features/staff-tests/components/StaffTestList';
+import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
+import { getStaffHospitalEditorMessages } from '@/shared/i18n/get-staff-hospital-editor-messages';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
@@ -14,39 +16,50 @@ import { Tabs } from '@/shared/ui/Tabs';
 
 import { fetchStaffHospitals } from '../services/fetch-staff-hospitals';
 import type { StaffHospitalsResult } from '../types/staff-hospitals-result';
+import { StaffHospitalEditor } from './StaffHospitalEditor';
 import styles from './StaffHospitalList.module.css';
 
 type Props = Readonly<{
   userId: string;
+  canEditHospitals: boolean;
   onCheckState: () => void;
 }>;
 
 type ListState = StaffHospitalsResult | Readonly<{ status: 'loading' }>;
 
 export function StaffHospitalList(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [reload, setReload] = useState<Readonly<{ attempt: number; revealId: string | null }>>({
+    attempt: 0,
+    revealId: null,
+  });
 
   return (
     <StaffHospitalListContent
-      key={`${props.userId}:${attempt}`}
+      key={`${props.userId}:${reload.attempt}`}
       {...props}
-      onRetry={() => setAttempt((value) => value + 1)}
+      revealId={reload.revealId}
+      onReload={(revealId) => setReload((current) => ({ attempt: current.attempt + 1, revealId }))}
     />
   );
 }
 
 function StaffHospitalListContent({
   userId,
+  canEditHospitals,
   onCheckState,
-  onRetry,
-}: Props & Readonly<{ onRetry: () => void }>) {
+  revealId,
+  onReload,
+}: Props & Readonly<{ revealId: string | null; onReload: (revealId: string | null) => void }>) {
   const { locale } = usePreferences();
   const messages = getStaffHospitalsMessages(locale);
+  const editorMessages = getStaffHospitalEditorMessages(locale);
   const headingId = useId();
   const managementPanelId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [selectedHospitalId, setSelectedHospitalId] = useState<string | null>(null);
   const [selectedSection, setSelectedSection] = useState('departments');
+  const [editing, setEditing] = useState<string | null | undefined>(undefined);
+  const revealTarget = useRevealRecord(revealId, state.status === 'resolved');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -99,7 +112,23 @@ function StaffHospitalListContent({
         {feedback}
       </p>
 
-      {hospitals.length > 0 ? (
+      {canEditHospitals && editing === undefined && state.status === 'resolved' ? (
+        <Button variant="secondary" onClick={() => setEditing(null)}>
+          {editorMessages.create}
+        </Button>
+      ) : null}
+
+      {canEditHospitals && editing !== undefined && state.status === 'resolved' ? (
+        <StaffHospitalEditor
+          userId={userId}
+          hospitalId={editing}
+          onCancel={() => setEditing(undefined)}
+          onReload={onReload}
+          onCheckState={onCheckState}
+        />
+      ) : null}
+
+      {editing === undefined && hospitals.length > 0 ? (
         <ul className={styles.list}>
           {hospitals.map((hospital) => (
             <li key={hospital.hospital_id} className={styles.hospital}>
@@ -141,6 +170,22 @@ function StaffHospitalListContent({
                 >
                   {selectedHospitalId === hospital.hospital_id ? messages.close : messages.manage}
                 </Button>
+
+                {canEditHospitals ? (
+                  <Button
+                    variant="secondary"
+                    aria-label={`${editorMessages.edit}: ${
+                      locale === 'bn' ? hospital.name_bn : hospital.name_en
+                    }`}
+                    ref={revealTarget(hospital.hospital_id)}
+                    onClick={() => {
+                      setSelectedHospitalId(null);
+                      setEditing(hospital.hospital_id);
+                    }}
+                  >
+                    {editorMessages.edit}
+                  </Button>
+                ) : null}
               </div>
 
               {selectedHospitalId === hospital.hospital_id ? (
@@ -215,7 +260,7 @@ function StaffHospitalListContent({
       ) : null}
 
       {state.status === 'unavailable' ? (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={() => onReload(null)}>
           {messages.retry}
         </Button>
       ) : null}

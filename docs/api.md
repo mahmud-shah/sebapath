@@ -192,6 +192,8 @@ submissions after an uncertain network outcome.
 | ------ | --------------------------------------------------- | ---------------------------------------------- |
 | GET    | /api/staff/access                                   | The caller's staff role and hospitals          |
 | GET    | /api/staff/hospitals                                | Hospitals the caller manages                   |
+| POST   | /api/staff/hospitals                                | Add or edit a hospital                         |
+| GET    | /api/staff/hospitals/details?hospitalId=            | One hospital's details for editing             |
 | GET    | /api/staff/hospital-admins?hospitalId=&userId=      | Look up a hospital admin membership            |
 | POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
 | GET    | /api/staff/super-admins?userId=                     | Look up a super admin membership               |
@@ -213,8 +215,9 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/notices?hospitalId=                      | List a hospital's notices for editing          |
 | POST   | /api/staff/notices                                  | Create or update a notice                      |
 
-Hospital and super admin changes require a super admin. Content endpoints
-require a super admin or an admin of the requested hospital.
+Adding or editing a hospital, and hospital admin and super admin changes,
+require a super admin. Hospital details and content endpoints require a super
+admin or an admin of the requested hospital.
 
 All staff endpoints:
 
@@ -225,7 +228,7 @@ All staff endpoints:
 
 POST requests must come from the same origin and use `application/json`.
 Body limits are 2,048 bytes for department and admin changes, 8 KiB for
-test checklist links, 32 KiB for items to bring, 96 KiB for rooms and
+hospitals and test checklist links, 32 KiB for items to bring, 96 KiB for rooms and
 notices, 128 KiB for search names, 160 KiB for tests and 1.5 MiB for
 preparation steps.
 

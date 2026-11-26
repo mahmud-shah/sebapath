@@ -132,6 +132,11 @@ and a valid verification timestamp.
 
 Missing or unverified numbers do not produce a call link.
 
+The same rules decide where else the helpline appears. A hospital's test
+directory shows the call link above its notices. The hospital list shows the
+number as text on the hospital card, because the whole card is already a
+link to the directory.
+
 Phone-number validation checks formatting, not ownership or current
 availability. Real helplines require human verification.
 

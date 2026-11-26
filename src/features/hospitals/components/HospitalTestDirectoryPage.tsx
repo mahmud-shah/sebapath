@@ -20,6 +20,7 @@ import { PreferencesControls } from '@/shared/ui/PreferencesControls';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import type { PublicHospital } from '../types/public-hospital';
+import { HospitalHelpline } from './HospitalHelpline';
 import styles from './HospitalTestDirectoryPage.module.css';
 import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 
@@ -68,6 +69,8 @@ export function HospitalTestDirectoryPage({
             tone="warning"
           />
         ) : null}
+
+        <HospitalHelpline hospital={hospital} locale={locale} />
 
         <HospitalNotices notices={notices === null ? null : selectHospitalNotices(notices)} />
 

@@ -40,6 +40,7 @@ export const en = {
       'Hospitals will appear here when their information is published. Please try again later.',
     retry: 'Try again',
     demoBadge: 'Demo',
+    helpline: 'Helpline',
     demoTitle: 'Sample information—please take care',
     demoDescription:
       'Hospitals marked Demo contain information for testing the app only. Do not use it for hospital visits, payments, or test preparation.',

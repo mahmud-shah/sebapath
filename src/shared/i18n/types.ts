@@ -39,6 +39,7 @@ export type Messages = Readonly<{
     emptyDescription: string;
     retry: string;
     demoBadge: string;
+    helpline: string;
     demoTitle: string;
     demoDescription: string;
     openDirectory: string;

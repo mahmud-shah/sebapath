@@ -83,12 +83,15 @@ const notices = [
   notice(3, 'আল্ট্রাসনোগ্রাম বন্ধ', ultrasound.test_id, null),
 ];
 
-function renderPage(currentNotices: readonly PublicNotice[] | null) {
+function renderPage(
+  currentNotices: readonly PublicNotice[] | null,
+  currentHospital: PublicHospital = hospital,
+) {
   return render(
     <PreferencesProvider>
       <TestPlanProvider>
         <HospitalTestDirectoryPage
-          hospital={hospital}
+          hospital={currentHospital}
           directory={{
             data: [ultrasound, xray],
             pagination: { page: 1, page_size: 20, has_more: false },
@@ -117,6 +120,29 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   vi.unstubAllGlobals();
+});
+
+describe('HospitalTestDirectoryPage helpline', () => {
+  it('shows the call link for a real hospital with a verified helpline', () => {
+    renderPage([], {
+      ...hospital,
+      helpline: '16263',
+      helpline_verified_at: '2026-11-24T18:30:00+00:00',
+      is_demo: false,
+    });
+
+    expect(screen.getByRole('link', { name: /16263/ }).getAttribute('href')).toBe('tel:16263');
+  });
+
+  it('shows no call link for a demo hospital', () => {
+    renderPage([], {
+      ...hospital,
+      helpline: '16263',
+      helpline_verified_at: '2026-11-24T18:30:00+00:00',
+    });
+
+    expect(screen.queryByRole('link', { name: /16263/ })).toBeNull();
+  });
 });
 
 describe('HospitalTestDirectoryPage notices', () => {

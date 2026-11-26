@@ -1,0 +1,25 @@
+.heading {
+  margin: 0 0 var(--space-4);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.call {
+  display: inline-flex;
+  min-height: var(--tap-target);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.verified {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.9;
+}

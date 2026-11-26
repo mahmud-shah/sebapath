@@ -6,6 +6,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
 
 import type { PublicHospital } from '../types/public-hospital';
+import { getHelplineHref } from '../utils/get-helpline-href';
 import styles from './HospitalCard.module.css';
 
 type HospitalCardProps = Readonly<{
@@ -39,6 +40,12 @@ export function HospitalCard({ hospital, locale, messages }: HospitalCardProps) 
         <p lang={secondaryLocale} className={styles.secondaryName}>
           {secondaryName}
         </p>
+
+        {getHelplineHref(hospital) === null ? null : (
+          <p className={styles.helpline}>
+            {messages.helpline}: <bdi>{hospital.helpline}</bdi>
+          </p>
+        )}
 
         <span className={styles.action}>
           {messages.openDirectory}

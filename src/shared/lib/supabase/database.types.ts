@@ -651,6 +651,18 @@ export type Database = {
     };
 
     Functions: {
+      find_staff_user_by_email: {
+        Args: {
+          p_email: string;
+        };
+        Returns: Json;
+      };
+      get_hospital_admins: {
+        Args: {
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
       get_hospital_admin_membership: {
         Args: {
           p_hospital_id: string;

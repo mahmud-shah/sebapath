@@ -65,6 +65,8 @@ Phase 7 hospital content:
 39. `202611220002_add_hospital_revision.sql`
 40. `202611220003_save_staff_hospital.sql`
 41. `202611220004_get_staff_hospital.sql`
+42. `202611270001_get_hospital_admins.sql`: a hospital's admins with their emails
+43. `202611270002_find_staff_user_by_email.sql`: staff account lookup by email
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -234,6 +236,14 @@ through the super admin form on the staff page.
 
 `set_hospital_admin_status` assigns or revokes a hospital admin. Only a super
 admin can call it, through the hospital admin form on the staff page.
+
+Two lookups support that form, and only a super admin can call them.
+`get_hospital_admins` lists a hospital's admins with their emails, active or
+not. `find_staff_user_by_email` finds a staff account by email, ignoring case
+and surrounding spaces. It skips anonymous and deleted accounts, returns a null
+user when nothing matches, and refuses an email that matches more than one
+account. Staff accounts themselves are still created in Supabase
+Authentication.
 
 Both changes are audited and use revisions to reject stale requests.
 
@@ -416,7 +426,7 @@ Phase 7 tests also cover:
 
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes, membership lookup and last super admin protection
-- Hospital admin assignment, revocation and isolation
+- Hospital admin assignment, revocation, isolation, listing and email lookup
 - Hospital, department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
 - Server-side price verification
 - Rejected direct writes to hospitals, departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices

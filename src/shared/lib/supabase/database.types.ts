@@ -14,6 +14,7 @@ export type Database = {
           created_at: string;
           hospital_id: string;
           report_id: string;
+          revision: number;
           room_id: string | null;
           status: string;
           updated_at: string;
@@ -23,6 +24,7 @@ export type Database = {
           created_at?: string;
           hospital_id: string;
           report_id?: string;
+          revision?: number;
           room_id?: string | null;
           status?: string;
           updated_at?: string;
@@ -32,6 +34,7 @@ export type Database = {
           created_at?: string;
           hospital_id?: string;
           report_id?: string;
+          revision?: number;
           room_id?: string | null;
           status?: string;
           updated_at?: string;
@@ -684,6 +687,16 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      get_staff_broker_reports: {
+        Args: {
+          p_hospital_id: string;
+          p_status: string | null;
+          p_before_created_at: string | null;
+          p_before_report_id: string | null;
+          p_limit: number;
+        };
+        Returns: Json;
+      };
       get_staff_checklist_items: {
         Args: {
           p_hospital_id: string;
@@ -903,6 +916,15 @@ export type Database = {
           p_expected_revision: number | null;
         };
         Returns: number;
+      };
+      set_staff_broker_report_status: {
+        Args: {
+          p_hospital_id: string;
+          p_report_id: string;
+          p_status: string;
+          p_expected_revision: number;
+        };
+        Returns: Json;
       };
       submit_broker_report: {
         Args: { p_category: string; p_hospital_id: string; p_room_id?: string };

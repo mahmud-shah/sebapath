@@ -108,8 +108,12 @@ VALUES
     'overcharging'
   );
 
-INSERT INTO auth.users (id)
-VALUES ('99000000-0000-4000-8000-000000000001');
+INSERT INTO auth.users (id, email, email_confirmed_at)
+VALUES (
+  '99000000-0000-4000-8000-000000000001',
+  'phase-1-admin-001@example.invalid',
+  now() - interval '1 minute'
+);
 
 INSERT INTO public.hospital_admins (
   hospital_id,
@@ -326,21 +330,40 @@ BEGIN
     WHEN insufficient_privilege THEN NULL;
   END;
 
-  UPDATE public.broker_reports
-  SET status = 'reviewed'
-  WHERE report_id = '96000000-0000-4000-8000-000000000001';
+  v_denied := false;
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  BEGIN
+    UPDATE public.broker_reports
+    SET status = 'reviewed'
+    WHERE report_id = '96000000-0000-4000-8000-000000000001';
+  EXCEPTION
+    WHEN insufficient_privilege THEN v_denied := true;
+  END;
 
-  ASSERT v_rows = 1, 'The admin cannot update their own report status.';
+  ASSERT v_denied, 'Direct report status updates must be revoked.';
 
-  UPDATE public.broker_reports
-  SET status = 'closed'
-  WHERE report_id = '96000000-0000-4000-8000-000000000002';
+  ASSERT public.set_staff_broker_report_status(
+    '91000000-0000-4000-8000-000000000001',
+    '96000000-0000-4000-8000-000000000001',
+    'reviewed',
+    0
+  ) ->> 'status' = 'reviewed', 'The admin cannot update their own report status.';
 
-  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  v_denied := false;
 
-  ASSERT v_rows = 0, 'The admin can update another hospital report.';
+  BEGIN
+    PERFORM public.set_staff_broker_report_status(
+      '91000000-0000-4000-8000-000000000002',
+      '96000000-0000-4000-8000-000000000002',
+      'closed',
+      0
+    );
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      v_denied := SQLERRM = 'HOSPITAL_ACCESS_REQUIRED';
+  END;
+
+  ASSERT v_denied, 'The admin can update another hospital report.';
 
   v_denied := false;
 

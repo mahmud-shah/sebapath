@@ -67,6 +67,9 @@ Phase 7 hospital content:
 41. `202611220004_get_staff_hospital.sql`
 42. `202611270001_get_hospital_admins.sql`: a hospital's admins with their emails
 43. `202611270002_find_staff_user_by_email.sql`: staff account lookup by email
+44. `202611270003_add_broker_report_revision.sql`
+45. `202611270004_set_staff_broker_report_status.sql`
+46. `202611270005_get_staff_broker_reports.sql`
 
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
@@ -145,6 +148,7 @@ Private tables in `sebapath_private`:
 | `test_checklist_item_audit_log` | Test checklist link saves                   |
 | `notice_audit_log`              | Notice saves                                |
 | `hospital_audit_log`            | Hospital saves                              |
+| `broker_report_audit_log`       | Report status changes                       |
 
 ## Hospital isolation
 
@@ -312,7 +316,14 @@ wrong device clock cannot hide or reveal a notice early. An end time must be
 after the start. Staff see every notice, including scheduled, expired and
 inactive ones.
 
-Report status is still written directly under row-level security.
+Report status is changed only through `set_staff_broker_report_status`,
+which works like the content saves: it requires MFA, `can_manage_hospital`
+and the loaded revision, takes the role lock and audits every real change. A
+report can move between new, reviewed and closed in any direction, so a
+closed report can be reopened. `get_staff_broker_reports` lists a hospital's
+reports newest first, up to 100 at a time, with an optional status filter and
+the number of reports in each status. The next page continues after the last
+report's time and ID.
 
 ## Anonymous reports
 
@@ -325,7 +336,8 @@ Direct report insertion is denied to anonymous and authenticated database
 roles. Reports are submitted through the server endpoint, which calls
 `submit_broker_report` with the service role.
 
-Staff can read reports for hospitals they manage and update report status.
+Staff can read reports for hospitals they manage and change their status
+through `set_staff_broker_report_status`. Direct updates are revoked.
 
 Do not interpret an empty report table as evidence that no incidents occurred.
 
@@ -427,12 +439,12 @@ Phase 7 tests also cover:
 - MFA requirements for every staff function
 - Super admin bootstrap, role changes, membership lookup and last super admin protection
 - Hospital admin assignment, revocation, isolation, listing and email lookup
-- Hospital, department, room, test, alias, preparation, checklist item, test checklist link and notice saves, revisions and audit records
+- Hospital, department, room, test, alias, preparation, checklist item, test checklist link, notice and report status saves, revisions and audit records
 - Server-side price verification
-- Rejected direct writes to hospitals, departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links and notices
+- Rejected direct writes to hospitals, departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links, notices and reports
 
 The manual two-session tests cover role changes, revocation during a save,
-and conflicting hospital, department, room and test saves.
+and conflicting hospital, department, room, test and report status saves.
 
 These tests do not perform real login, exercise HTTP endpoints or verify
 hospital information.

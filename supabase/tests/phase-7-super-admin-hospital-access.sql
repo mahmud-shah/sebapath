@@ -18,10 +18,18 @@ begin
 end;
 $$;
 
-insert into auth.users (id)
+insert into auth.users (id, email, email_confirmed_at)
 values
-  ('99000000-0000-4000-8000-000000000751'),
-  ('99000000-0000-4000-8000-000000000752');
+  (
+    '99000000-0000-4000-8000-000000000751',
+    'super-admin-access-751@example.invalid',
+    now() - interval '1 minute'
+  ),
+  (
+    '99000000-0000-4000-8000-000000000752',
+    'super-admin-access-752@example.invalid',
+    now() - interval '1 minute'
+  );
 
 insert into public.hospitals (
   hospital_id,
@@ -179,15 +187,18 @@ begin
     when insufficient_privilege then null;
   end;
 
-  update public.broker_reports
-  set status = 'reviewed'
-  where report_id in (
+  assert public.set_staff_broker_report_status(
+    '91000000-0000-4000-8000-000000000751',
     '96000000-0000-4000-8000-000000000751',
-    '96000000-0000-4000-8000-000000000752'
-  );
-
-  get diagnostics affected = row_count;
-  assert affected = 2, 'Super Admin must review both fixture reports.';
+    'reviewed',
+    0
+  ) ->> 'status' = 'reviewed'
+    and public.set_staff_broker_report_status(
+      '91000000-0000-4000-8000-000000000752',
+      '96000000-0000-4000-8000-000000000752',
+      'reviewed',
+      0
+    ) ->> 'status' = 'reviewed', 'Super Admin must review both fixture reports.';
 
   begin
     insert into public.departments (
@@ -254,15 +265,25 @@ begin
     when insufficient_privilege then null;
   end;
 
-  update public.broker_reports
-  set status = 'closed'
-  where report_id in (
+  assert public.set_staff_broker_report_status(
+    '91000000-0000-4000-8000-000000000751',
     '96000000-0000-4000-8000-000000000751',
-    '96000000-0000-4000-8000-000000000752'
-  );
+    'closed',
+    1
+  ) ->> 'status' = 'closed', 'Hospital admin could not close an assigned report.';
 
-  get diagnostics affected = row_count;
-  assert affected = 1, 'Hospital admin reviewed an unassigned report.';
+  begin
+    perform public.set_staff_broker_report_status(
+      '91000000-0000-4000-8000-000000000752',
+      '96000000-0000-4000-8000-000000000752',
+      'closed',
+      1
+    );
+    raise exception 'Hospital admin reviewed an unassigned report.';
+  exception
+    when insufficient_privilege then
+      assert sqlerrm = 'HOSPITAL_ACCESS_REQUIRED', 'Unexpected rejection: ' || sqlerrm;
+  end;
 
   begin
     insert into public.departments (

@@ -4,6 +4,8 @@ export const staffApiConfig = {
   hospitalDetailsPath: '/api/staff/hospitals/details',
   hospitalMutationMaxBodyBytes: 8_192,
   hospitalAdminPath: '/api/staff/hospital-admins',
+  hospitalAdminsPath: '/api/staff/hospital-admins/list',
+  staffUserLookupPath: '/api/staff/staff-users/lookup',
   superAdminPath: '/api/staff/super-admins',
   requestTimeoutMs: 15_000,
   mutationMaxBodyBytes: 2_048,

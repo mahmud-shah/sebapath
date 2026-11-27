@@ -29,6 +29,7 @@ Staff access:
 - [x] Bootstrap the first super admin once, as `postgres`.
 - [x] Audit super admin changes and protect the last super admin.
 - [x] Let a super admin assign and revoke hospital admins.
+- [x] List each hospital's admins by email and add an admin by email.
 - [x] Let a super admin grant and revoke super admin access.
 - [x] Let a super admin add hospitals and edit their details, helpline, map
       location, demonstration status and visibility.
@@ -74,6 +75,8 @@ Part A, hospital information:
       admin refusal.
 - [ ] Verify adding a hospital and editing its details as a super admin, and
       that a hospital admin sees no add or edit actions.
+- [ ] Verify the Admins tab: add an admin by email, revoke and restore access,
+      and that a hospital admin does not see the tab.
 - [ ] Verify light, dark and system appearance.
 - [ ] Verify mobile layout without horizontal overflow.
 - [ ] Verify keyboard access and visible focus.

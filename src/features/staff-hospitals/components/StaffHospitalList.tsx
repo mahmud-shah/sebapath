@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 
+import { StaffHospitalAdminList } from '@/features/staff-admin/components/StaffHospitalAdminList';
 import { StaffChecklistItemList } from '@/features/staff-checklist-items/components/StaffChecklistItemList';
 import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
 import { StaffNoticeList } from '@/features/staff-notices/components/StaffNoticeList';
@@ -250,6 +251,21 @@ function StaffHospitalListContent({
                           />
                         ),
                       },
+                      ...(canEditHospitals
+                        ? [
+                            {
+                              id: 'admins',
+                              label: messages.adminsTab,
+                              content: (
+                                <StaffHospitalAdminList
+                                  userId={userId}
+                                  hospitalId={hospital.hospital_id}
+                                  onCheckState={onCheckState}
+                                />
+                              ),
+                            },
+                          ]
+                        : []),
                     ]}
                   />
                 </div>

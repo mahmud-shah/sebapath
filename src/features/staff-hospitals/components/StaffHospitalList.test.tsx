@@ -4,6 +4,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fetchHospitalAdmins } from '@/features/staff-admin/services/fetch-hospital-admins';
+import type { HospitalAdminsResult } from '@/features/staff-admin/types/hospital-admin-directory';
 import { fetchStaffChecklistItems } from '@/features/staff-checklist-items/services/fetch-staff-checklist-items';
 import type { StaffChecklistItemsResult } from '@/features/staff-checklist-items/types/staff-checklist-items-result';
 import { fetchStaffDepartments } from '@/features/staff-departments/services/fetch-staff-departments';
@@ -53,12 +55,17 @@ vi.mock('@/features/staff-notices/services/fetch-staff-notices', () => ({
   fetchStaffNotices: vi.fn(),
 }));
 
+vi.mock('@/features/staff-admin/services/fetch-hospital-admins', () => ({
+  fetchHospitalAdmins: vi.fn(),
+}));
+
 const fetchMock = vi.mocked(fetchStaffHospitals);
 const departmentsMock = vi.mocked(fetchStaffDepartments);
 const roomsMock = vi.mocked(fetchStaffRooms);
 const testsMock = vi.mocked(fetchStaffTests);
 const checklistItemsMock = vi.mocked(fetchStaffChecklistItems);
 const noticesMock = vi.mocked(fetchStaffNotices);
+const adminsMock = vi.mocked(fetchHospitalAdmins);
 const userId = 'a8000000-0000-4000-8000-000000000001';
 const otherUserId = 'a8000000-0000-4000-8000-000000000002';
 
@@ -95,6 +102,8 @@ describe('StaffHospitalList', () => {
     checklistItemsMock.mockReturnValue(new Promise<StaffChecklistItemsResult>(() => {}));
     noticesMock.mockReset();
     noticesMock.mockReturnValue(new Promise<StaffNoticesResult>(() => {}));
+    adminsMock.mockReset();
+    adminsMock.mockReturnValue(new Promise<HospitalAdminsResult>(() => {}));
   });
 
   afterEach(() => {
@@ -529,5 +538,40 @@ describe('StaffHospitalList', () => {
       'true',
     );
     expect(screen.getByRole('heading', { name: 'Departments' })).toBeDefined();
+  });
+
+  it.each([
+    [false, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices']],
+    [true, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices', 'Admins']],
+  ])('shows the admins tab only to super admins: %s', async (canEditHospitals, tabs) => {
+    const user = userEvent.setup();
+
+    render(
+      <StaffHospitalList
+        canEditHospitals={canEditHospitals}
+        userId={userId}
+        onCheckState={vi.fn()}
+      />,
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Manage hospital information: Demo Hospital' }),
+    );
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(tabs);
+
+    if (canEditHospitals) {
+      expect(adminsMock).toHaveBeenCalledExactlyOnceWith(
+        userId,
+        { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
+        expect.any(AbortSignal),
+      );
+
+      await user.click(screen.getByRole('tab', { name: 'Admins' }));
+
+      expect(screen.getByRole('heading', { name: 'Hospital admins' })).toBeDefined();
+    } else {
+      expect(adminsMock).not.toHaveBeenCalled();
+    }
   });
 });

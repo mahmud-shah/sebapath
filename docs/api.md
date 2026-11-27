@@ -196,6 +196,8 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/hospitals/details?hospitalId=            | One hospital's details for editing             |
 | GET    | /api/staff/hospital-admins?hospitalId=&userId=      | Look up a hospital admin membership            |
 | POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
+| GET    | /api/staff/hospital-admins/list?hospitalId=         | A hospital's admins with their emails          |
+| POST   | /api/staff/staff-users/lookup                       | Find a staff account by email                  |
 | GET    | /api/staff/super-admins?userId=                     | Look up a super admin membership               |
 | POST   | /api/staff/super-admins                             | Grant or revoke super admin access             |
 | GET    | /api/staff/departments?hospitalId=                  | List a hospital's departments for editing      |
@@ -215,9 +217,9 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/notices?hospitalId=                      | List a hospital's notices for editing          |
 | POST   | /api/staff/notices                                  | Create or update a notice                      |
 
-Adding or editing a hospital, and hospital admin and super admin changes,
-require a super admin. Hospital details and content endpoints require a super
-admin or an admin of the requested hospital.
+Adding or editing a hospital, managing hospital admins and super admins, and
+looking up staff accounts require a super admin. Hospital details and content
+endpoints require a super admin or an admin of the requested hospital.
 
 All staff endpoints:
 
@@ -227,6 +229,8 @@ All staff endpoints:
 - return generic error codes only.
 
 POST requests must come from the same origin and use `application/json`.
+The staff account lookup is a POST so that the email stays out of addresses
+and server logs.
 Body limits are 2,048 bytes for department and admin changes, 8 KiB for
 hospitals and test checklist links, 32 KiB for items to bring, 96 KiB for rooms and
 notices, 128 KiB for search names, 160 KiB for tests and 1.5 MiB for
@@ -256,6 +260,7 @@ Common staff error codes:
 | 409    | `*_SLUG_CONFLICT`           | Identifier already used in this hospital |
 | 422    | `*_REVISION_LIMIT`          | Record reached its revision limit        |
 | 409    | `LAST_SUPER_ADMIN`          | The only active super admin              |
+| 409    | `STAFF_EMAIL_AMBIGUOUS`     | Email belongs to more than one account   |
 | 422    | `ADMIN_USER_NOT_ELIGIBLE`   | Account cannot become a hospital admin   |
 | 503    | `*_UNAVAILABLE`             | Request could not be completed           |
 | 503    | `*_OUTCOME_UNKNOWN`         | Change may or may not have completed     |

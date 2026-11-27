@@ -65,6 +65,9 @@ Part A, hospital information:
       links.
 - [x] Part D: manage notices, with a server-clock start and Dhaka-time
       scheduling.
+- [x] Review patient reports in each hospital's Reports tab: filter by status
+      with counts, mark reviewed, close or reopen, and load older reports.
+- [x] Audit report status changes and revoke direct report writes.
 
 ## Final browser acceptance
 
@@ -78,6 +81,9 @@ Part A, hospital information:
       that a hospital admin sees no add or edit actions.
 - [ ] Verify the Admins tab: add an admin by email, revoke and restore access,
       and that a hospital admin does not see the tab.
+- [ ] Verify the Reports tab as a hospital admin and a super admin: submit a
+      demo report, mark it reviewed, close it, reopen it and load older
+      reports.
 - [ ] Verify light, dark and system appearance.
 - [ ] Verify mobile layout without horizontal overflow.
 - [ ] Verify keyboard access and visible focus.

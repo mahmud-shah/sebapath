@@ -215,6 +215,8 @@ submissions after an uncertain network outcome.
 | POST   | /api/staff/test-checklist-items                     | Replace the items a test links                 |
 | GET    | /api/staff/notices?hospitalId=                      | List a hospital's notices for editing          |
 | POST   | /api/staff/notices                                  | Create or update a notice                      |
+| GET    | /api/staff/broker-reports?hospitalId=&status=       | One page of a hospital's patient reports       |
+| POST   | /api/staff/broker-reports                           | Change a patient report's status               |
 
 Adding or editing a hospital, managing hospital admins and super admins, and
 looking up staff accounts require a super admin. Hospital details and content
@@ -230,7 +232,11 @@ All staff endpoints:
 POST requests must come from the same origin and use `application/json`.
 The staff account lookup is a POST so that the email stays out of addresses
 and server logs.
-Body limits are 2,048 bytes for department and admin changes, 8 KiB for
+The report list returns 20 reports per page, newest first, with the number
+of reports in each status. To load the next page, send the time and ID of the
+last report shown as `beforeCreatedAt` and `beforeReportId`. A report can move
+between `new`, `reviewed` and `closed` in any direction.
+Body limits are 2,048 bytes for department, admin and report status changes, 8 KiB for
 hospitals and test checklist links, 32 KiB for items to bring, 96 KiB for rooms and
 notices, 128 KiB for search names, 160 KiB for tests and 1.5 MiB for
 preparation steps.

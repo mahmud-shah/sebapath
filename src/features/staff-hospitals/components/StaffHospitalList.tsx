@@ -6,6 +6,7 @@ import { StaffHospitalAdminList } from '@/features/staff-admin/components/StaffH
 import { StaffChecklistItemList } from '@/features/staff-checklist-items/components/StaffChecklistItemList';
 import { StaffDepartmentList } from '@/features/staff-departments/components/StaffDepartmentList';
 import { StaffNoticeList } from '@/features/staff-notices/components/StaffNoticeList';
+import { StaffReportList } from '@/features/staff-reports/components/StaffReportList';
 import { StaffRoomList } from '@/features/staff-rooms/components/StaffRoomList';
 import { StaffTestList } from '@/features/staff-tests/components/StaffTestList';
 import { useRevealRecord } from '@/shared/hooks/use-reveal-record';
@@ -245,6 +246,17 @@ function StaffHospitalListContent({
                         label: messages.noticesTab,
                         content: (
                           <StaffNoticeList
+                            userId={userId}
+                            hospitalId={hospital.hospital_id}
+                            onCheckState={onCheckState}
+                          />
+                        ),
+                      },
+                      {
+                        id: 'reports',
+                        label: messages.reportsTab,
+                        content: (
+                          <StaffReportList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
                             onCheckState={onCheckState}

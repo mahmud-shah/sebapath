@@ -24,6 +24,7 @@ const messages = {
     testsTab: 'পরীক্ষা',
     checklistItemsTab: 'প্রয়োজনীয় জিনিস',
     noticesTab: 'নোটিশ',
+    reportsTab: 'রিপোর্ট',
     adminsTab: 'প্রশাসক',
   },
   en: {
@@ -49,6 +50,7 @@ const messages = {
     testsTab: 'Tests',
     checklistItemsTab: 'Items to bring',
     noticesTab: 'Notices',
+    reportsTab: 'Reports',
     adminsTab: 'Admins',
   },
 } as const;

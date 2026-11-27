@@ -12,6 +12,8 @@ import { fetchStaffDepartments } from '@/features/staff-departments/services/fet
 import type { StaffDepartmentsResult } from '@/features/staff-departments/types/staff-departments-result';
 import { fetchStaffNotices } from '@/features/staff-notices/services/fetch-staff-notices';
 import type { StaffNoticesResult } from '@/features/staff-notices/types/staff-notices-result';
+import { fetchStaffReports } from '@/features/staff-reports/services/fetch-staff-reports';
+import type { StaffReportsResult } from '@/features/staff-reports/types/staff-reports';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
 import type { StaffRoomsResult } from '@/features/staff-rooms/types/staff-rooms-result';
 import { fetchStaffTests } from '@/features/staff-tests/services/fetch-staff-tests';
@@ -55,6 +57,10 @@ vi.mock('@/features/staff-notices/services/fetch-staff-notices', () => ({
   fetchStaffNotices: vi.fn(),
 }));
 
+vi.mock('@/features/staff-reports/services/fetch-staff-reports', () => ({
+  fetchStaffReports: vi.fn(),
+}));
+
 vi.mock('@/features/staff-admin/services/fetch-hospital-admins', () => ({
   fetchHospitalAdmins: vi.fn(),
 }));
@@ -65,6 +71,7 @@ const roomsMock = vi.mocked(fetchStaffRooms);
 const testsMock = vi.mocked(fetchStaffTests);
 const checklistItemsMock = vi.mocked(fetchStaffChecklistItems);
 const noticesMock = vi.mocked(fetchStaffNotices);
+const reportsMock = vi.mocked(fetchStaffReports);
 const adminsMock = vi.mocked(fetchHospitalAdmins);
 const userId = 'a8000000-0000-4000-8000-000000000001';
 const otherUserId = 'a8000000-0000-4000-8000-000000000002';
@@ -102,6 +109,8 @@ describe('StaffHospitalList', () => {
     checklistItemsMock.mockReturnValue(new Promise<StaffChecklistItemsResult>(() => {}));
     noticesMock.mockReset();
     noticesMock.mockReturnValue(new Promise<StaffNoticesResult>(() => {}));
+    reportsMock.mockReset();
+    reportsMock.mockReturnValue(new Promise<StaffReportsResult>(() => {}));
     adminsMock.mockReset();
     adminsMock.mockReturnValue(new Promise<HospitalAdminsResult>(() => {}));
   });
@@ -367,6 +376,11 @@ describe('StaffHospitalList', () => {
       { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
       expect.any(AbortSignal),
     );
+    expect(reportsMock).toHaveBeenCalledExactlyOnceWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000001', status: 'new', before: null },
+      expect.any(AbortSignal),
+    );
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('tab', { name: 'Departments' }).getAttribute('aria-selected')).toBe(
       'true',
@@ -393,17 +407,24 @@ describe('StaffHospitalList', () => {
 
     expect(screen.getByRole('heading', { name: 'Notices' })).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'Items to bring' })).toBeNull();
+
+    await user.click(screen.getByRole('tab', { name: 'Reports' }));
+
+    expect(screen.getByRole('heading', { name: 'Patient reports' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Notices' })).toBeNull();
     expect(departmentsMock).toHaveBeenCalledTimes(1);
     expect(roomsMock).toHaveBeenCalledTimes(1);
     expect(testsMock).toHaveBeenCalledTimes(1);
     expect(checklistItemsMock).toHaveBeenCalledTimes(1);
     expect(noticesMock).toHaveBeenCalledTimes(1);
+    expect(reportsMock).toHaveBeenCalledTimes(1);
 
     const signal = departmentsMock.mock.calls[0]?.[2];
     const roomsSignal = roomsMock.mock.calls[0]?.[2];
     const testsSignal = testsMock.mock.calls[0]?.[2];
     const checklistItemsSignal = checklistItemsMock.mock.calls[0]?.[2];
     const noticesSignal = noticesMock.mock.calls[0]?.[2];
+    const reportsSignal = reportsMock.mock.calls[0]?.[2];
 
     await user.click(button);
 
@@ -412,12 +433,14 @@ describe('StaffHospitalList', () => {
     expect(testsSignal?.aborted).toBe(true);
     expect(checklistItemsSignal?.aborted).toBe(true);
     expect(noticesSignal?.aborted).toBe(true);
+    expect(reportsSignal?.aborted).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('heading', { name: 'Departments' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Rooms' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Tests' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Items to bring' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Notices' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Patient reports' })).toBeNull();
   });
 
   it('switches the selected hospital and cancels the previous hospital requests', async () => {
@@ -455,6 +478,7 @@ describe('StaffHospitalList', () => {
     const oldSignal = departmentsMock.mock.calls[0]?.[2];
     const oldRoomsSignal = roomsMock.mock.calls[0]?.[2];
     const oldTestsSignal = testsMock.mock.calls[0]?.[2];
+    const oldReportsSignal = reportsMock.mock.calls[0]?.[2];
 
     await user.click(
       screen.getByRole('button', { name: 'Manage hospital information: Hospital B' }),
@@ -476,6 +500,12 @@ describe('StaffHospitalList', () => {
     expect(testsMock).toHaveBeenLastCalledWith(
       userId,
       { hospitalId: 'a0000000-0000-4000-8000-000000000002' },
+      expect.any(AbortSignal),
+    );
+    expect(oldReportsSignal?.aborted).toBe(true);
+    expect(reportsMock).toHaveBeenLastCalledWith(
+      userId,
+      { hospitalId: 'a0000000-0000-4000-8000-000000000002', status: 'new', before: null },
       expect.any(AbortSignal),
     );
     expect(screen.getAllByRole('tablist')).toHaveLength(1);
@@ -541,37 +571,40 @@ describe('StaffHospitalList', () => {
   });
 
   it.each([
-    [false, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices']],
-    [true, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices', 'Admins']],
-  ])('shows the admins tab only to super admins: %s', async (canEditHospitals, tabs) => {
-    const user = userEvent.setup();
+    [false, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices', 'Reports']],
+    [true, ['Departments', 'Rooms', 'Tests', 'Items to bring', 'Notices', 'Reports', 'Admins']],
+  ])(
+    'shows reports to all staff and admins only to super admins: %s',
+    async (canEditHospitals, tabs) => {
+      const user = userEvent.setup();
 
-    render(
-      <StaffHospitalList
-        canEditHospitals={canEditHospitals}
-        userId={userId}
-        onCheckState={vi.fn()}
-      />,
-    );
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Manage hospital information: Demo Hospital' }),
-    );
-
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(tabs);
-
-    if (canEditHospitals) {
-      expect(adminsMock).toHaveBeenCalledExactlyOnceWith(
-        userId,
-        { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
-        expect.any(AbortSignal),
+      render(
+        <StaffHospitalList
+          canEditHospitals={canEditHospitals}
+          userId={userId}
+          onCheckState={vi.fn()}
+        />,
       );
 
-      await user.click(screen.getByRole('tab', { name: 'Admins' }));
+      await user.click(
+        await screen.findByRole('button', { name: 'Manage hospital information: Demo Hospital' }),
+      );
 
-      expect(screen.getByRole('heading', { name: 'Hospital admins' })).toBeDefined();
-    } else {
-      expect(adminsMock).not.toHaveBeenCalled();
-    }
-  });
+      expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(tabs);
+
+      if (canEditHospitals) {
+        expect(adminsMock).toHaveBeenCalledExactlyOnceWith(
+          userId,
+          { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
+          expect.any(AbortSignal),
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Admins' }));
+
+        expect(screen.getByRole('heading', { name: 'Hospital admins' })).toBeDefined();
+      } else {
+        expect(adminsMock).not.toHaveBeenCalled();
+      }
+    },
+  );
 });

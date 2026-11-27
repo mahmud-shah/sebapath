@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { HospitalAdminManagement } from '@/features/staff-admin/components/HospitalAdminManagement';
 import { SuperAdminManagement } from '@/features/staff-admin/components/SuperAdminManagement';
 import { StaffHospitalList } from '@/features/staff-hospitals/components/StaffHospitalList';
 
@@ -137,10 +136,7 @@ function StaffAccessStatusContent({ userId, onCheckState }: StaffAccessStatusPro
         />
       ) : null}
       {state.status === 'resolved' && state.access.role === 'super-admin' ? (
-        <>
-          <HospitalAdminManagement onCheckState={onCheckState} />
-          <SuperAdminManagement userId={userId} onCheckState={onCheckState} />
-        </>
+        <SuperAdminManagement userId={userId} onCheckState={onCheckState} />
       ) : null}
     </Card>
   );

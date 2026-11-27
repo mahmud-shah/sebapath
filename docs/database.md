@@ -235,15 +235,15 @@ deactivate the last active super admin. Only a super admin can call it,
 through the super admin form on the staff page.
 
 `set_hospital_admin_status` assigns or revokes a hospital admin. Only a super
-admin can call it, through the hospital admin form on the staff page.
+admin can call it, through the Admins tab of each hospital on the staff page.
 
-Two lookups support that form, and only a super admin can call them.
+Two lookups support that tab, and only a super admin can call them.
 `get_hospital_admins` lists a hospital's admins with their emails, active or
 not. `find_staff_user_by_email` finds a staff account by email, ignoring case
 and surrounding spaces. It skips anonymous and deleted accounts, returns a null
 user when nothing matches, and refuses an email that matches more than one
-account. Staff accounts themselves are still created in Supabase
-Authentication.
+account. The super admin form uses the same email lookup. Staff accounts
+themselves are still created in Supabase Authentication.
 
 Both changes are audited and use revisions to reject stale requests.
 

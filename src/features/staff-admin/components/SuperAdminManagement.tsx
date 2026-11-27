@@ -8,12 +8,15 @@ import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 
 import { fetchSuperAdminMembership } from '../services/fetch-super-admin-membership';
+import { sendStaffUserLookup } from '../services/send-staff-user-lookup';
 import { sendSuperAdminChange } from '../services/send-super-admin-change';
 import type { SuperAdminMembership } from '../types/super-admin-membership-result';
-import { superAdminMembershipQuerySchema } from '../utils/super-admin-membership.schema';
+import { staffEmailSchema } from '../utils/hospital-admin-directory.schema';
 
 type Notice =
   | 'invalid'
+  | 'noAccount'
+  | 'ambiguous'
   | 'saved'
   | 'conflict'
   | 'unknown'
@@ -25,15 +28,22 @@ type Notice =
 type State =
   | { step: 'idle'; notice?: Notice }
   | { step: 'checking' | 'saving' }
-  | { step: 'review' | 'confirm'; data: SuperAdminMembership };
+  | { step: 'review' | 'confirm'; data: SuperAdminMembership; email: string };
 
 type Props = Readonly<{ userId: string; onCheckState: () => void }>;
+
+const accessStatuses: ReadonlySet<string> = new Set([
+  'signed-out',
+  'mfa-required',
+  'account-unavailable',
+  'forbidden',
+]);
 
 export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Props) {
   const { locale } = usePreferences();
   const m = getSuperAdminManagementMessages(locale);
 
-  const [userId, setUserId] = useState('');
+  const [email, setEmail] = useState('');
   const [state, setState] = useState<State>({ step: 'idle' });
   const request = useRef<AbortController | null>(null);
 
@@ -50,14 +60,14 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
     request.current?.abort();
     request.current = null;
     setState({ step: 'idle' });
-    setUserId(value);
+    setEmail(value);
   }
 
   async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (request.current) return;
 
-    const parsed = superAdminMembershipQuerySchema.safeParse({ userId: userId.trim() });
+    const parsed = staffEmailSchema.safeParse(email);
 
     if (!parsed.success) {
       setState({ step: 'idle', notice: 'invalid' });
@@ -69,12 +79,40 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
     setState({ step: 'checking' });
 
     try {
-      const result = await fetchSuperAdminMembership(parsed.data, controller.signal);
+      const account = await sendStaffUserLookup({ email: parsed.data }, controller.signal);
+      if (request.current !== controller) return;
+
+      if (account.status !== 'resolved') {
+        if (accessStatuses.has(account.status)) {
+          setState({ step: 'idle' });
+          onCheckState();
+          return;
+        }
+
+        setState({
+          step: 'idle',
+          notice:
+            account.status === 'invalid' || account.status === 'ambiguous'
+              ? account.status
+              : 'unavailable',
+        });
+        return;
+      }
+
+      if (account.data.user_id === null) {
+        setState({ step: 'idle', notice: 'noAccount' });
+        return;
+      }
+
+      const result = await fetchSuperAdminMembership(
+        { userId: account.data.user_id },
+        controller.signal,
+      );
       if (request.current !== controller) return;
 
       switch (result.status) {
         case 'resolved':
-          setState({ step: 'review', data: result.data });
+          setState({ step: 'review', data: result.data, email: account.data.email });
           break;
         case 'signed-out':
         case 'mfa-required':
@@ -84,10 +122,7 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
           onCheckState();
           break;
         default:
-          setState({
-            step: 'idle',
-            notice: result.status === 'invalid' ? 'invalid' : 'unavailable',
-          });
+          setState({ step: 'idle', notice: 'unavailable' });
       }
     } catch {
       if (request.current === controller) setState({ step: 'idle', notice: 'unavailable' });
@@ -142,7 +177,10 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
           setState({ step: 'idle', notice: 'lastSuperAdmin' });
           break;
         default:
-          setState({ step: 'idle', notice: result.status });
+          setState({
+            step: 'idle',
+            notice: result.status === 'conflict' ? 'conflict' : 'unavailable',
+          });
       }
     } catch {
       if (request.current === controller) setState({ step: 'idle', notice: 'unknown' });
@@ -159,11 +197,12 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
     <section aria-labelledby="super-admin-management-heading">
       <h2 id="super-admin-management-heading">{m.heading}</h2>
 
-      <form onSubmit={lookup}>
+      <form onSubmit={lookup} noValidate>
         <Input
-          id="managed-super-admin-user-id"
-          label={m.user}
-          value={userId}
+          id="managed-super-admin-email"
+          label={m.email}
+          type="email"
+          value={email}
           onChange={(event) => edit(event.target.value)}
           disabled={state.step === 'saving'}
           autoComplete="off"
@@ -182,7 +221,7 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
       </p>
 
       {state.step === 'review' && (
-        <Button onClick={() => setState({ step: 'confirm', data: state.data })}>
+        <Button onClick={() => setState({ ...state, step: 'confirm' })}>
           {revoking ? m.revoke : m.grant}
         </Button>
       )}
@@ -192,14 +231,13 @@ export function SuperAdminManagement({ userId: currentUserId, onCheckState }: Pr
           <p>{m.review}</p>
           {revoking && state.data.user_id === currentUserId.toLowerCase() && <p>{m.self}</p>}
           <dl style={{ overflowWrap: 'anywhere' }}>
-            <dt>{m.user}</dt>
-            <dd>{state.data.user_id}</dd>
+            <dt>{m.email}</dt>
+            <dd>
+              <bdi>{state.email}</bdi>
+            </dd>
           </dl>
           <Button onClick={save}>{revoking ? m.confirmRevoke : m.confirmGrant}</Button>
-          <Button
-            variant="secondary"
-            onClick={() => setState({ step: 'review', data: state.data })}
-          >
+          <Button variant="secondary" onClick={() => setState({ ...state, step: 'review' })}>
             {m.cancel}
           </Button>
         </div>

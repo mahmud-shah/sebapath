@@ -30,6 +30,7 @@ Staff access:
 - [x] Audit super admin changes and protect the last super admin.
 - [x] Let a super admin assign and revoke hospital admins.
 - [x] List each hospital's admins by email and add an admin by email.
+- [x] Find super admins by email instead of by user ID.
 - [x] Let a super admin grant and revoke super admin access.
 - [x] Let a super admin add hospitals and edit their details, helpline, map
       location, demonstration status and visibility.

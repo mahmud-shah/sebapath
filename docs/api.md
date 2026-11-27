@@ -194,7 +194,6 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/hospitals                                | Hospitals the caller manages                   |
 | POST   | /api/staff/hospitals                                | Add or edit a hospital                         |
 | GET    | /api/staff/hospitals/details?hospitalId=            | One hospital's details for editing             |
-| GET    | /api/staff/hospital-admins?hospitalId=&userId=      | Look up a hospital admin membership            |
 | POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
 | GET    | /api/staff/hospital-admins/list?hospitalId=         | A hospital's admins with their emails          |
 | POST   | /api/staff/staff-users/lookup                       | Find a staff account by email                  |

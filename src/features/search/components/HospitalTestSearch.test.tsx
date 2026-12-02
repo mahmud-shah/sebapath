@@ -77,6 +77,7 @@ describe('HospitalTestSearch', () => {
 
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
   });
 
   it('keeps a selected test when search results are cleared and loaded again', async () => {

@@ -18,6 +18,7 @@ const secondTestId = '40000000-0000-4000-8000-000000000002';
 describe('test plan selection controls', () => {
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
   });
 
   it('adds and removes the current test', async () => {

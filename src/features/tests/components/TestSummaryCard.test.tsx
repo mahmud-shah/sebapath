@@ -32,6 +32,7 @@ const testSummary: PublicTestSummary = {
 describe('TestSummaryCard', () => {
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
   });
 
   it.each(['bn', 'en'] as const)('marks the card with its notices in %s', (locale) => {

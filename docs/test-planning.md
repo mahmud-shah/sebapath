@@ -20,8 +20,12 @@ A plan belongs to one hospital. Adding a test from another hospital does not
 silently replace the existing selection. Clearing the entire selection
 requires confirmation.
 
-Selection remains available during client-side navigation. It is held in
-memory and clears on a full page reload.
+Selection is kept for the browser tab in `sessionStorage`, so it survives
+page reloads, including offline page loads. It holds only the hospital ID and
+ordered test IDs, is checked when it is read back, and is cleared when the tab
+is closed. A browser that restores closed tabs may restore it with the tab.
+When storage is unavailable, the selection works in memory and clears on a
+full page reload.
 
 The /plan page loads selected tests and validates their identities against
 the requested hospital and test IDs. Failed loads provide retry and removal
@@ -76,8 +80,8 @@ current selection. Both remove the handled fragment from the address bar.
 Pending preview requests are cancelled when dismissed or superseded.
 Late responses must not restore an old preview or change the selection.
 
-The imported selection remains in memory. Keep the original sharing link
-if it will be needed after a full page reload.
+The imported selection is kept for the tab like any other selection. Keep
+the original sharing link to open the plan in another tab or browser.
 
 ## Sharing privacy and limitations
 

@@ -73,6 +73,7 @@ describe('TestPlanPage', () => {
 
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
   });
 
   it('shows an empty plan without requesting test information', () => {

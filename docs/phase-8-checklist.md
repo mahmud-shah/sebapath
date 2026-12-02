@@ -23,7 +23,7 @@ connection.
 
 - [x] Part A: keep selected tests in `sessionStorage` for the browser tab.
 - [x] Part B: app manifest and icons, so Sebapath can be installed.
-- [ ] Part C: service worker with an offline page, saved patient pages and
+- [x] Part C: service worker with an offline page, saved patient pages and
       saved public data. Requires adding `/sw.js` response headers to
       `next.config.ts`.
 - [ ] Part D: offline notice with the saved time, and offline messages for
@@ -37,10 +37,21 @@ connection.
   because their names change with every build.
 - Patient pages and public data are fetched from the network first. A
   successful response replaces the saved copy; the saved copy is used only
-  when the network fails.
-- A page that was never opened shows the offline page.
-- Each saved group has an entry limit, and the oldest entries are removed
-  first.
+  when the network fails. Each saved copy records when it was saved.
+- Saved public data is limited to the hospital list and single test details,
+  the only public data the browser requests itself; other pages carry their
+  data in the page.
+- After each page change the app reports the page and the files it loaded, so
+  the first visit and pages reached through links are saved too. A page saved
+  in the last five minutes is not fetched again.
+- A page that was never opened shows the offline page, which is saved with
+  its build files when the service worker installs.
+- Pages keep 60 entries, data 200 and build files 400; the least recently
+  saved are removed first.
+- The service worker is registered only in production builds; development
+  removes any worker left by a production run.
+- Changing what is saved requires a new `VERSION` in `public/sw.js`, so the
+  previous saved copies are removed when the new worker activates.
 
 ## Final browser acceptance
 

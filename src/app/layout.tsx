@@ -8,6 +8,7 @@ import { getPreferenceInitializationScript } from '@/shared/preferences/utils/ge
 
 import '@fontsource-variable/noto-sans-bengali/wght.css';
 import './globals.css';
+import { OfflineSupport } from '@/features/offline/components/OfflineSupport';
 import { TestPlanProvider } from '@/features/test-plan/TestPlanProvider';
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body>
         <PreferencesProvider>
           <TestPlanProvider>{children}</TestPlanProvider>
+          <OfflineSupport />
         </PreferencesProvider>
       </body>
     </html>

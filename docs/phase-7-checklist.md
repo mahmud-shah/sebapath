@@ -1,6 +1,6 @@
 # Phase 7 — Staff administration
 
-Status: In progress. Phases 0–6 are approved.
+Status: Approved. Phases 0–7 are approved.
 
 ## Agreed scope
 
@@ -71,30 +71,30 @@ Part A, hospital information:
 
 ## Final browser acceptance
 
-- [ ] Verify sign-in, authenticator setup and sign-out in Bangla and English.
-- [ ] Verify creating and editing a department, room and test.
-- [ ] Verify price verification is kept, removed and set as the review states.
-- [ ] Verify a hospital admin cannot see or change another hospital.
-- [ ] Verify granting and revoking super admin access, including the last super
+- [x] Verify sign-in, authenticator setup and sign-out in Bangla and English.
+- [x] Verify creating and editing a department, room and test.
+- [x] Verify price verification is kept, removed and set as the review states.
+- [x] Verify a hospital admin cannot see or change another hospital.
+- [x] Verify granting and revoking super admin access, including the last super
       admin refusal.
-- [ ] Verify adding a hospital and editing its details as a super admin, and
+- [x] Verify adding a hospital and editing its details as a super admin, and
       that a hospital admin sees no add or edit actions.
-- [ ] Verify the Admins tab: add an admin by email, revoke and restore access,
+- [x] Verify the Admins tab: add an admin by email, revoke and restore access,
       and that a hospital admin does not see the tab.
-- [ ] Verify the Reports tab as a hospital admin and a super admin: submit a
+- [x] Verify the Reports tab as a hospital admin and a super admin: submit a
       demo report, mark it reviewed, close it, reopen it and load older
       reports.
-- [ ] Verify light, dark and system appearance.
-- [ ] Verify mobile layout without horizontal overflow.
-- [ ] Verify keyboard access and visible focus.
-- [ ] Verify usability at 200% browser zoom.
-- [ ] Confirm the browser console has no application errors during these flows.
+- [x] Verify light, dark and system appearance.
+- [x] Verify mobile layout without horizontal overflow.
+- [x] Verify keyboard access and visible focus.
+- [x] Verify usability at 200% browser zoom.
+- [x] Confirm the browser console has no application errors during these flows.
 
 ## Final documentation and repository acceptance
 
 - [x] Update the database guide with every migration and the staff model.
 - [x] Document the staff API endpoints.
-- [ ] Review README and documentation after Parts B–D.
-- [ ] Confirm no credentials or local environment files are staged.
-- [ ] Confirm a clean working tree.
-- [ ] Receive explicit Phase 7 approval.
+- [x] Review README and documentation after Parts B–D.
+- [x] Confirm no credentials or local environment files are staged.
+- [x] Confirm a clean working tree.
+- [x] Receive explicit Phase 7 approval.

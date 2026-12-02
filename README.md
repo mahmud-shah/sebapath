@@ -8,7 +8,7 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–6 are approved. Phase 7, staff administration, is in progress.
+Phases 0–7 are approved. Phase 8, offline support, is next.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -43,10 +43,13 @@ real hospital visits, payments, or test preparation.
 Language and light, dark, or system appearance preferences persist locally.
 
 Hospital staff sign in at `/staff` with an authenticator app. A super admin
-adds and edits hospitals and assigns hospital admins and other super admins.
-Staff can create and edit departments, rooms and tests, including verified test
-prices. Every change is reviewed before it is saved, and stale edits are
-rejected.
+adds and edits hospitals, adds hospital admins by email and grants super admin
+access. Hospital admins manage only the hospitals assigned to them.
+
+Staff maintain departments, rooms, tests and verified prices, test search
+names, preparation steps, items to bring and notices. They review patient
+reports and mark them reviewed, closed or new again. Every change is reviewed
+before it is saved, stale edits are rejected, and saves are audited.
 
 ## Delivery plan
 
@@ -171,14 +174,14 @@ The browser submits reports through the application API.
 ## Hospital data and privacy
 
 - Launch with Dhaka Medical College Hospital.
-- Every hospital-owned database record will carry hospital_id.
+- Every hospital-owned database record carries hospital_id.
 - Additional hospitals must be introduced through data rather than hospital-specific application code.
 - Demonstration data must be clearly labeled.
 - Hospital prices, preparation instructions, locations and helplines require verification before public use.
 - No patient accounts, prescription uploads or personal medical records.
 - Shared test plans use browser-processed URL fragments without server-side plan storage.
 - Anyone holding a sharing link can view its selected tests. Links are not encrypted and have no built-in expiry or revocation. Loading a plan sends hospital and test IDs to the application API.
-- Anonymous broker reports will use structured fields without names, contact details, attachments or free text.
+- Anonymous broker reports use structured fields without names, contact details, attachments or free text. Only staff who manage that hospital can read them.
 
 ## Implementation workflow
 

@@ -158,7 +158,8 @@ Reports are submitted to
 `/api/hospitals/[hospitalId]/reports`.
 
 The server validates requests and applies database submission limits.
-Public report listing is not available.
+Public report listing is not available. Staff who manage the hospital review
+reports in the Reports tab at `/staff`.
 
 ## Submission feedback
 

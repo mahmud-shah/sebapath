@@ -22,7 +22,7 @@ connection.
 ## Parts
 
 - [x] Part A: keep selected tests in `sessionStorage` for the browser tab.
-- [ ] Part B: app manifest and icons, so Sebapath can be installed.
+- [x] Part B: app manifest and icons, so Sebapath can be installed.
 - [ ] Part C: service worker with an offline page, saved patient pages and
       saved public data. Requires adding `/sw.js` response headers to
       `next.config.ts`.

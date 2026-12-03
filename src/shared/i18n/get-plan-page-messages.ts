@@ -16,7 +16,8 @@ const en = {
   remove: 'Remove from plan',
   details: 'View test details',
   item: 'Selected test',
-  temporary: 'Your selection stays while you browse. Refreshing the page clears it.',
+  temporary:
+    'Your selection stays in this browser tab, even after a refresh or without internet. Closing the tab clears it.',
 };
 
 const bn: typeof en = {
@@ -36,7 +37,7 @@ const bn: typeof en = {
   details: 'পরীক্ষার বিস্তারিত দেখুন',
   item: 'নির্বাচিত পরীক্ষা',
   temporary:
-    'অ্যাপের ভেতরে অন্য পৃষ্ঠায় গেলেও নির্বাচন থাকবে। পৃষ্ঠা রিফ্রেশ করলে নির্বাচন মুছে যাবে।',
+    'এই ব্রাউজার ট্যাবে আপনার নির্বাচন থাকবে, পৃষ্ঠা রিফ্রেশ করলে বা ইন্টারনেট না থাকলেও। ট্যাব বন্ধ করলে নির্বাচন মুছে যাবে।',
 };
 
 export function getPlanPageMessages(locale: Locale) {

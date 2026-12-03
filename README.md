@@ -8,7 +8,8 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–7 are approved. Phase 8, offline support, is next.
+Phases 0–7 are approved. Phase 8, offline support and installation, is in
+progress.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -22,9 +23,15 @@ Users can select tests from one hospital, review them on the plan page,
 and use a combined packing checklist. Shared checklist items appear once.
 Missing, conflicting, or unavailable checklist information is identified.
 
-Test selection is held in memory and clears on a full page reload.
+Test selection is kept for the browser tab and clears when the tab is closed.
 Packing ticks reset when leaving the plan page, reloading the checklist,
 or changing the selected tests.
+
+Sebapath can be installed from the browser as an app. Pages a patient has
+already opened (the hospital list, test lists, test details and the plan page)
+open again without internet, with a notice showing when each page was saved.
+Search and broker reports need a connection, and the staff area is never
+available offline.
 
 Plans containing up to 20 selected tests can be shared through URL fragments.
 Recipients preview the available tests and explicitly confirm before replacing
@@ -70,7 +77,7 @@ Android development is outside the current web implementation phases.
 - ESLint and Prettier
 - Vitest
 - Supabase PostgreSQL and Supabase Auth with multi-factor authentication for staff
-- PWA offline support in Phase 8
+- Installable web app with a hand-written service worker for offline pages
 
 ## Requirements
 

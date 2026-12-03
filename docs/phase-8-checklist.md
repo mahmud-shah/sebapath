@@ -69,7 +69,7 @@ connection.
 
 ## Final documentation and repository acceptance
 
-- [ ] Update README and the planning, directory and test details guides.
+- [x] Update README and the planning, directory and test details guides.
 - [ ] Confirm no credentials or local environment files are staged.
 - [ ] Confirm a clean working tree.
 - [ ] Receive explicit Phase 8 approval.

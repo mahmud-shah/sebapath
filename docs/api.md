@@ -350,5 +350,11 @@ During development:
 ## Interface work
 
 Phase 2 implemented the patient backend. Patient screens, search and test
-planning followed in Phases 3–6, and staff screens in Phase 7. Offline
-operation is planned for Phase 8.
+planning followed in Phases 3–6, and staff screens in Phase 7. Phase 8 added
+offline reading of pages already opened.
+
+The service worker saves responses from `GET /api/hospitals` and
+`GET /api/hospitals/{hospitalId}/tests/{testId}`, the only public data the
+browser requests itself, and uses them only when the network fails. Search,
+report submission and every `/api/staff` route are never saved. The full rules
+are in [phase-8-checklist.md](phase-8-checklist.md).

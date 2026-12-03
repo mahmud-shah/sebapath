@@ -27,6 +27,9 @@ is closed. A browser that restores closed tabs may restore it with the tab.
 When storage is unavailable, the selection works in memory and clears on a
 full page reload.
 
+A plan page opened online, with the test details it loaded, can be reopened
+offline. Opening it offline for the first time shows the offline page.
+
 The /plan page loads selected tests and validates their identities against
 the requested hospital and test IDs. Failed loads provide retry and removal
 controls.

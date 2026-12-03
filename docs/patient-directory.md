@@ -106,7 +106,9 @@ checklist.
 Search text is temporary and clears after a full page reload.
 It is not included in the directory page URL.
 
-Offline support is scheduled for Phase 8.
+Directory pages that were opened before can be reopened offline, with a
+notice showing when each page was saved. Search needs a connection; offline,
+it explains this and keeps the saved test list visible.
 
 Test cards link to the selected test's detail page. Detail behavior is
 documented in [test-details.md](test-details.md).

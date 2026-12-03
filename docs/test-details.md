@@ -209,7 +209,10 @@ Displayed dates use the Asia/Dhaka timezone.
 The back-to-directory link opens the default directory page. Previous
 search text and pagination state are not restored by that link.
 
-Offline support is outside this phase.
+A test details page that was opened before can be reopened offline, with a
+notice showing when it was saved. Offline, the report form does not send: it
+explains that the report was not sent and keeps the selected category and
+room.
 
 ## Verification baseline
 

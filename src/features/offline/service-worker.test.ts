@@ -317,7 +317,7 @@ describe('service worker', () => {
         expect(await response?.text()).toBe('<p>fresh</p>');
         const saved = await worker.store('pages')?.match(url);
         expect(await saved?.text()).toBe('<p>fresh</p>');
-        expect(saved?.headers.get('X-Sebapath-Saved-At')).toBe(NOW.toISOString());
+        expect(saved?.headers.get(offlineConfig.savedAtHeader)).toBe(NOW.toISOString());
         expect(saved?.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
       },
     );
@@ -345,7 +345,7 @@ describe('service worker', () => {
       const response = await worker.request(HOSPITAL_PAGE, navigate);
 
       expect(await response?.text()).toBe('<p>new</p>');
-      expect(response?.headers.get('X-Sebapath-Saved-At')).toBe('2026-12-03T06:01:00.000Z');
+      expect(response?.headers.get(offlineConfig.savedAtHeader)).toBe('2026-12-03T06:01:00.000Z');
     });
 
     it('answers the offline page for a page that was never opened', async () => {
@@ -419,7 +419,7 @@ describe('service worker', () => {
       const response = await worker.request(url);
 
       expect(await response?.json()).toEqual({ data: url });
-      expect(response?.headers.get('X-Sebapath-Saved-At')).toBe(NOW.toISOString());
+      expect(response?.headers.get(offlineConfig.savedAtHeader)).toBe(NOW.toISOString());
     });
 
     it.each([

@@ -5,10 +5,12 @@ import type { FormEvent, ReactNode } from 'react';
 
 import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { searchConfig } from '@/shared/config/search';
+import { useOnlineStatus } from '@/shared/hooks/use-online-status';
 import { getSearchMessages } from '@/shared/i18n/get-search-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
+import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import { searchQuerySchema } from '../utils/search-query.schema';
 import { HospitalSearchResults } from './HospitalSearchResults';
@@ -29,6 +31,8 @@ export function HospitalTestSearch({ hospitalId, notices, children }: HospitalTe
 
   const [draft, setDraft] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const [offlineAttempt, setOfflineAttempt] = useState(false);
+  const online = useOnlineStatus();
   const [submitted, setSubmitted] = useState<{
     query: string;
     attempt: number;
@@ -37,6 +41,7 @@ export function HospitalTestSearch({ hospitalId, notices, children }: HospitalTe
   function clearSearch() {
     setDraft('');
     setInvalid(false);
+    setOfflineAttempt(false);
     setSubmitted(null);
     inputRef.current?.focus();
   }
@@ -63,6 +68,14 @@ export function HospitalTestSearch({ hospitalId, notices, children }: HospitalTe
     }
 
     setInvalid(false);
+
+    if (!online) {
+      setOfflineAttempt(true);
+      setSubmitted(null);
+      return;
+    }
+
+    setOfflineAttempt(false);
     setSubmitted((previous) => ({
       query: result.data.q,
       attempt: (previous?.attempt ?? 0) + 1,
@@ -118,6 +131,16 @@ export function HospitalTestSearch({ hospitalId, notices, children }: HospitalTe
           ) : null}
         </div>
       </form>
+
+      {offlineAttempt && !online ? (
+        <StatusMessage
+          title={messages.offlineTitle}
+          description={messages.offlineDescription}
+          tone="warning"
+          live="polite"
+          headingLevel={2}
+        />
+      ) : null}
 
       {submitted === null ? (
         children

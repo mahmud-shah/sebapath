@@ -8,6 +8,7 @@ import { getPreferenceInitializationScript } from '@/shared/preferences/utils/ge
 
 import '@fontsource-variable/noto-sans-bengali/wght.css';
 import './globals.css';
+import { OfflineNotice } from '@/features/offline/components/OfflineNotice';
 import { OfflineSupport } from '@/features/offline/components/OfflineSupport';
 import { TestPlanProvider } from '@/features/test-plan/TestPlanProvider';
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
       <body>
         <PreferencesProvider>
+          <OfflineNotice />
           <TestPlanProvider>{children}</TestPlanProvider>
           <OfflineSupport />
         </PreferencesProvider>

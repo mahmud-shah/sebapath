@@ -261,4 +261,94 @@ describe('BrokerReportForm', () => {
     expect(await screen.findByText(reportsBn.rejectedTitle)).toBeDefined();
     expect(screen.queryByText(reportsBn.successTitle)).toBeNull();
   });
+
+  describe('while offline', () => {
+    function setOnline(value: boolean) {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(value);
+      act(() => {
+        window.dispatchEvent(new Event(value ? 'online' : 'offline'));
+      });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('does not send, explains why and keeps the choices', async () => {
+      const user = userEvent.setup();
+
+      renderForm();
+      setOnline(false);
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: reportsBn.categoryLabel }),
+        'overcharging',
+      );
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: reportsBn.roomLabel }),
+        room.room_id,
+      );
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+
+      expect(screen.getByRole('status').textContent).toContain(reportsBn.offlineTitle);
+      expect(screen.getByText(reportsBn.offlineDescription)).toBeDefined();
+      expect(sendMock).not.toHaveBeenCalled();
+      expect(
+        (screen.getByRole('combobox', { name: reportsBn.categoryLabel }) as HTMLSelectElement)
+          .value,
+      ).toBe('overcharging');
+      expect(
+        (screen.getByRole('combobox', { name: reportsBn.roomLabel }) as HTMLSelectElement).value,
+      ).toBe(room.room_id);
+    });
+
+    it('checks the category before the connection', async () => {
+      const user = userEvent.setup();
+
+      renderForm();
+      setOnline(false);
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+
+      expect(screen.getByText(reportsBn.validationDescription)).toBeDefined();
+      expect(screen.queryByText(reportsBn.offlineTitle)).toBeNull();
+    });
+
+    it('clears the message when the connection returns and sends on request', async () => {
+      const user = userEvent.setup();
+      sendMock.mockResolvedValue(reportId);
+
+      renderForm();
+      setOnline(false);
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: reportsBn.categoryLabel }),
+        'overcharging',
+      );
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+      setOnline(true);
+
+      expect(screen.queryByText(reportsBn.offlineTitle)).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+
+      expect(await screen.findByText(reportsBn.successTitle)).toBeDefined();
+      expect(sendMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not show an old offline message after going offline again', async () => {
+      const user = userEvent.setup();
+      sendMock.mockImplementation(() => new Promise(() => {}));
+
+      renderForm();
+      setOnline(false);
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: reportsBn.categoryLabel }),
+        'overcharging',
+      );
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+      setOnline(true);
+      await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+      setOnline(false);
+
+      expect(screen.queryByText(reportsBn.offlineTitle)).toBeNull();
+    });
+  });
 });

@@ -26,7 +26,7 @@ connection.
 - [x] Part C: service worker with an offline page, saved patient pages and
       saved public data. Requires adding `/sw.js` response headers to
       `next.config.ts`.
-- [ ] Part D: offline notice with the saved time, and offline messages for
+- [x] Part D: offline notice with the saved time, and offline messages for
       reports and search.
 
 ## Service worker rules

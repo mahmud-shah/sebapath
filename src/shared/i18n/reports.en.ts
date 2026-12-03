@@ -27,6 +27,9 @@ export const reportsEn = {
   rejectedTitle: 'The report was not accepted',
   rejectedDescription:
     'Check the selected information. If the room is unavailable, select Room unspecified.',
+  offlineTitle: 'No internet connection',
+  offlineDescription:
+    'The report was not sent. Your choices are kept; send it again when you are back online.',
   unavailableTitle: 'Hospital reporting is unavailable',
   unavailableDescription:
     'The selected hospital is unavailable. Return to hospital selection and check again.',

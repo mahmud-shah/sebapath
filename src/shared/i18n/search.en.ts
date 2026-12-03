@@ -8,6 +8,8 @@ export const searchEn = {
   invalid: 'Enter a test name, department, or room using letters or numbers.',
   loadingTitle: 'Searching this hospital',
   loadingDescription: 'Please wait while we find matching tests.',
+  offlineTitle: 'Search needs an internet connection',
+  offlineDescription: 'You can still browse the saved test list below.',
   errorTitle: 'Search is unavailable',
   errorDescription: 'Check your connection and try again.',
   retry: 'Try again',

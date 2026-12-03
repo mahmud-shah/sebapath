@@ -305,4 +305,85 @@ describe('HospitalTestSearch', () => {
     expect(await screen.findByText(searchBn.moreTitle)).toBeDefined();
     expect(screen.getByText(searchBn.moreDescription)).toBeDefined();
   });
+
+  describe('while offline', () => {
+    function setOnline(value: boolean) {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(value);
+      act(() => {
+        window.dispatchEvent(new Event(value ? 'online' : 'offline'));
+      });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('explains that search needs a connection and keeps the saved list', async () => {
+      const user = userEvent.setup();
+
+      renderSearch();
+      setOnline(false);
+      await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+      expect(screen.getByRole('status').textContent).toContain(searchBn.offlineTitle);
+      expect(screen.getByText(searchBn.offlineDescription)).toBeDefined();
+      expect(screen.getByText('Directory content')).toBeDefined();
+      expect(searchMock).not.toHaveBeenCalled();
+      expect(
+        (screen.getByRole('searchbox', { name: searchBn.label }) as HTMLInputElement).value,
+      ).toBe('cbc');
+    });
+
+    it('replaces earlier results with the saved list', async () => {
+      const user = userEvent.setup();
+      searchMock.mockResolvedValue(matchingResults);
+
+      renderSearch();
+      await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+      expect(await screen.findByText('সিবিসি — ডেমো')).toBeDefined();
+
+      setOnline(false);
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+      expect(screen.getByText('Directory content')).toBeDefined();
+      expect(screen.queryByText('সিবিসি — ডেমো')).toBeNull();
+      expect(searchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides the message when the connection returns or the search is cleared', async () => {
+      const user = userEvent.setup();
+
+      renderSearch();
+      setOnline(false);
+      await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+      setOnline(true);
+
+      expect(screen.queryByText(searchBn.offlineTitle)).toBeNull();
+
+      setOnline(false);
+      expect(screen.getByText(searchBn.offlineTitle)).toBeDefined();
+
+      await user.click(screen.getByRole('button', { name: searchBn.clear }));
+
+      expect(screen.queryByText(searchBn.offlineTitle)).toBeNull();
+    });
+
+    it('searches normally once back online', async () => {
+      const user = userEvent.setup();
+      searchMock.mockResolvedValue(emptyResults);
+
+      renderSearch();
+      setOnline(false);
+      await user.type(screen.getByRole('searchbox', { name: searchBn.label }), 'cbc');
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+      setOnline(true);
+      await user.click(screen.getByRole('button', { name: searchBn.submit }));
+
+      expect(await screen.findByText(searchBn.emptyTitle)).toBeDefined();
+      expect(searchMock).toHaveBeenCalledTimes(1);
+    });
+  });
 });

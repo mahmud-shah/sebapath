@@ -5,6 +5,7 @@ import type { FormEvent } from 'react';
 
 import type { PublicTestDetail } from '@/features/tests/types/public-test-detail';
 import { reportsConfig } from '@/shared/config/reports';
+import { useOnlineStatus } from '@/shared/hooks/use-online-status';
 import { getReportMessages } from '@/shared/i18n/get-report-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
 import { Button } from '@/shared/ui/Button';
@@ -35,6 +36,8 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
   const [category, setCategory] = useState('');
   const [selectedRoom, setSelectedRoom] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const [offlineAttempt, setOfflineAttempt] = useState(false);
+  const online = useOnlineStatus();
   const successRef = useRef<HTMLDivElement>(null);
 
   const { state, submit } = useBrokerReport(hospitalId);
@@ -64,6 +67,13 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
     }
 
     setInvalid(false);
+
+    if (!online) {
+      setOfflineAttempt(true);
+      return;
+    }
+
+    setOfflineAttempt(false);
     void submit(input.data);
   }
 
@@ -167,6 +177,16 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
                 title={messages.validationTitle}
                 description={messages.validationDescription}
                 tone="error"
+                live="polite"
+                headingLevel={3}
+              />
+            ) : null}
+
+            {offlineAttempt && !online ? (
+              <StatusMessage
+                title={messages.offlineTitle}
+                description={messages.offlineDescription}
+                tone="warning"
                 live="polite"
                 headingLevel={3}
               />

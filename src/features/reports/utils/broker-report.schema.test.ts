@@ -40,6 +40,40 @@ describe('brokerReportSchema', () => {
     });
   });
 
+  it.each(reportsConfig.places)('accepts the place "%s"', (place) => {
+    expect(brokerReportSchema.parse({ category: 'overcharging', place })).toEqual({
+      category: 'overcharging',
+      place,
+    });
+  });
+
+  it('accepts an explicitly unknown place', () => {
+    expect(brokerReportSchema.parse({ category: 'overcharging', place: null })).toEqual({
+      category: 'overcharging',
+      place: null,
+    });
+  });
+
+  it.each(['canteen', '', 'Pharmacy', 'main gate'])('rejects the place "%s"', (place) => {
+    expect(brokerReportSchema.safeParse({ category: 'overcharging', place }).success).toBe(false);
+  });
+
+  it('rejects a room and a place together', () => {
+    expect(
+      brokerReportSchema.safeParse({
+        category: 'overcharging',
+        room_id: roomId,
+        place: 'pharmacy',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts a place with an explicitly unknown room', () => {
+    expect(
+      brokerReportSchema.parse({ category: 'overcharging', room_id: null, place: 'pharmacy' }),
+    ).toEqual({ category: 'overcharging', room_id: null, place: 'pharmacy' });
+  });
+
   it('rejects an unsupported category', () => {
     expect(
       brokerReportSchema.safeParse({

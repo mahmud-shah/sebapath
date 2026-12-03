@@ -16,7 +16,10 @@ export function mapReportDatabaseError(error: {
     return new ReportSubmissionError('REPORT_RATE_LIMITED');
   }
 
-  if (error.code === '22023' && error.message === 'INVALID_REPORT_CATEGORY') {
+  if (
+    error.code === '22023' &&
+    (error.message === 'INVALID_REPORT_CATEGORY' || error.message === 'INVALID_REPORT_LOCATION')
+  ) {
     return new ReportSubmissionError('INVALID_REPORT_BODY');
   }
 

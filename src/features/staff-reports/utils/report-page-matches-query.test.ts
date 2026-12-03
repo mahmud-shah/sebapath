@@ -17,6 +17,7 @@ function report(reportId: string, createdAt: string, status: ReportStatus = 'new
     room_name_bn: null,
     room_name_en: null,
     room_number: null,
+    place: null,
     category: 'overcharging',
     status,
     created_at: createdAt,

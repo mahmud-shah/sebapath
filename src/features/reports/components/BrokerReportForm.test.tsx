@@ -9,6 +9,7 @@ import { reportsEn } from '@/shared/i18n/reports.en';
 import { PublicApiError } from '@/shared/lib/http/public-api-error';
 
 import { sendBrokerReport } from '../services/send-broker-report';
+import { placeChoice, roomChoice } from '../utils/report-location';
 import { BrokerReportForm } from './BrokerReportForm';
 
 const preferences = vi.hoisted(() => ({
@@ -36,8 +37,39 @@ const room = {
   room_number: 'TEST-101',
 };
 
+const rooms = [
+  {
+    room_id: '30000000-0000-4000-8000-000000000003',
+    name_bn: 'খ রুম',
+    name_en: 'Zeta room',
+    room_number: '3',
+  },
+  room,
+  {
+    room_id: '30000000-0000-4000-8000-000000000002',
+    name_bn: 'ক রুম',
+    name_en: 'Alpha room',
+    room_number: '2',
+  },
+];
+
 function renderForm(isDemo = false) {
-  return render(<BrokerReportForm hospitalId={hospitalId} isDemo={isDemo} room={room} />);
+  return render(
+    <BrokerReportForm hospitalId={hospitalId} isDemo={isDemo} room={room} rooms={rooms} />,
+  );
+}
+
+function locationSelect() {
+  return screen.getByRole('combobox', {
+    name: preferences.locale === 'bn' ? reportsBn.locationLabel : reportsEn.locationLabel,
+  });
+}
+
+function groups() {
+  return [...locationSelect().querySelectorAll('optgroup')].map((group) => ({
+    label: group.label,
+    options: [...group.querySelectorAll('option')].map((option) => option.textContent),
+  }));
 }
 
 describe('BrokerReportForm', () => {
@@ -50,7 +82,7 @@ describe('BrokerReportForm', () => {
     cleanup();
   });
 
-  it('asks only for category and optional room, without free-text fields', () => {
+  it('asks only for category and optional location, without free-text fields', () => {
     renderForm();
 
     expect(screen.getAllByRole('combobox')).toHaveLength(2);
@@ -110,8 +142,8 @@ describe('BrokerReportForm', () => {
     );
 
     await user.selectOptions(
-      screen.getByRole('combobox', { name: reportsBn.roomLabel }),
-      room.room_id,
+      screen.getByRole('combobox', { name: reportsBn.locationLabel }),
+      roomChoice(room.room_id),
     );
 
     await user.click(screen.getByRole('button', { name: reportsBn.submit }));
@@ -124,6 +156,71 @@ describe('BrokerReportForm', () => {
         category: 'unofficial_payment',
         room_id: room.room_id,
       },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('offers the test room, common places and the other rooms by name', () => {
+    renderForm();
+
+    expect(locationSelect().querySelector('option')?.textContent).toBe(
+      reportsBn.locationUnspecified,
+    );
+    expect(groups()).toEqual([
+      { label: reportsBn.testRoomGroup, options: ['নমুনা রুম (TEST-101)'] },
+      { label: reportsBn.placesGroup, options: Object.values(reportsBn.places) },
+      { label: reportsBn.otherRoomsGroup, options: ['ক রুম (2)', 'খ রুম (3)'] },
+    ]);
+  });
+
+  it('sorts the other rooms by their English names in English', () => {
+    preferences.locale = 'en';
+
+    renderForm();
+
+    expect(groups()[2]).toEqual({
+      label: reportsEn.otherRoomsGroup,
+      options: ['Alpha room (2)', 'Zeta room (3)'],
+    });
+  });
+
+  it('offers common places when the hospital rooms could not be loaded', () => {
+    render(<BrokerReportForm hospitalId={hospitalId} isDemo={false} room={null} rooms={null} />);
+
+    expect(groups()).toEqual([
+      { label: reportsBn.placesGroup, options: Object.values(reportsBn.places) },
+    ]);
+  });
+
+  it.each([
+    {
+      name: 'a common place',
+      choice: placeChoice('ticket_counter'),
+      sent: { place: 'ticket_counter' },
+    },
+    {
+      name: 'another room',
+      choice: roomChoice('30000000-0000-4000-8000-000000000002'),
+      sent: { room_id: '30000000-0000-4000-8000-000000000002' },
+    },
+  ])('sends $name as the location', async ({ choice, sent }) => {
+    const user = userEvent.setup();
+    sendMock.mockResolvedValue(reportId);
+
+    renderForm();
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: reportsBn.categoryLabel }),
+      'broker_solicitation',
+    );
+    await user.selectOptions(locationSelect(), choice);
+    await user.click(screen.getByRole('button', { name: reportsBn.submit }));
+
+    await screen.findByText(reportsBn.successTitle);
+
+    expect(sendMock).toHaveBeenCalledWith(
+      hospitalId,
+      { category: 'broker_solicitation', ...sent },
       expect.any(AbortSignal),
     );
   });
@@ -284,8 +381,8 @@ describe('BrokerReportForm', () => {
         'overcharging',
       );
       await user.selectOptions(
-        screen.getByRole('combobox', { name: reportsBn.roomLabel }),
-        room.room_id,
+        screen.getByRole('combobox', { name: reportsBn.locationLabel }),
+        roomChoice(room.room_id),
       );
       await user.click(screen.getByRole('button', { name: reportsBn.submit }));
 
@@ -297,8 +394,9 @@ describe('BrokerReportForm', () => {
           .value,
       ).toBe('overcharging');
       expect(
-        (screen.getByRole('combobox', { name: reportsBn.roomLabel }) as HTMLSelectElement).value,
-      ).toBe(room.room_id);
+        (screen.getByRole('combobox', { name: reportsBn.locationLabel }) as HTMLSelectElement)
+          .value,
+      ).toBe(roomChoice(room.room_id));
     });
 
     it('checks the category before the connection', async () => {

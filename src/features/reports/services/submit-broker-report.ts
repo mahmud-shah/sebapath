@@ -20,6 +20,7 @@ export async function submitBrokerReport(
       p_hospital_id: hospitalId,
       p_category: input.category,
       ...(input.room_id ? { p_room_id: input.room_id } : {}),
+      ...(input.place ? { p_place: input.place } : {}),
     })
     .abortSignal(AbortSignal.timeout(apiConfig.databaseTimeoutMs));
 

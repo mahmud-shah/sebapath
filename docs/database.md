@@ -71,6 +71,10 @@ Phase 7 hospital content:
 45. `202611270004_set_staff_broker_report_status.sql`
 46. `202611270005_get_staff_broker_reports.sql`
 
+Phase 8:
+
+47. `202612030001_add_broker_report_place.sql`: optional report place
+
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
 
@@ -94,7 +98,7 @@ Use a development Supabase project.
 6. Run each complete database test separately.
 7. Run the cleanup queries supplied with the tests.
 
-Phase 7 tests require `plpgsql.check_asserts` to be on, which is the
+Phase 7 and Phase 8 tests require `plpgsql.check_asserts` to be on, which is the
 PostgreSQL default. Each Phase 7 test is a single `do` block that removes its
 own fixtures and ends with a `PASS` notice.
 
@@ -180,7 +184,7 @@ its user identifier.
 - A test has aliases and preparation instructions.
 - Tests and checklist items have a many-to-many relationship.
 - A notice may reference a test or room.
-- A broker report may reference a room.
+- A broker report may reference a room or name a common place, not both.
 - An admin membership links an Auth user to a hospital.
 
 ## Public access
@@ -327,7 +331,9 @@ report's time and ID.
 
 ## Anonymous reports
 
-Reports store a hospital, optional room, category, status and timestamps.
+Reports store a hospital, an optional room or common place, category, status
+and timestamps. The common places are the main gate, ticket counter, payment
+counter, pharmacy, corridor and outside the hospital.
 
 The application does not request names, phone numbers, medical information,
 attachments or free-text allegations for these reports.
@@ -442,6 +448,10 @@ Phase 7 tests also cover:
 - Hospital, department, room, test, alias, preparation, checklist item, test checklist link, notice and report status saves, revisions and audit records
 - Server-side price verification
 - Rejected direct writes to hospitals, departments, rooms, tests, aliases, preparation steps, checklist items, test checklist links, notices and reports
+
+The Phase 8 report place test, `phase-8-report-places.sql`, is a single `do`
+block like the Phase 7 tests. It covers report places, a room and a place
+together, and another hospital's room.
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting hospital, department, room, test and report status saves.

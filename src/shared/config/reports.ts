@@ -1,5 +1,14 @@
 export const reportsConfig = {
   categories: ['broker_solicitation', 'overcharging', 'unofficial_payment'],
+  places: [
+    'main_gate',
+    'ticket_counter',
+    'payment_counter',
+    'pharmacy',
+    'corridor',
+    'outside_hospital',
+  ],
+  maxRoomChoices: 500,
   maxBodyBytes: 1_024,
   rateLimitRetryAfterSeconds: 60,
   errorStatuses: {

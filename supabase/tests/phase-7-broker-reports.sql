@@ -88,13 +88,13 @@ begin
     insert into public.hospital_admins (hospital_id, user_id, is_active, revision)
     values (hospital_a_id, admin_id, true, 0);
 
-    insert into public.broker_reports (report_id, hospital_id, room_id, category, status, created_at, revision)
+    insert into public.broker_reports (report_id, hospital_id, room_id, place, category, status, created_at, revision)
     values
-      (report_1, hospital_a_id, room_id, 'overcharging', 'new', base_time, 9),
-      (report_2, hospital_a_id, null, 'broker_solicitation', 'reviewed', base_time + interval '1 hour', 0),
-      (report_3, hospital_a_id, null, 'unofficial_payment', 'new', base_time + interval '2 hours', 0),
-      (report_4, hospital_a_id, null, 'overcharging', 'new', base_time + interval '2 hours', 0),
-      (report_b, hospital_b_id, null, 'overcharging', 'new', base_time, 0);
+      (report_1, hospital_a_id, room_id, null, 'overcharging', 'new', base_time, 9),
+      (report_2, hospital_a_id, null, 'ticket_counter', 'broker_solicitation', 'reviewed', base_time + interval '1 hour', 0),
+      (report_3, hospital_a_id, null, null, 'unofficial_payment', 'new', base_time + interval '2 hours', 0),
+      (report_4, hospital_a_id, null, null, 'overcharging', 'new', base_time + interval '2 hours', 0),
+      (report_b, hospital_b_id, null, null, 'overcharging', 'new', base_time, 0);
 
     assert (select bool_and(revision = 0) from public.broker_reports
       where report_id in (report_1, report_2, report_3, report_4, report_b)),
@@ -164,6 +164,7 @@ begin
       'room_name_bn', 'ক্যাশ কাউন্টার',
       'room_name_en', 'Cash counter',
       'room_number', '12',
+      'place', null,
       'category', 'overcharging',
       'status', 'new',
       'created_at', base_time,
@@ -173,6 +174,9 @@ begin
     assert result -> 'reports' -> 2 -> 'room_id' = 'null'::jsonb
       and result -> 'reports' -> 2 -> 'room_name_en' = 'null'::jsonb,
       'A report without a room must list null room fields.';
+
+    assert result -> 'reports' -> 2 ->> 'place' = 'ticket_counter',
+      'A report must carry its place.';
 
     result := public.get_staff_broker_reports(hospital_a_id, 'new', null, null, 20);
 

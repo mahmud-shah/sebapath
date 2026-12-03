@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { HospitalNotices } from '@/features/notices/components/HospitalNotices';
 import type { PublicNotice } from '@/features/notices/types/public-notice';
 import { BrokerReportForm } from '@/features/reports/components/BrokerReportForm';
+import type { ReportRoom } from '@/features/reports/types/report-room';
 import { TestPlanSelection } from '@/features/test-plan/components/TestPlanSelection';
 import { appConfig } from '@/shared/config/app';
 import { getLocalizedText } from '@/shared/i18n/get-localized-text';
@@ -28,9 +29,10 @@ import { TestTimingDetails } from './TestTimingDetails';
 type HospitalTestDetailPageProps = Readonly<{
   test: PublicTestDetail;
   notices: readonly PublicNotice[] | null;
+  rooms: readonly ReportRoom[] | null;
 }>;
 
-export function HospitalTestDetailPage({ test, notices }: HospitalTestDetailPageProps) {
+export function HospitalTestDetailPage({ test, notices, rooms }: HospitalTestDetailPageProps) {
   const { locale, messages } = usePreferences();
   const detailMessages = getTestDetailMessages(locale);
   const hospital = test.hospital;
@@ -121,6 +123,7 @@ export function HospitalTestDetailPage({ test, notices }: HospitalTestDetailPage
           hospitalId={test.hospital_id}
           isDemo={hospital.is_demo}
           room={test.room}
+          rooms={rooms}
         />
 
         <p className={styles.updatedAt}>

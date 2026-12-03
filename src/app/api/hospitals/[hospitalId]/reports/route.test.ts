@@ -35,6 +35,7 @@ describe('POST /api/hospitals/[hospitalId]/reports', () => {
     { category: 'overcharging' },
     { category: 'overcharging', room_id: null },
     { category: 'overcharging', room_id: roomId },
+    { category: 'overcharging', place: 'main_gate' },
   ])('accepts a valid report: %j', async (input) => {
     const response = await POST(
       new Request(endpoint, {
@@ -143,6 +144,8 @@ describe('POST /api/hospitals/[hospitalId]/reports', () => {
     { category: 'other' },
     { category: 'overcharging', room_id: 'invalid' },
     { category: 'overcharging', name: 'fixture' },
+    { category: 'overcharging', place: 'canteen' },
+    { category: 'overcharging', room_id: roomId, place: 'main_gate' },
   ])('rejects an invalid report body: %j', async (input) => {
     const response = await POST(
       new Request(endpoint, {

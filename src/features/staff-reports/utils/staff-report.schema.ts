@@ -35,6 +35,7 @@ export const staffReportSchema = z
     room_name_bn: z.string().min(1).nullable(),
     room_name_en: z.string().min(1).nullable(),
     room_number: z.string().min(1).nullable(),
+    place: z.enum(reportsConfig.places).nullable(),
     category: z.enum(reportsConfig.categories),
     status: statusSchema,
     created_at: timestampSchema,
@@ -46,7 +47,10 @@ export const staffReportSchema = z
         (value) => (value === null) === (report.room_id === null),
       ),
     { message: 'Room details must be present exactly when a room is selected.' },
-  );
+  )
+  .refine((report) => report.room_id === null || report.place === null, {
+    message: 'A report names either a room or a place.',
+  });
 
 const countSchema = z.int().min(0).max(Number.MAX_SAFE_INTEGER);
 

@@ -14,7 +14,9 @@ import { Select } from '@/shared/ui/Select';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 
 import { useBrokerReport } from '../hooks/use-broker-report';
+import type { ReportRoom } from '../types/report-room';
 import { brokerReportSchema } from '../utils/broker-report.schema';
+import { placeChoice, readLocationChoice, roomChoice } from '../utils/report-location';
 import styles from './BrokerReportForm.module.css';
 
 type BrokerReportFormProps = Readonly<{
@@ -24,17 +26,18 @@ type BrokerReportFormProps = Readonly<{
     NonNullable<PublicTestDetail['room']>,
     'room_id' | 'name_bn' | 'name_en' | 'room_number'
   > | null;
+  rooms: readonly ReportRoom[] | null;
 }>;
 
-export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormProps) {
+export function BrokerReportForm({ hospitalId, isDemo, room, rooms }: BrokerReportFormProps) {
   const { locale } = usePreferences();
   const messages = getReportMessages(locale);
   const categoryId = useId();
-  const roomId = useId();
-  const roomHintId = `${roomId}-hint`;
+  const locationId = useId();
+  const locationHintId = `${locationId}-hint`;
 
   const [category, setCategory] = useState('');
-  const [selectedRoom, setSelectedRoom] = useState('');
+  const [location, setLocation] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [offlineAttempt, setOfflineAttempt] = useState(false);
   const online = useOnlineStatus();
@@ -56,9 +59,7 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
       return;
     }
 
-    const input = brokerReportSchema.safeParse(
-      selectedRoom ? { category, room_id: selectedRoom } : { category },
-    );
+    const input = brokerReportSchema.safeParse({ category, ...readLocationChoice(location) });
 
     if (!input.success) {
       setInvalid(true);
@@ -76,6 +77,14 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
     setOfflineAttempt(false);
     void submit(input.data);
   }
+
+  const roomName = (choice: Pick<ReportRoom, 'name_bn' | 'name_en' | 'room_number'>) =>
+    `${locale === 'bn' ? choice.name_bn : choice.name_en} (${choice.room_number})`;
+  const collator = new Intl.Collator(locale);
+  const otherRooms = (rooms ?? [])
+    .filter((choice) => choice.room_id !== room?.room_id)
+    .map((choice) => ({ id: choice.room_id, label: roomName(choice) }))
+    .sort((first, second) => collator.compare(first.label, second.label));
 
   const errors = {
     'rate-limited': {
@@ -144,26 +153,41 @@ export function BrokerReportForm({ hospitalId, isDemo, room }: BrokerReportFormP
 
               <div>
                 <Select
-                  id={roomId}
-                  label={messages.roomLabel}
-                  value={selectedRoom}
-                  aria-describedby={roomHintId}
-                  onChange={(event) => setSelectedRoom(event.target.value)}
+                  id={locationId}
+                  label={messages.locationLabel}
+                  value={location}
+                  aria-describedby={locationHintId}
+                  onChange={(event) => setLocation(event.target.value)}
                 >
-                  <option value="">{messages.roomUnspecified}</option>
+                  <option value="">{messages.locationUnspecified}</option>
 
                   {room ? (
-                    <option value={room.room_id}>
-                      {locale === 'bn' ? room.name_bn : room.name_en}
-                      {' ('}
-                      {room.room_number}
-                      {')'}
-                    </option>
+                    <optgroup label={messages.testRoomGroup}>
+                      <option value={roomChoice(room.room_id)}>{roomName(room)}</option>
+                    </optgroup>
+                  ) : null}
+
+                  <optgroup label={messages.placesGroup}>
+                    {reportsConfig.places.map((place) => (
+                      <option key={place} value={placeChoice(place)}>
+                        {messages.places[place]}
+                      </option>
+                    ))}
+                  </optgroup>
+
+                  {otherRooms.length > 0 ? (
+                    <optgroup label={messages.otherRoomsGroup}>
+                      {otherRooms.map((choice) => (
+                        <option key={choice.id} value={roomChoice(choice.id)}>
+                          {choice.label}
+                        </option>
+                      ))}
+                    </optgroup>
                   ) : null}
                 </Select>
 
-                <p id={roomHintId} className={styles.hint}>
-                  {messages.roomHint}
+                <p id={locationHintId} className={styles.hint}>
+                  {messages.locationHint}
                 </p>
               </div>
 

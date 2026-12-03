@@ -13,6 +13,7 @@ export type Database = {
           category: string;
           created_at: string;
           hospital_id: string;
+          place: string | null;
           report_id: string;
           revision: number;
           room_id: string | null;
@@ -23,6 +24,7 @@ export type Database = {
           category: string;
           created_at?: string;
           hospital_id: string;
+          place?: string | null;
           report_id?: string;
           revision?: number;
           room_id?: string | null;
@@ -33,6 +35,7 @@ export type Database = {
           category?: string;
           created_at?: string;
           hospital_id?: string;
+          place?: string | null;
           report_id?: string;
           revision?: number;
           room_id?: string | null;
@@ -927,7 +930,12 @@ export type Database = {
         Returns: Json;
       };
       submit_broker_report: {
-        Args: { p_category: string; p_hospital_id: string; p_room_id?: string };
+        Args: {
+          p_category: string;
+          p_hospital_id: string;
+          p_place?: string;
+          p_room_id?: string;
+        };
         Returns: string;
       };
     };

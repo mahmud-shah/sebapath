@@ -148,8 +148,12 @@ The form accepts one category:
 - Overcharging.
 - Unofficial payment.
 
-The room is optional and defaults to unspecified. The user may select the
-current test's room when available.
+The place is optional and defaults to unspecified. The user may choose the
+current test's room, a common place (main gate, ticket counter, payment
+counter, pharmacy, corridor or waiting area, outside the hospital) or another
+room of the hospital. The other rooms are sorted by name in the selected
+language. If the hospital's rooms cannot be loaded, the common places and the
+test's room are still offered.
 
 The form has no name, phone, medical-history, attachment, or free-text field.
 Unknown request fields are rejected.
@@ -212,7 +216,7 @@ search text and pagination state are not restored by that link.
 A test details page that was opened before can be reopened offline, with a
 notice showing when it was saved. Offline, the report form does not send: it
 explains that the report was not sent and keeps the selected category and
-room.
+place.
 
 ## Verification baseline
 

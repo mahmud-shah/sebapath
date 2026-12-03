@@ -8,8 +8,8 @@ BEGIN
     'Run the complete script as postgres.';
 
   ASSERT to_regprocedure(
-    'public.submit_broker_report(uuid,text,uuid)'
-  ) IS NOT NULL, 'The report submission migration must run first.';
+    'public.submit_broker_report(uuid,text,uuid,text)'
+  ) IS NOT NULL, 'The report submission and place migrations must run first.';
 END;
 $setup$;
 

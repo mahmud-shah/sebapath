@@ -141,12 +141,27 @@ Supported categories:
 - overcharging
 - unofficial_payment
 
-The room identifier is optional and may be null. A supplied room must
-belong to the selected hospital and be active.
+A report may name where it happened: either a room identifier or one of
+these places, not both.
 
-Only the category and optional room identifier are accepted. The endpoint
-does not accept names, phone numbers, medical details, free text, status,
-or a client-selected hospital identifier in the request body.
+- main_gate
+- ticket_counter
+- payment_counter
+- pharmacy
+- corridor
+- outside_hospital
+
+Example body with a place:
+
+    {"category":"broker_solicitation","place":"main_gate"}
+
+Both fields are optional and may be null. A supplied room must belong to the
+selected hospital and be active.
+
+Only the category, an optional room identifier and an optional place are
+accepted. The endpoint does not accept names, phone numbers, medical details,
+free text, status, or a client-selected hospital identifier in the request
+body.
 
 The maximum request body size is 1024 bytes. The reader counts actual
 streamed bytes and validates UTF-8 and JSON.
@@ -164,10 +179,12 @@ route return HTTP 405.
 
 Migration `202610210006_submit_broker_reports.sql` adds the
 `submit_broker_report` database function and its supporting index.
+Migration `202612030001_add_broker_report_place.sql` adds the optional place.
 
 The function:
 
-- Validates the category, active hospital, and optional active room.
+- Validates the category, active hospital, and optional active room or
+  place, and rejects a room and a place together.
 - Serializes submissions using a lock on the selected hospital.
 - Allows at most 60 reports per hospital during a rolling one-minute
   window.
@@ -307,13 +324,15 @@ Run the SQL verification scripts separately in the Supabase SQL Editor.
 The full list is in [database.md](database.md). The report tests are:
 
 - supabase/tests/phase-2-report-submission.sql
+- supabase/tests/phase-8-report-places.sql
 
 Read each script before running it. These scripts roll back their test
 fixtures.
 
 The report SQL test checks permissions, valid categories, invalid inputs,
 room ownership, hospital availability, quota exhaustion, hospital quota
-separation, and quota expiry.
+separation, and quota expiry. The place test checks known places, a room and
+a place together, and another hospital's room.
 
 The quota tests are sequential. They do not constitute a separate
 multi-session concurrency test.

@@ -18,6 +18,7 @@ const report = {
   room_name_bn: 'এক্স-রে কক্ষ',
   room_name_en: 'X-ray room',
   room_number: '101',
+  place: null,
   category: 'overcharging',
   status: 'new',
   created_at: '2026-11-27T04:15:00.123456+00:00',
@@ -30,6 +31,7 @@ const roomless = {
   room_name_bn: null,
   room_name_en: null,
   room_number: null,
+  place: null,
 };
 
 describe('staffReportsQuerySchema', () => {
@@ -98,12 +100,24 @@ describe('staffReportSchema', () => {
     expect(staffReportSchema.parse(roomless)).toEqual(roomless);
   });
 
+  it('accepts a report with a place', () => {
+    const atGate = { ...roomless, place: 'main_gate' };
+
+    expect(staffReportSchema.parse(atGate)).toEqual(atGate);
+  });
+
   it.each([
     { name: 'room ID without details', value: { ...roomless, room_id: roomId } },
     { name: 'Bangla room name without a room', value: { ...roomless, room_name_bn: 'কক্ষ' } },
     { name: 'English room name without a room', value: { ...roomless, room_name_en: 'Room' } },
     { name: 'room number without a room', value: { ...roomless, room_number: '1' } },
     { name: 'empty room number', value: { ...report, room_number: '' } },
+    { name: 'room and place', value: { ...report, place: 'main_gate' } },
+    { name: 'unknown place', value: { ...roomless, place: 'canteen' } },
+    {
+      name: 'missing place',
+      value: Object.fromEntries(Object.entries(roomless).filter(([key]) => key !== 'place')),
+    },
     { name: 'unknown category', value: { ...report, category: 'other' } },
     { name: 'unknown status', value: { ...report, status: 'open' } },
     { name: 'negative revision', value: { ...report, revision: -1 } },

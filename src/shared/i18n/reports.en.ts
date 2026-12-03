@@ -2,7 +2,7 @@ export const reportsEn = {
   heading: 'Report a broker or overcharging',
   description: 'Report what happened at this hospital. You do not need an account.',
   privacy:
-    'This form asks only for a category and an optional room. Do not provide personal or medical information.',
+    'This form asks only for a category and an optional room or place. Do not provide personal or medical information.',
   categoryLabel: 'What happened?',
   chooseCategory: 'Choose a category',
   categories: {
@@ -10,9 +10,20 @@ export const reportsEn = {
     overcharging: 'More than the official price was requested',
     unofficial_payment: 'Payment outside the official procedure was requested',
   },
-  roomLabel: 'Where did it happen?',
-  roomUnspecified: 'Room unspecified',
-  roomHint: 'Select the room only if the incident happened there.',
+  locationLabel: 'Where did it happen?',
+  locationUnspecified: 'Place not specified',
+  locationHint: 'If you know it, choose the room or place where it happened.',
+  testRoomGroup: 'Room for this test',
+  placesGroup: 'Common places',
+  otherRoomsGroup: 'Other rooms in this hospital',
+  places: {
+    main_gate: 'Main gate',
+    ticket_counter: 'Ticket counter',
+    payment_counter: 'Payment counter',
+    pharmacy: 'Pharmacy',
+    corridor: 'Corridor or waiting area',
+    outside_hospital: 'Outside the hospital',
+  },
   submit: 'Submit report',
   submitting: 'Submitting',
   sendingTitle: 'Sending your report',
@@ -26,7 +37,7 @@ export const reportsEn = {
   rateDescription: 'Please wait a little before trying again.',
   rejectedTitle: 'The report was not accepted',
   rejectedDescription:
-    'Check the selected information. If the room is unavailable, select Room unspecified.',
+    'Check the selected information. If the room is unavailable, select Place not specified.',
   offlineTitle: 'No internet connection',
   offlineDescription:
     'The report was not sent. Your choices are kept; send it again when you are back online.',

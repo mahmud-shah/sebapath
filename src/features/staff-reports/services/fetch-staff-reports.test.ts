@@ -18,6 +18,7 @@ const report = {
   room_name_bn: 'এক্স-রে কক্ষ',
   room_name_en: 'X-ray room',
   room_number: '101',
+  place: null,
   category: 'unofficial_payment',
   status: 'reviewed',
   created_at: '2026-11-27T04:15:00.123456+00:00',

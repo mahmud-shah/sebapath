@@ -39,6 +39,7 @@ const roomReport: StaffReport = {
   room_name_bn: 'এক্স-রে কক্ষ',
   room_name_en: 'X-ray room',
   room_number: '101',
+  place: null,
   category: 'overcharging',
   status: 'new',
   created_at: '2026-11-27T04:15:00.123456+00:00',
@@ -51,6 +52,7 @@ const roomlessReport: StaffReport = {
   room_name_bn: null,
   room_name_en: null,
   room_number: null,
+  place: null,
   category: 'broker_solicitation',
   status: 'new',
   created_at: '2026-11-26T18:00:00+00:00',
@@ -198,9 +200,23 @@ describe('StaffReportList', () => {
     expect(withRoom?.textContent).toContain(roomReport.report_id);
 
     expect(withoutRoom?.textContent).toContain(category(roomlessReport));
-    expect(withoutRoom?.textContent).toContain(messages.noRoom);
+    expect(withoutRoom?.textContent).toContain(messages.noPlace);
     expect(withoutRoom?.textContent).not.toContain(messages.roomNumber);
     expect(withoutRoom?.textContent).toContain(roomlessReport.report_id);
+  });
+
+  it.each(['bn', 'en'] as const)('names the place of a report in %s', async (locale) => {
+    preferences.locale = locale;
+    listMock.mockResolvedValue(page([roomReport, { ...roomlessReport, place: 'ticket_counter' }]));
+    setup();
+    await ready();
+
+    const atCounter = screen.getAllByRole('listitem')[1];
+
+    expect(atCounter?.textContent).toContain(text().place);
+    expect(atCounter?.textContent).toContain(getReportMessages(locale).places.ticket_counter);
+    expect(atCounter?.textContent).not.toContain(text().noPlace);
+    expect(atCounter?.textContent).not.toContain(text().roomNumber);
   });
 
   it('shows report times in Dhaka time', async () => {

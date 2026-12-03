@@ -26,6 +26,7 @@ const report = {
   room_name_bn: null,
   room_name_en: null,
   room_number: null,
+  place: null,
   category: 'broker_solicitation',
   status: 'new',
   created_at: '2026-11-27T04:15:00.123456+00:00',

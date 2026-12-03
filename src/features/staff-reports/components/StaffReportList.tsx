@@ -154,6 +154,7 @@ function ReportListContent({
   const { locale } = usePreferences();
   const messages = getStaffReportsMessages(locale);
   const categories = getReportMessages(locale).categories;
+  const placeNames = getReportMessages(locale).places;
   const mounted = useRef(false);
   const working = useRef(false);
   const moreRequest = useRef<AbortController | null>(null);
@@ -359,6 +360,7 @@ function ReportListContent({
             const category = categories[report.category];
             const received = dateTime.format(new Date(report.created_at));
             const roomName = locale === 'bn' ? report.room_name_bn : report.room_name_en;
+            const place = report.place === null ? null : placeNames[report.place];
 
             return (
               <li key={report.report_id} className={styles.report}>
@@ -367,8 +369,8 @@ function ReportListContent({
                 <dl className={styles.details}>
                   <dt>{messages.received}</dt>
                   <dd>{received}</dd>
-                  <dt>{messages.room}</dt>
-                  <dd>{roomName ?? messages.noRoom}</dd>
+                  <dt>{messages.place}</dt>
+                  <dd>{roomName ?? place ?? messages.noPlace}</dd>
                   {report.room_number === null ? null : (
                     <>
                       <dt>{messages.roomNumber}</dt>

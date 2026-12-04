@@ -20,8 +20,8 @@ connected.
 
 ## Parts
 
-- [ ] Part A: invite table, functions, SQL tests and database types.
-- [ ] Part B: server services and API routes for creating, listing, revoking,
+- [x] Part A: invite table, functions, SQL tests and database types.
+- [x] Part B: server services and API routes for creating, listing, revoking,
       opening and accepting invites.
 - [ ] Part C: invite form and pending list in the Admins tab, and the invite
       acceptance page.

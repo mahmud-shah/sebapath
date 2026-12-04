@@ -214,6 +214,11 @@ submissions after an uncertain network outcome.
 | POST   | /api/staff/hospital-admins                          | Assign or revoke a hospital admin              |
 | GET    | /api/staff/hospital-admins/list?hospitalId=         | A hospital's admins with their emails          |
 | POST   | /api/staff/staff-users/lookup                       | Find a staff account by email                  |
+| GET    | /api/staff/staff-invites?hospitalId=                | A hospital's pending staff invites             |
+| POST   | /api/staff/staff-invites                            | Invite a new staff member to a hospital        |
+| POST   | /api/staff/staff-invites/revoke                     | Cancel a pending invite                        |
+| POST   | /api/staff/staff-invites/open                       | Read an invite from its link                   |
+| POST   | /api/staff/staff-invites/accept                     | Set a password and accept an invite            |
 | GET    | /api/staff/super-admins?userId=                     | Look up a super admin membership               |
 | POST   | /api/staff/super-admins                             | Grant or revoke super admin access             |
 | GET    | /api/staff/departments?hospitalId=                  | List a hospital's departments for editing      |
@@ -235,8 +240,8 @@ submissions after an uncertain network outcome.
 | GET    | /api/staff/broker-reports?hospitalId=&status=       | One page of a hospital's patient reports       |
 | POST   | /api/staff/broker-reports                           | Change a patient report's status               |
 
-Adding or editing a hospital, managing hospital admins and super admins, and
-looking up staff accounts require a super admin. Hospital details and content
+Adding or editing a hospital, managing hospital admins and super admins,
+looking up staff accounts and managing invites require a super admin. Hospital details and content
 endpoints require a super admin or an admin of the requested hospital.
 
 All staff endpoints:
@@ -286,6 +291,30 @@ Common staff error codes:
 | 422    | `ADMIN_USER_NOT_ELIGIBLE`   | Account cannot become a hospital admin   |
 | 503    | `*_UNAVAILABLE`             | Request could not be completed           |
 | 503    | `*_OUTCOME_UNKNOWN`         | Change may or may not have completed     |
+
+### Staff invites
+
+Creating an invite returns `inviteUrl`, a single-use link valid for 48 hours.
+Its token travels in the link's fragment, after `#`, so browsers never send it
+to the server in an address or a `Referer` header. The invite page sends the
+token in a POST body instead. The server stores only the token's SHA-256 hash.
+
+The open and accept endpoints need no session: the token is the credential.
+They use the service-role key on the server only, return private, no-store
+responses with `Referrer-Policy: no-referrer`, and accept only same-origin
+POST requests of up to 1,024 bytes. Accepting takes the email from the invite,
+never from the request, and needs a password of 12 characters to 72 bytes.
+
+| Status | Code                           | Meaning                                       |
+| ------ | ------------------------------ | --------------------------------------------- |
+| 409    | `STAFF_ACCOUNT_EXISTS`         | Email already has an account; use Admins tab  |
+| 409    | `STAFF_INVITE_CONFLICT`        | Another invite was created at the same moment |
+| 410    | `STAFF_INVITE_UNAVAILABLE`     | Link is unknown, expired, revoked or used     |
+| 422    | `WEAK_PASSWORD`                | Supabase refused the password                 |
+| 503    | `STAFF_INVITE_OUTCOME_UNKNOWN` | The invite or account may already exist       |
+
+If the database refuses an accepted invite after the account was created, the
+server deletes that account again, so no account is left without a role.
 
 ## Environment
 

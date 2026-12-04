@@ -1,6 +1,6 @@
 # Phase 8 — Offline support
 
-Status: In progress. Phases 0–7 are approved.
+Status: Approved. Phases 0–8 are approved.
 
 ## Agreed scope
 
@@ -61,21 +61,21 @@ connection.
 
 ## Final browser acceptance
 
-- [ ] Install Sebapath from the browser and open it from the home screen.
-- [ ] Open a hospital, a test list, test details and the plan page, go
+- [x] Install Sebapath from the browser and open it from the home screen.
+- [x] Open a hospital, a test list, test details and the plan page, go
       offline, and reopen each of them.
-- [ ] Confirm the offline notice and saved time on each saved page.
-- [ ] Confirm a page never opened shows the offline page.
-- [ ] Confirm the selected tests survive an offline page load and clear when
+- [x] Confirm the offline notice and saved time on each saved page.
+- [x] Confirm a page never opened shows the offline page.
+- [x] Confirm the selected tests survive an offline page load and clear when
       the tab is closed.
-- [ ] Confirm the report form and search explain that they need a connection.
-- [ ] Confirm the staff area is never available offline.
-- [ ] Verify Bangla and English, light and dark appearance, and mobile layout.
-- [ ] Confirm the browser console has no application errors during these flows.
+- [x] Confirm the report form and search explain that they need a connection.
+- [x] Confirm the staff area is never available offline.
+- [x] Verify Bangla and English, light and dark appearance, and mobile layout.
+- [x] Confirm the browser console has no application errors during these flows.
 
 ## Final documentation and repository acceptance
 
 - [x] Update README and the planning, directory and test details guides.
-- [ ] Confirm no credentials or local environment files are staged.
-- [ ] Confirm a clean working tree.
-- [ ] Receive explicit Phase 8 approval.
+- [x] Confirm no credentials or local environment files are staged.
+- [x] Confirm a clean working tree.
+- [x] Receive explicit Phase 8 approval.

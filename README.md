@@ -8,8 +8,7 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–7 are approved. Phase 8, offline support and installation, is in
-progress.
+Phases 0–8 are approved. Phase 8 added offline support and installation.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -201,7 +200,7 @@ to GitHub. Credentials and local environment files must not be committed.
 Work proceeds one phase at a time. A later phase begins only after the
 current acceptance checklist passes and the developer explicitly approves it.
 
-Current checklist: [Phase 7](docs/phase-7-checklist.md).
+Latest checklist: [Phase 8](docs/phase-8-checklist.md).
 
 ## Documentation
 

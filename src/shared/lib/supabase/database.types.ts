@@ -657,6 +657,21 @@ export type Database = {
     };
 
     Functions: {
+      complete_staff_invite: {
+        Args: {
+          p_token_hash: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
+      create_staff_invite: {
+        Args: {
+          p_email: string;
+          p_hospital_id: string;
+          p_token_hash: string;
+        };
+        Returns: Json;
+      };
       find_staff_user_by_email: {
         Args: {
           p_email: string;
@@ -688,6 +703,18 @@ export type Database = {
       };
       get_staff_hospitals: {
         Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      get_staff_invite_by_token: {
+        Args: {
+          p_token_hash: string;
+        };
+        Returns: Json;
+      };
+      get_staff_invites: {
+        Args: {
+          p_hospital_id: string;
+        };
         Returns: Json;
       };
       get_staff_broker_reports: {
@@ -756,6 +783,13 @@ export type Database = {
           p_user_id: string;
         };
         Returns: Json;
+      };
+      revoke_staff_invite: {
+        Args: {
+          p_hospital_id: string;
+          p_invite_id: string;
+        };
+        Returns: undefined;
       };
       save_staff_checklist_item: {
         Args: {

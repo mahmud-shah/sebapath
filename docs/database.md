@@ -75,6 +75,10 @@ Phase 8:
 
 47. `202612030001_add_broker_report_place.sql`: optional report place
 
+Phase 9:
+
+48. `202612050001_create_staff_invites.sql`: staff invite links
+
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
 
@@ -98,7 +102,7 @@ Use a development Supabase project.
 6. Run each complete database test separately.
 7. Run the cleanup queries supplied with the tests.
 
-Phase 7 and Phase 8 tests require `plpgsql.check_asserts` to be on, which is the
+Phase 7, Phase 8 and Phase 9 tests require `plpgsql.check_asserts` to be on, which is the
 PostgreSQL default. Each Phase 7 test is a single `do` block that removes its
 own fixtures and ends with a `PASS` notice.
 
@@ -250,8 +254,31 @@ Two lookups support that tab, and only a super admin can call them.
 not. `find_staff_user_by_email` finds a staff account by email, ignoring case
 and surrounding spaces. It skips anonymous and deleted accounts, returns a null
 user when nothing matches, and refuses an email that matches more than one
-account. The super admin form uses the same email lookup. Staff accounts
-themselves are still created in Supabase Authentication.
+account. The super admin form uses the same email lookup.
+
+### Staff invites
+
+A super admin invites a new staff member to one hospital with a single-use
+link instead of creating the account in Supabase Authentication.
+
+- `create_staff_invite` stores the invite for an email and hospital. The
+  server makes a random token and sends only its SHA-256 hash; the token
+  itself is never stored. The invite expires after 48 hours. An email that
+  already has an account is refused, so existing accounts are assigned through
+  the Admins tab instead. A new invite for the same email revokes the earlier
+  one.
+- `get_staff_invites` lists a hospital's pending invites, marking expired ones,
+  and `revoke_staff_invite` cancels one. Only a super admin can call these.
+- `get_staff_invite_by_token` and `complete_staff_invite` are granted to the
+  service role only and are called by the server when the invite link is
+  opened. Completing checks that the invite is pending and unexpired, that its
+  creator is still an active super admin, and that the new account's email
+  matches. It then makes the account an admin of the invited hospital, audits
+  the assignment as the inviting super admin, and marks the invite accepted,
+  all in one transaction.
+
+Invites live in `sebapath_private.staff_invites`, which no client role can
+read or write.
 
 Both changes are audited and use revisions to reject stale requests.
 
@@ -452,6 +479,11 @@ Phase 7 tests also cover:
 The Phase 8 report place test, `phase-8-report-places.sql`, is a single `do`
 block like the Phase 7 tests. It covers report places, a room and a place
 together, and another hospital's room.
+
+The Phase 9 staff invite test, `phase-9-staff-invites.sql`, covers invite
+privileges, MFA and super admin requirements, input validation, replaced,
+expired, revoked and single-use invites, account matching, the audited
+assignment, and invites that lapse with their super admin.
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting hospital, department, room, test and report status saves.

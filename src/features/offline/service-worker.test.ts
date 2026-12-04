@@ -165,7 +165,12 @@ function setup() {
 
   async function request(
     url: string,
-    options: { mode?: string; method?: string; headers?: Record<string, string> } = {},
+    options: {
+      mode?: string;
+      method?: string;
+      headers?: Record<string, string>;
+      clientId?: string;
+    } = {},
   ) {
     const waits: Promise<unknown>[] = [];
     let response: Promise<Response> | undefined;
@@ -177,6 +182,7 @@ function setup() {
         mode: options.mode ?? 'cors',
         headers: new Headers(options.headers),
       },
+      resultingClientId: options.clientId ?? '',
       respondWith: (promise: Promise<Response>) => {
         response = Promise.resolve(promise);
       },
@@ -193,10 +199,11 @@ function setup() {
     return result;
   }
 
-  async function message(data: unknown) {
+  async function message(data: unknown, extra: Record<string, unknown> = {}) {
     const waits: Promise<unknown>[] = [];
     handlers.get('message')?.({
       data,
+      ...extra,
       waitUntil: (promise: Promise<unknown>) => waits.push(promise),
     });
     await Promise.all(waits);
@@ -212,6 +219,17 @@ function setup() {
     lifecycle,
     request,
     message,
+    askSavedCopy: async (clientId: string | undefined) => {
+      const reply = vi.fn();
+      await message(
+        { type: offlineConfig.savedCopyMessageType },
+        {
+          source: clientId === undefined ? null : { id: clientId },
+          ports: [{ postMessage: reply }],
+        },
+      );
+      return reply.mock.calls;
+    },
     goOffline: () => {
       offline = true;
     },
@@ -638,6 +656,90 @@ describe('service worker', () => {
 
       expect(worker.network).toHaveBeenCalledTimes(100);
       expect(worker.store('build')?.entries.has(urls[100] ?? '')).toBe(false);
+    });
+  });
+
+  describe('saved copies shown to a page', () => {
+    const page = (worker: ReturnType<typeof setup>, clientId: string, url = HOSPITAL_PAGE) =>
+      worker.request(url, { ...navigate, clientId });
+
+    async function savedThenOffline(urls = [HOSPITAL_PAGE]) {
+      const worker = setup();
+
+      for (const url of urls) {
+        worker.routes.set(url, () => html());
+        await worker.request(url, navigate);
+      }
+
+      worker.goOffline();
+      return worker;
+    }
+
+    it('tells a page once that it was answered with a saved copy', async () => {
+      const worker = await savedThenOffline();
+      await page(worker, 'client-1');
+
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: NOW.toISOString() }]]);
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: null }]]);
+    });
+
+    it('answers null for a page loaded from the network', async () => {
+      const worker = setup();
+      worker.routes.set(HOSPITAL_PAGE, () => html());
+      await page(worker, 'client-1');
+
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: null }]]);
+    });
+
+    it('does not remember a page without a client', async () => {
+      const worker = await savedThenOffline();
+      await page(worker, '');
+
+      expect(await worker.askSavedCopy('')).toEqual([[{ savedAt: null }]]);
+    });
+
+    it('does not mix up pages', async () => {
+      const worker = await savedThenOffline();
+      await page(worker, 'client-1');
+
+      expect(await worker.askSavedCopy('client-2')).toEqual([[{ savedAt: null }]]);
+      expect(await worker.askSavedCopy(undefined)).toEqual([[{ savedAt: null }]]);
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: NOW.toISOString() }]]);
+    });
+
+    it('does not count the offline page or saved data as a saved page', async () => {
+      const worker = setup();
+      worker.routes.set(OFFLINE_PAGE, () => html());
+      worker.routes.set(TEST_DATA, () => json());
+      await worker.lifecycle('install');
+      await worker.request(TEST_DATA);
+      worker.goOffline();
+
+      await page(worker, 'client-1', TEST_PAGE);
+      await worker.request(TEST_DATA, { clientId: 'client-2' });
+
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: null }]]);
+      expect(await worker.askSavedCopy('client-2')).toEqual([[{ savedAt: null }]]);
+    });
+
+    it('remembers at most 20 pages and forgets the oldest first', async () => {
+      const worker = await savedThenOffline();
+
+      for (let index = 0; index <= 20; index += 1) {
+        await page(worker, `client-${index}`);
+      }
+
+      expect(await worker.askSavedCopy('client-0')).toEqual([[{ savedAt: null }]]);
+      expect(await worker.askSavedCopy('client-1')).toEqual([[{ savedAt: NOW.toISOString() }]]);
+      expect(await worker.askSavedCopy('client-20')).toEqual([[{ savedAt: NOW.toISOString() }]]);
+    });
+
+    it('ignores a question without a reply port', async () => {
+      const worker = await savedThenOffline();
+
+      await expect(
+        worker.message({ type: offlineConfig.savedCopyMessageType }, { source: { id: 'x' } }),
+      ).resolves.toBe(0);
     });
   });
 });

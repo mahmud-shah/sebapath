@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { offlineConfig } from '@/shared/config/offline';
+import { useOnlineStatus } from '@/shared/hooks/use-online-status';
 
 function loadedUrls(): string[] {
   const resources = performance
@@ -16,6 +17,7 @@ function loadedUrls(): string[] {
 
 export function OfflineSupport() {
   const pathname = usePathname();
+  const online = useOnlineStatus();
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) {
@@ -42,7 +44,7 @@ export function OfflineSupport() {
   }, []);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) {
+    if (!online || process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) {
       return;
     }
 
@@ -62,7 +64,7 @@ export function OfflineSupport() {
     return () => {
       active = false;
     };
-  }, [pathname]);
+  }, [online, pathname]);
 
   return null;
 }

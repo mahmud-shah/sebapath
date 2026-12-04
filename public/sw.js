@@ -7,15 +7,19 @@ const OFFLINE_CACHE = `${CACHE_PREFIX}offline-${VERSION}`;
 
 const OFFLINE_PATH = '/offline';
 const SAVE_MESSAGE = 'sebapath:save-pages';
+const SAVED_COPY_MESSAGE = 'sebapath:saved-copy';
 const SAVED_AT_HEADER = 'X-Sebapath-Saved-At';
 const ROUTER_PARAM = '_rsc';
 const RECENT_SAVE_MS = 5 * 60 * 1000;
 const MAX_MESSAGE_URLS = 100;
+const MAX_SERVED_COPIES = 20;
 const ENTRY_LIMITS = { [PAGE_CACHE]: 60, [DATA_CACHE]: 200, [BUILD_CACHE]: 400 };
 
 const PAGE_PATHS = [/^\/$/, /^\/plan$/, /^\/hospitals\/[^/]+\/tests(?:\/[^/]+)?$/];
 const DATA_PATHS = [/^\/api\/hospitals$/, /^\/api\/hospitals\/[^/]+\/tests\/[^/]+$/];
 const BUILD_PATH = /^\/_next\/static\//;
+
+const servedCopies = new Map();
 
 function kindOf(url) {
   if (url.origin !== self.location.origin) {
@@ -80,6 +84,20 @@ async function savedCopy(cacheName, key) {
   return cache.match(key, { ignoreVary: true });
 }
 
+function rememberServedCopy(clientId, response) {
+  const savedAt = response.headers.get(SAVED_AT_HEADER);
+
+  if (!clientId || !savedAt) {
+    return;
+  }
+
+  servedCopies.set(clientId, savedAt);
+
+  if (servedCopies.size > MAX_SERVED_COPIES) {
+    servedCopies.delete(servedCopies.keys().next().value);
+  }
+}
+
 async function networkFirst(event, kind) {
   const { request } = event;
   const cacheName = kind === 'page' ? PAGE_CACHE : DATA_CACHE;
@@ -96,6 +114,10 @@ async function networkFirst(event, kind) {
     const saved = await savedCopy(cacheName, request.url);
 
     if (saved) {
+      if (kind === 'page') {
+        rememberServedCopy(event.resultingClientId, saved);
+      }
+
       return saved;
     }
 
@@ -238,6 +260,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const message = event.data;
+
+  if (message?.type === SAVED_COPY_MESSAGE) {
+    const clientId = event.source?.id;
+    const savedAt = servedCopies.get(clientId) ?? null;
+
+    servedCopies.delete(clientId);
+    event.ports?.[0]?.postMessage({ savedAt });
+    return;
+  }
 
   if (message?.type !== SAVE_MESSAGE || !Array.isArray(message.urls)) {
     return;

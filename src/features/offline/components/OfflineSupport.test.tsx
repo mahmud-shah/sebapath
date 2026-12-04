@@ -97,6 +97,23 @@ describe('OfflineSupport', () => {
     expect(worker.container.register).toHaveBeenCalledTimes(1);
   });
 
+  it('does not report while offline and reports once the connection returns', async () => {
+    const worker = stubWorker();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+
+    render(<OfflineSupport />);
+    await worker.becomeReady();
+    expect(worker.postMessage).not.toHaveBeenCalled();
+
+    online.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await act(async () => undefined);
+
+    expect(worker.postMessage).toHaveBeenCalledTimes(1);
+  });
+
   it('does not report after closing before the worker is ready', async () => {
     const worker = stubWorker();
     const view = render(<OfflineSupport />);

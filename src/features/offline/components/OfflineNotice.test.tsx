@@ -7,6 +7,7 @@ import { getOfflineMessages } from '@/shared/i18n/get-offline-messages';
 import type { Locale } from '@/shared/i18n/types';
 
 import { readSavedAt } from '../utils/read-saved-at';
+import { readServedCopy } from '../utils/read-served-copy';
 import { OfflineNotice } from './OfflineNotice';
 
 const route = vi.hoisted(() => ({ pathname: '/' }));
@@ -17,8 +18,10 @@ vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
   usePreferences: () => ({ locale: preferences.locale }),
 }));
 vi.mock('../utils/read-saved-at', () => ({ readSavedAt: vi.fn() }));
+vi.mock('../utils/read-served-copy', () => ({ readServedCopy: vi.fn() }));
 
 const readMock = vi.mocked(readSavedAt);
+const servedMock = vi.mocked(readServedCopy);
 const SAVED = '2026-12-03T00:30:00.000Z';
 
 function setOnline(value: boolean) {
@@ -42,6 +45,8 @@ describe('OfflineNotice', () => {
     preferences.locale = 'bn';
     readMock.mockReset();
     readMock.mockResolvedValue(SAVED);
+    servedMock.mockReset();
+    servedMock.mockResolvedValue(null);
     vi.stubGlobal('caches', {});
   });
 
@@ -189,6 +194,134 @@ describe('OfflineNotice', () => {
 
     expect(screen.getByRole('status')).toBeDefined();
     expect(readMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['bn', 'en'] as const)(
+    'explains a saved copy shown without a connection to Sebapath in %s',
+    async (locale) => {
+      preferences.locale = locale;
+      servedMock.mockResolvedValue(SAVED);
+      const text = getOfflineMessages(locale);
+
+      render(<OfflineNotice />);
+      await act(async () => undefined);
+
+      const notice = screen.getByRole('status');
+      expect(notice.textContent).toContain(text.noConnectionTitle);
+      expect(notice.textContent).not.toContain(text.noticeTitle);
+      expect(notice.textContent).toContain(text.noticeDescription);
+      expect(notice.textContent).toContain(`${text.savedAt} ${savedText(locale)}`);
+      expect(readMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('asks about a saved copy only once for the loaded page', async () => {
+    const view = render(<OfflineNotice />);
+    await act(async () => undefined);
+
+    route.pathname = '/plan';
+    view.rerender(<OfflineNotice />);
+    await act(async () => undefined);
+
+    expect(servedMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the saved copy notice after moving to another page', async () => {
+    servedMock.mockResolvedValue(SAVED);
+    const view = render(<OfflineNotice />);
+    await act(async () => undefined);
+
+    window.history.replaceState(null, '', '/plan');
+    route.pathname = '/plan';
+    view.rerender(<OfflineNotice />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps the saved copy notice hidden after returning to the first page', async () => {
+    servedMock.mockResolvedValue(SAVED);
+    const view = render(<OfflineNotice />);
+    await act(async () => undefined);
+
+    window.history.replaceState(null, '', '/plan');
+    route.pathname = '/plan';
+    view.rerender(<OfflineNotice />);
+    window.history.replaceState(null, '', '/');
+    route.pathname = '/';
+    view.rerender(<OfflineNotice />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('ignores a saved copy answer that arrives after moving to another page', async () => {
+    let finish: (value: string | null) => void = () => undefined;
+    servedMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+
+    const view = render(<OfflineNotice />);
+    window.history.replaceState(null, '', '/plan');
+    route.pathname = '/plan';
+    view.rerender(<OfflineNotice />);
+    await act(async () => finish(SAVED));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('ignores a late saved copy answer even after returning to the first page', async () => {
+    let finish: (value: string | null) => void = () => undefined;
+    servedMock.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+
+    const view = render(<OfflineNotice />);
+    window.history.replaceState(null, '', '/plan');
+    route.pathname = '/plan';
+    view.rerender(<OfflineNotice />);
+    await act(async () => finish(SAVED));
+    window.history.replaceState(null, '', '/');
+    route.pathname = '/';
+    view.rerender(<OfflineNotice />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('hides the saved copy notice when only the query changes', async () => {
+    servedMock.mockResolvedValue(SAVED);
+    const view = render(<OfflineNotice />);
+    await act(async () => undefined);
+
+    window.history.replaceState(null, '', '/?page=2');
+    view.rerender(<OfflineNotice />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('prefers the saved time of the current page when offline', async () => {
+    servedMock.mockResolvedValue('2026-12-01T00:00:00.000Z');
+
+    render(<OfflineNotice />);
+    setOnline(false);
+    await act(async () => undefined);
+
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain(getOfflineMessages('bn').noticeTitle);
+    expect(notice.querySelector('time')?.getAttribute('dateTime')).toBe(SAVED);
+  });
+
+  it('shows the saved copy time offline when the page time cannot be read', async () => {
+    servedMock.mockResolvedValue(SAVED);
+    readMock.mockResolvedValue(null);
+
+    render(<OfflineNotice />);
+    setOnline(false);
+    await act(async () => undefined);
+
+    expect(screen.getByRole('status').querySelector('time')?.getAttribute('dateTime')).toBe(SAVED);
   });
 
   it('disappears when the connection returns', async () => {

@@ -8,6 +8,7 @@ const messages = {
     retry: 'আবার চেষ্টা করুন',
     home: 'হাসপাতালের তালিকায় যান',
     noticeTitle: 'আপনি অফলাইনে আছেন।',
+    noConnectionTitle: 'সেবাপথের সাথে সংযোগ পাওয়া যাচ্ছে না।',
     noticeDescription: 'আগে সংরক্ষিত তথ্য দেখানো হচ্ছে। দাম, সময় ও নোটিশ এর পরে বদলে থাকতে পারে।',
     savedAt: 'সংরক্ষণের সময়:',
   },
@@ -18,6 +19,7 @@ const messages = {
     retry: 'Try again',
     home: 'Go to the hospital list',
     noticeTitle: 'You are offline.',
+    noConnectionTitle: 'Sebapath cannot be reached.',
     noticeDescription:
       'Information saved earlier is shown. Prices, times and notices may have changed since.',
     savedAt: 'Saved:',

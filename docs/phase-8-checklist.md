@@ -43,7 +43,13 @@ connection.
   data in the page.
 - After each page change the app reports the page and the files it loaded, so
   the first visit and pages reached through links are saved too. A page saved
-  in the last five minutes is not fetched again.
+  in the last five minutes is not fetched again. Nothing is reported while the
+  browser is offline; the current page is reported when the connection
+  returns.
+- When a saved page is shown because Sebapath could not be reached, the worker
+  tells that page, so the notice and saved time also appear when the phone is
+  connected to a network without internet. The worker remembers this for at
+  most 20 pages until each one asks.
 - A page that was never opened shows the offline page, which is saved with
   its build files when the service worker installs.
 - Pages keep 60 entries, data 200 and build files 400; the least recently

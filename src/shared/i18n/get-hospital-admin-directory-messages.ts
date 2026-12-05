@@ -26,12 +26,12 @@ const messages = {
     cancel: 'বাতিল করুন',
     addHeading: 'ইমেইল দিয়ে প্রশাসক যোগ করুন',
     email: 'কর্মীর ইমেইল',
-    emailHint: 'অ্যাকাউন্টটি আগে Supabase Authentication-এ তৈরি করে ইমেইল নিশ্চিত করুন।',
+    emailHint:
+      'যাঁর কর্মী অ্যাকাউন্ট আগে থেকেই আছে, তাঁকে এখানে যোগ করুন। নতুন কর্মীকে নিচে আমন্ত্রণ পাঠান।',
     find: 'অ্যাকাউন্ট খুঁজুন',
     finding: 'অ্যাকাউন্ট খোঁজা হচ্ছে…',
     invalidEmail: 'একটি সম্পূর্ণ ইমেইল ঠিকানা লিখুন।',
-    noAccount:
-      'এই ইমেইলের কোনো কর্মী অ্যাকাউন্ট নেই। আগে Supabase Authentication-এ অ্যাকাউন্টটি তৈরি করুন।',
+    noAccount: 'এই ইমেইলের কোনো কর্মী অ্যাকাউন্ট নেই। নিচের অংশ থেকে আমন্ত্রণ লিংক পাঠান।',
     ambiguous: 'এই ইমেইল একাধিক অ্যাকাউন্টে আছে। Supabase-এ অ্যাকাউন্টগুলো ঠিক করুন।',
     alreadyActive: 'এই অ্যাকাউন্ট ইতিমধ্যে এই হাসপাতালের সক্রিয় প্রশাসক।',
     alreadyInactive:
@@ -72,12 +72,11 @@ const messages = {
     cancel: 'Cancel',
     addHeading: 'Add an admin by email',
     email: 'Staff email',
-    emailHint: 'Create the account in Supabase Authentication and confirm its email first.',
+    emailHint: 'Add someone who already has a staff account. Invite new staff below.',
     find: 'Find account',
     finding: 'Finding the account…',
     invalidEmail: 'Enter one complete email address.',
-    noAccount:
-      'No staff account uses this email. Create the account in Supabase Authentication first.',
+    noAccount: 'No staff account uses this email. Send an invite link from the section below.',
     ambiguous: 'This email belongs to more than one account. Fix the accounts in Supabase.',
     alreadyActive: 'This account is already an active admin of this hospital.',
     alreadyInactive:

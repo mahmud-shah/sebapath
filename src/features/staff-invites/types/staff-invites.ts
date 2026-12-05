@@ -63,3 +63,14 @@ export type StaffInviteAcceptResult = Readonly<{
     | 'unavailable'
     | 'outcome-unknown';
 }>;
+
+export type CreatedStaffInviteLink = Readonly<{
+  inviteId: string;
+  email: string;
+  expiresAt: string;
+  inviteUrl: string;
+}>;
+
+export type StaffInviteLinkResult =
+  | Readonly<{ status: 'created'; data: CreatedStaffInviteLink }>
+  | Readonly<{ status: Exclude<StaffInviteCreateResult['status'], 'created'> }>;

@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchHospitalAdmins } from '@/features/staff-admin/services/fetch-hospital-admins';
+import { fetchStaffInvites } from '@/features/staff-invites/services/fetch-staff-invites';
 import type { HospitalAdminsResult } from '@/features/staff-admin/types/hospital-admin-directory';
 import { fetchStaffChecklistItems } from '@/features/staff-checklist-items/services/fetch-staff-checklist-items';
 import type { StaffChecklistItemsResult } from '@/features/staff-checklist-items/types/staff-checklist-items-result';
@@ -65,6 +66,10 @@ vi.mock('@/features/staff-admin/services/fetch-hospital-admins', () => ({
   fetchHospitalAdmins: vi.fn(),
 }));
 
+vi.mock('@/features/staff-invites/services/fetch-staff-invites', () => ({
+  fetchStaffInvites: vi.fn(),
+}));
+
 const fetchMock = vi.mocked(fetchStaffHospitals);
 const departmentsMock = vi.mocked(fetchStaffDepartments);
 const roomsMock = vi.mocked(fetchStaffRooms);
@@ -73,6 +78,7 @@ const checklistItemsMock = vi.mocked(fetchStaffChecklistItems);
 const noticesMock = vi.mocked(fetchStaffNotices);
 const reportsMock = vi.mocked(fetchStaffReports);
 const adminsMock = vi.mocked(fetchHospitalAdmins);
+const invitesMock = vi.mocked(fetchStaffInvites);
 const userId = 'a8000000-0000-4000-8000-000000000001';
 const otherUserId = 'a8000000-0000-4000-8000-000000000002';
 
@@ -113,6 +119,8 @@ describe('StaffHospitalList', () => {
     reportsMock.mockReturnValue(new Promise<StaffReportsResult>(() => {}));
     adminsMock.mockReset();
     adminsMock.mockReturnValue(new Promise<HospitalAdminsResult>(() => {}));
+    invitesMock.mockReset();
+    invitesMock.mockReturnValue(new Promise(() => {}));
   });
 
   afterEach(() => {
@@ -602,8 +610,14 @@ describe('StaffHospitalList', () => {
         await user.click(screen.getByRole('tab', { name: 'Admins' }));
 
         expect(screen.getByRole('heading', { name: 'Hospital admins' })).toBeDefined();
+        expect(screen.getByRole('heading', { name: 'Invite a new staff member' })).toBeDefined();
+        expect(invitesMock).toHaveBeenCalledExactlyOnceWith(
+          { hospitalId: 'a0000000-0000-4000-8000-000000000001' },
+          expect.any(AbortSignal),
+        );
       } else {
         expect(adminsMock).not.toHaveBeenCalled();
+        expect(invitesMock).not.toHaveBeenCalled();
       }
     },
   );

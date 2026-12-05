@@ -1,0 +1,64 @@
+.card {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.introduction {
+  margin-bottom: var(--space-6);
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.6;
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.progress {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-muted);
+  overflow-wrap: anywhere;
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.visibility {
+  justify-self: start;
+}
+
+.submit {
+  width: 100%;
+}
+
+.signIn {
+  color: var(--color-primary);
+  font-weight: 600;
+}

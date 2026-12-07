@@ -30,4 +30,12 @@ export const staffApiConfig = {
   testPreparationMutationMaxBodyBytes: 1_572_864,
   testChecklistItemsPath: '/api/staff/test-checklist-items',
   testChecklistItemMutationMaxBodyBytes: 8_192,
+  deletionPaths: {
+    hospital: '/api/staff/hospitals/delete',
+    department: '/api/staff/departments/delete',
+    room: '/api/staff/rooms/delete',
+    test: '/api/staff/tests/delete',
+    'checklist-item': '/api/staff/checklist-items/delete',
+    notice: '/api/staff/notices/delete',
+  },
 } as const;

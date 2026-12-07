@@ -242,9 +242,15 @@ submissions after an uncertain network outcome.
 | POST   | /api/staff/notices                                  | Create or update a notice                      |
 | GET    | /api/staff/broker-reports?hospitalId=&status=       | One page of a hospital's patient reports       |
 | POST   | /api/staff/broker-reports                           | Change a patient report's status               |
+| POST   | /api/staff/hospitals/delete                         | Delete a hospital                              |
+| POST   | /api/staff/departments/delete                       | Delete a department                            |
+| POST   | /api/staff/rooms/delete                             | Delete a room                                  |
+| POST   | /api/staff/tests/delete                             | Delete a test                                  |
+| POST   | /api/staff/checklist-items/delete                   | Delete an item to bring                        |
+| POST   | /api/staff/notices/delete                           | Delete a notice                                |
 
 Adding or editing a hospital, managing hospital admins and super admins,
-looking up staff accounts and managing invites require a super admin. Hospital details and content
+looking up staff accounts, managing invites and deleting require a super admin. Hospital details and content
 endpoints require a super admin or an admin of the requested hospital.
 
 All staff endpoints:
@@ -318,6 +324,39 @@ never from the request, and needs a password of 12 characters to 72 bytes.
 
 If the database refuses an accepted invite after the account was created, the
 server deletes that account again, so no account is left without a role.
+
+### Deleting
+
+Every delete endpoint takes the same body, up to 2,048 bytes:
+
+```json
+{ "hospitalId": "…", "recordId": "…", "expectedRevision": 3 }
+```
+
+`recordId` is the department, room, test, item or notice ID. To delete a
+hospital, `recordId` repeats `hospitalId`. `expectedRevision` is the revision
+the editor loaded.
+
+A successful request returns `{ "data": { "status": "deleted" } }`. A record
+that something still uses is kept, and the response lists what uses it, using
+`departments`, `rooms`, `tests`, `checklistItems`, `notices`, `brokerReports`,
+`admins` and `invites`:
+
+```json
+{ "data": { "status": "in-use", "usage": { "tests": 4, "notices": 1, "brokerReports": 0 } } }
+```
+
+The rules for what blocks a delete are in
+[database.md](database.md#staff-access).
+
+| Status | Code                             | Meaning                              |
+| ------ | -------------------------------- | ------------------------------------ |
+| 400    | `INVALID_STAFF_DELETION`         | Invalid body                         |
+| 403    | `SUPER_ADMIN_REQUIRED`           | Caller is not a super admin          |
+| 404    | `STAFF_RECORD_NOT_FOUND`         | Hospital or record not found         |
+| 409    | `STAFF_RECORD_CHANGED`           | Record changed since it was loaded   |
+| 503    | `STAFF_DELETION_UNAVAILABLE`     | Nothing was deleted                  |
+| 503    | `STAFF_DELETION_OUTCOME_UNKNOWN` | The record may or may not be deleted |
 
 ## Environment
 

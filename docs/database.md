@@ -5,9 +5,10 @@
 Sebapath uses Supabase PostgreSQL for hospital-specific diagnostic test
 information.
 
-The first hospital dataset represents Dhaka Medical College Hospital.
-All seeded information is demonstration data. It must not be used for real
-hospital navigation, prices, preparation instructions, or service availability.
+`supabase/seed.sql` adds a demonstration hospital for development projects.
+Its information must not be used for real hospital navigation, prices,
+preparation instructions, or service availability. The live project contains
+no seeded data: real hospitals are added from the staff area.
 
 ## Database files
 
@@ -443,6 +444,21 @@ helpline, actual service hours and clinical preparation requirements remain
 unverified.
 
 The seed creates no staff accounts or admin memberships.
+
+The Phase 1, Phase 5 and Phase 7 administrator MFA tests use the seeded
+hospital, so they run only on a project that has the seed.
+
+## Removing demonstration data
+
+Before the live site opens, run
+`supabase/scripts/remove-demonstration-hospitals.sql` once as `postgres`. It
+deletes every hospital marked as demonstration data, with its departments,
+rooms, tests, checklist items, notices, broker reports, admin assignments and
+staff invites. Staff accounts and audit logs are kept. It stops without
+changes when no hospital is marked as demonstration data, and ends by listing
+the hospitals that remain.
+
+Never run `supabase/seed.sql` on the live project.
 
 ## Testing
 

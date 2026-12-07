@@ -80,6 +80,10 @@ Phase 9:
 
 48. `202612050001_create_staff_invites.sql`: staff invite links
 
+Phase 10:
+
+49. `202612080001_delete_staff_records.sql`: audited deletes for super admins
+
 All files are in `supabase/migrations/`. After all migrations succeed, run
 `supabase/seed.sql` once.
 
@@ -103,7 +107,7 @@ Use a development Supabase project.
 6. Run each complete database test separately.
 7. Run the cleanup queries supplied with the tests.
 
-Phase 7, Phase 8 and Phase 9 tests require `plpgsql.check_asserts` to be on, which is the
+Phase 7 to Phase 10 tests require `plpgsql.check_asserts` to be on, which is the
 PostgreSQL default. Each Phase 7 test is a single `do` block that removes its
 own fixtures and ends with a `PASS` notice.
 
@@ -358,6 +362,28 @@ reports newest first, up to 100 at a time, with an optional status filter and
 the number of reports in each status. The next page continues after the last
 report's time and ID.
 
+Only a super admin can delete, through `delete_staff_hospital`,
+`delete_staff_department`, `delete_staff_room`, `delete_staff_test`,
+`delete_staff_checklist_item` and `delete_staff_notice`. Each takes the
+loaded revision and the role lock, like a save. A record that something still
+uses is not deleted; the function returns `in-use` with the number of each
+kind of record that uses it:
+
+| Deleting       | Blocked by                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Hospital       | departments, rooms, tests, checklist items, notices, broker reports, active admins, unexpired pending invites |
+| Department     | rooms and tests in the department                                                                             |
+| Room           | tests using it as their room or payment room, notices and broker reports naming it                            |
+| Test           | notices about the test                                                                                        |
+| Checklist item | tests that list the item                                                                                      |
+| Notice         | nothing                                                                                                       |
+
+Deleting a test also deletes its search names, preparation steps and
+checklist links. Deleting a hospital also deletes its removed admins and its
+accepted, revoked and expired invites. Broker reports are never deleted. The
+audit log keeps the deleted record, including those removed with it, as
+`previous_value` with no `next_value`; invite token hashes are not kept.
+
 ## Anonymous reports
 
 Reports store a hospital, an optional room or common place, category, status
@@ -501,6 +527,12 @@ The Phase 9 staff invite test, `phase-9-staff-invites.sql`, covers invite
 privileges, MFA and super admin requirements, input validation, replaced,
 expired, revoked and single-use invites, account matching, the audited
 assignment, and invites that lapse with their super admin.
+
+The Phase 10 deletion test, `phase-10-staff-deletes.sql`, covers privileges,
+MFA and super admin requirements, input validation, records in another
+hospital, stale revisions, the usage that blocks each kind of deletion,
+deletions with their audit records, and records removed with a test or a
+hospital.
 
 The manual two-session tests cover role changes, revocation during a save,
 and conflicting hospital, department, room, test and report status saves.

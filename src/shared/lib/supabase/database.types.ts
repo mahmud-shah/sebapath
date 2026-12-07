@@ -672,6 +672,53 @@ export type Database = {
         };
         Returns: Json;
       };
+      delete_staff_checklist_item: {
+        Args: {
+          p_expected_revision: number;
+          p_hospital_id: string;
+          p_item_id: string;
+        };
+        Returns: Json;
+      };
+      delete_staff_department: {
+        Args: {
+          p_department_id: string;
+          p_expected_revision: number;
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
+      delete_staff_hospital: {
+        Args: {
+          p_expected_revision: number;
+          p_hospital_id: string;
+        };
+        Returns: Json;
+      };
+      delete_staff_notice: {
+        Args: {
+          p_expected_revision: number;
+          p_hospital_id: string;
+          p_notice_id: string;
+        };
+        Returns: Json;
+      };
+      delete_staff_room: {
+        Args: {
+          p_expected_revision: number;
+          p_hospital_id: string;
+          p_room_id: string;
+        };
+        Returns: Json;
+      };
+      delete_staff_test: {
+        Args: {
+          p_expected_revision: number;
+          p_hospital_id: string;
+          p_test_id: string;
+        };
+        Returns: Json;
+      };
       find_staff_user_by_email: {
         Args: {
           p_email: string;

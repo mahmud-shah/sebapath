@@ -8,7 +8,7 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–8 are approved. Phase 9, staff invites, is in progress.
+Phases 0–9 are approved. Phase 9 added staff invites.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -50,7 +50,10 @@ Language and light, dark, or system appearance preferences persist locally.
 
 Hospital staff sign in at `/staff` with an authenticator app. A super admin
 adds and edits hospitals, adds hospital admins by email and grants super admin
-access. Hospital admins manage only the hospitals assigned to them.
+access. A new staff member is invited from a hospital's Admins tab with a
+single-use link that works for 48 hours; opening it lets them set a password
+and makes them an admin of that hospital. Hospital admins manage only the
+hospitals assigned to them.
 
 Staff maintain departments, rooms, tests and verified prices, test search
 names, preparation steps, items to bring and notices. They review patient
@@ -200,7 +203,7 @@ to GitHub. Credentials and local environment files must not be committed.
 Work proceeds one phase at a time. A later phase begins only after the
 current acceptance checklist passes and the developer explicitly approves it.
 
-Current checklist: [Phase 9](docs/phase-9-checklist.md).
+Latest checklist: [Phase 9](docs/phase-9-checklist.md).
 
 ## Documentation
 

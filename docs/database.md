@@ -228,7 +228,8 @@ Keep `sebapath_private` outside the schemas exposed through the Data API.
 
 ### First super admin
 
-1. Create the staff account in Supabase Authentication.
+1. Create the first staff account in Supabase Authentication. Later staff are
+   invited from the staff page instead (see Staff invites below).
 2. Run as `postgres` in the SQL Editor:
 
    ```sql

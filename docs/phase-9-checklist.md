@@ -1,6 +1,6 @@
 # Phase 9 — Staff invites
 
-Status: In progress. Phases 0–8 are approved.
+Status: Approved. Phases 0–9 are approved.
 
 ## Agreed scope
 
@@ -25,15 +25,15 @@ connected.
       opening and accepting invites.
 - [x] Part C: invite form and pending list in the Admins tab, and the invite
       acceptance page.
-- [ ] Part D: documentation.
+- [x] Part D: documentation.
 
 ## Final acceptance
 
-- [ ] Run the migration and the Phase 9 SQL test in the Supabase SQL Editor.
-- [ ] Invite a new email, open the link in a private window, set a password,
+- [x] Run the migration and the Phase 9 SQL test in the Supabase SQL Editor.
+- [x] Invite a new email, open the link in a private window, set a password,
       sign in and set up the authenticator app.
-- [ ] Confirm the new staff member manages only the invited hospital.
-- [ ] Confirm an expired, revoked or used link shows that it is unavailable.
-- [ ] Verify Bangla and English, light and dark appearance, and mobile layout.
-- [ ] Confirm no credentials or local environment files are staged.
-- [ ] Receive explicit Phase 9 approval.
+- [x] Confirm the new staff member manages only the invited hospital.
+- [x] Confirm an expired, revoked or used link shows that it is unavailable.
+- [x] Verify Bangla and English, light and dark appearance, and mobile layout.
+- [x] Confirm no credentials or local environment files are staged.
+- [x] Receive explicit Phase 9 approval.

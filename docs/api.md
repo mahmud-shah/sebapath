@@ -103,6 +103,9 @@ Database errors and credentials must not be returned to patients.
 Application JSON responses use no-store caching and the nosniff header.
 Next.js may generate its own responses for unsupported methods.
 
+Every response also carries the security headers listed in
+[deployment.md](deployment.md#security-headers).
+
 ## Search
 
 Search accepts Bangla, English, and explicitly stored Banglish aliases.

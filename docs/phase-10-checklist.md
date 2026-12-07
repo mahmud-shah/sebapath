@@ -1,0 +1,37 @@
+# Phase 10 — First deployment
+
+Status: In progress. Phases 0–9 are approved.
+
+## Agreed scope
+
+Publish the current website at `https://sebapath.tmahmud.tech` on Netlify's
+free plan, using the existing Supabase project on its free plan. The hospital
+data stays labeled as demonstration data.
+
+- Every response carries a Content-Security-Policy and other security headers.
+- Netlify builds with Node.js 24, read from `.nvmrc`.
+- The steps and settings for Netlify, the DNS record and Supabase are written
+  in [deployment.md](deployment.md).
+
+## Parts
+
+- [x] Part A: security headers, `.nvmrc` and the deployment guide.
+- [ ] Part B: Netlify project, environment variables, the `sebapath` DNS
+      record and the Supabase Site URL.
+- [ ] Part C: checks on the live site.
+
+## Final acceptance
+
+- [ ] `https://sebapath.tmahmud.tech` loads over HTTPS, and `http://`
+      redirects to it.
+- [ ] Pages carry the security headers, and the console shows no
+      Content-Security-Policy errors.
+- [ ] Hospital list, tests, test details, plan page, search and a broker
+      report work.
+- [ ] The installed app reopens saved pages offline.
+- [ ] Staff sign-in with the authenticator app, a staff invite and a report
+      status change work.
+- [ ] Verify Bangla and English, light and dark appearance, and mobile layout
+      on a phone.
+- [ ] Confirm no credentials or local environment files are staged.
+- [ ] Receive explicit Phase 10 approval.

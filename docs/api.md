@@ -41,7 +41,7 @@ Restart the production server after rebuilding changed application code.
 
 Replace path parameters with actual UUIDs. Do not include braces in URLs.
 
-Demo hospital UUID:
+In a development project with the seed, the demonstration hospital UUID is:
 
     10000000-0000-4000-8000-000000000001
 

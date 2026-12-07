@@ -10,7 +10,7 @@
 
 Patients do not need an account.
 
-Demo hospitals display a warning. Their information must not be used for
+Hospitals marked as demonstration data display a warning. Their information must not be used for
 hospital visits, payments, or test preparation.
 
 ## Routes

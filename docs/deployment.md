@@ -11,6 +11,9 @@ the existing Supabase project on its free plan. Netlify builds every push to
   Editor, and the SQL tests pass.
 - The first super admin exists and can sign in with the authenticator app
   (see [database.md](database.md)).
+- `supabase/scripts/remove-demonstration-hospitals.sql` has been run once, so
+  the database holds no demonstration hospital (see
+  [database.md](database.md#removing-demonstration-data)).
 
 ## 1. Create the Netlify site
 

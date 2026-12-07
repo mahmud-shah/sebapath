@@ -8,7 +8,8 @@ locations, and timings. Patients can organize selected tests into a shareable pl
 
 ## Current status
 
-Phases 0–9 are approved. Phase 9 added staff invites.
+Phases 0–9 are approved. Phase 9 added staff invites. Phase 10 prepares the
+first deployment at `https://sebapath.tmahmud.tech`.
 
 The application supports hospital selection, a paginated test directory,
 Bangla and English search, test details, and structured broker reporting.
@@ -43,8 +44,10 @@ selection order and is not a recommended visiting sequence.
 Automatic visiting order is deferred by agreement until structured schedules
 and verified sequencing rules are available.
 
-The current hospital data is demonstration data. It must not be used for
-real hospital visits, payments, or test preparation.
+Hospitals are added in the staff area. A new hospital starts hidden from
+patients and marked as demonstration data; staff make it visible and remove
+the mark once its information is verified. Patients see a warning on any
+visible hospital still marked as demonstration data.
 
 Language and light, dark, or system appearance preferences persist locally.
 
@@ -80,6 +83,7 @@ Android development is outside the current web implementation phases.
 - Vitest
 - Supabase PostgreSQL and Supabase Auth with multi-factor authentication for staff
 - Installable web app with a hand-written service worker for offline pages
+- Netlify hosting with a Content-Security-Policy and other security headers
 
 ## Requirements
 
@@ -93,10 +97,12 @@ Android development is outside the current web implementation phases.
 Create `.env.local` using the variable names in `.env.example`.
 
 Configure the Supabase project URL and publishable key for hospital data.
-Report submission also requires the server-only Supabase secret key.
+Report submission and staff invite acceptance also require the server-only
+Supabase secret key.
 
-Use a development project with the required schema and demo seed applied.
-Database setup is documented in [docs/database.md](docs/database.md).
+Use a Supabase project with the required schema applied. Database setup,
+the development seed and the removal of demonstration data are documented in
+[docs/database.md](docs/database.md).
 
 ## Development
 
@@ -161,7 +167,7 @@ Open http://localhost:3001 and inspect the page and browser console.
 | src/shared/lib           | HTTP, navigation, and Supabase helpers                          |
 | src/shared/preferences   | Language and appearance preferences                             |
 | src/shared/ui            | Reusable interface components                                   |
-| supabase                 | Database migrations, seed, and SQL tests                        |
+| supabase                 | Database migrations, seed, scripts, and SQL tests               |
 | docs                     | Architecture, behavior, and acceptance documentation            |
 
 ## Environment configuration
@@ -177,12 +183,11 @@ Actual local values belong in `.env.local`, which must not be committed.
 Variables beginning with `NEXT_PUBLIC_` are available to browser code.
 Never use that prefix for database passwords or secret/service-role keys.
 
-The secret key is used only by server-side report submission code.
-The browser submits reports through the application API.
+The secret key is used only by server-side report submission and staff
+invite acceptance code. The browser reaches both through the application API.
 
 ## Hospital data and privacy
 
-- Launch with Dhaka Medical College Hospital.
 - Every hospital-owned database record carries hospital_id.
 - Additional hospitals must be introduced through data rather than hospital-specific application code.
 - Demonstration data must be clearly labeled.
@@ -203,11 +208,12 @@ to GitHub. Credentials and local environment files must not be committed.
 Work proceeds one phase at a time. A later phase begins only after the
 current acceptance checklist passes and the developer explicitly approves it.
 
-Latest checklist: [Phase 9](docs/phase-9-checklist.md).
+Current checklist: [Phase 10](docs/phase-10-checklist.md).
 
 ## Documentation
 
 - [Database](docs/database.md)
+- [Deployment](docs/deployment.md)
 - [API](docs/api.md)
 - [Design system](docs/design-system.md)
 - [Hospital directory and search](docs/patient-directory.md)

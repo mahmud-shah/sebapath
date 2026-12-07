@@ -44,8 +44,8 @@ with invented preparation instructions, timings, prices, or locations.
 A missing boolean is not treated as an explicit no.
 An unknown price is not described as free.
 
-Demo hospitals display a warning. Demo prices are not presented as official
-prices, and demo hospitals do not expose map or helpline links.
+Hospitals marked as demonstration data display a warning. Their prices are not
+presented as official prices, and they do not expose map or helpline links.
 
 Synthetic coordinates used in automated tests are fixtures, not real
 hospital destinations.

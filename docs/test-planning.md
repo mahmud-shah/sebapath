@@ -8,8 +8,8 @@ checklist, shared-plan links, and location grouping.
 Automatic visiting order is deferred by agreement. Location grouping does not
 fulfil or replace a recommended visiting-sequence feature.
 
-The current hospital data is demonstration data and must not be used for
-real hospital visits, payments, or test preparation.
+Hospitals marked as demonstration data display a warning, and their data must
+not be used for real hospital visits, payments, or test preparation.
 
 ## Test selection
 

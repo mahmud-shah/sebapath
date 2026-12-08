@@ -63,6 +63,11 @@ names, preparation steps, items to bring and notices. They review patient
 reports and mark them reviewed, closed or new again. Every change is reviewed
 before it is saved, stale edits are rejected, and saves are audited.
 
+A super admin can delete a hospital, department, room, test, item to bring or
+notice after confirming. A record that something still uses is kept, and the
+editor lists what uses it. Patient reports are never deleted, and every
+deletion is audited.
+
 ## Delivery plan
 
 1. Build and test the web MVP.

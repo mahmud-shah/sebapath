@@ -11,16 +11,21 @@ real hospitals are added from the staff area.
 
 - Every response carries a Content-Security-Policy and other security headers.
 - Netlify builds with Node.js 24, read from `.nvmrc`.
+- Super admins can delete hospitals, departments, rooms, tests, items to bring
+  and notices that nothing else uses; deletions are audited.
 - The steps and settings for Netlify, the DNS record and Supabase are written
   in [deployment.md](deployment.md).
 
 ## Parts
 
 - [x] Part A: security headers, `.nvmrc` and the deployment guide.
-- [ ] Part B: removal of the demonstration hospital, the Netlify project,
-      environment variables, the `sebapath` DNS record and the Supabase Site
-      URL.
-- [ ] Part C: checks on the live site.
+- [x] Removal of the demonstration hospital.
+- [ ] Part B: super admin deletes for hospitals, departments, rooms, tests,
+      items to bring and notices, blocked while anything still uses the
+      record.
+- [ ] Part C: the Netlify project, environment variables, the `sebapath` DNS
+      record and the Supabase Site URL.
+- [ ] Part D: checks on the live site.
 
 ## Final acceptance
 
@@ -29,6 +34,8 @@ real hospitals are added from the staff area.
 - [ ] Pages carry the security headers, and the console shows no
       Content-Security-Policy errors.
 - [ ] No demonstration hospital or demo label appears on the live site.
+- [ ] A super admin can delete an unused record; a used record is kept with
+      the list of what uses it; a hospital admin sees no Delete button.
 - [ ] With the first verified hospital, the hospital list, tests, test
       details, plan page, search and a broker report work.
 - [ ] The installed app reopens saved pages offline.

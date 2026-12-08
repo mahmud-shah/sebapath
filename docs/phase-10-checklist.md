@@ -20,7 +20,7 @@ real hospitals are added from the staff area.
 
 - [x] Part A: security headers, `.nvmrc` and the deployment guide.
 - [x] Removal of the demonstration hospital.
-- [ ] Part B: super admin deletes for hospitals, departments, rooms, tests,
+- [x] Part B: super admin deletes for hospitals, departments, rooms, tests,
       items to bring and notices, blocked while anything still uses the
       record.
 - [ ] Part C: the Netlify project, environment variables, the `sebapath` DNS
@@ -34,7 +34,7 @@ real hospitals are added from the staff area.
 - [ ] Pages carry the security headers, and the console shows no
       Content-Security-Policy errors.
 - [ ] No demonstration hospital or demo label appears on the live site.
-- [ ] A super admin can delete an unused record; a used record is kept with
+- [x] A super admin can delete an unused record; a used record is kept with
       the list of what uses it; a hospital admin sees no Delete button.
 - [ ] With the first verified hospital, the hospital list, tests, test
       details, plan page, search and a broker report work.

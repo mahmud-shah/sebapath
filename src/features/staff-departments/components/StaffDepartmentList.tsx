@@ -17,6 +17,7 @@ import styles from './StaffDepartmentList.module.css';
 type Props = Readonly<{
   userId: string;
   hospitalId: string;
+  canDelete: boolean;
   onCheckState: () => void;
 }>;
 
@@ -41,6 +42,7 @@ export function StaffDepartmentList(props: Props) {
 function StaffDepartmentListContent({
   userId,
   hospitalId,
+  canDelete,
   onCheckState,
   revealId,
   onReload,
@@ -112,6 +114,7 @@ function StaffDepartmentListContent({
 
       {editing !== undefined && state.status === 'resolved' ? (
         <StaffDepartmentEditor
+          canDelete={canDelete}
           userId={userId}
           hospitalId={hospitalId}
           department={editing}

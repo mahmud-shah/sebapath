@@ -664,7 +664,14 @@ describe('StaffTestAliasEditor', () => {
       data: { user_id: userId, hospital_id: hospitalId, tests: [test] },
     });
 
-    render(<StaffTestList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffTestList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.open}: ${test.name_en}` }),

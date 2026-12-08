@@ -64,7 +64,14 @@ describe('StaffDepartmentList', () => {
   it('shows loading while the request is pending', () => {
     fetchMock.mockReturnValue(new Promise<StaffDepartmentsResult>(() => {}));
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(screen.getByRole('status').textContent).toBe(getStaffDepartmentsMessages('en').loading);
     expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true');
@@ -77,7 +84,12 @@ describe('StaffDepartmentList', () => {
       preferences.locale = locale;
 
       render(
-        <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+        <StaffDepartmentList
+          canDelete={false}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
       );
 
       await screen.findByText('Pathology');
@@ -97,7 +109,14 @@ describe('StaffDepartmentList', () => {
       data: { user_id: userId, hospital_id: hospitalId, departments: [] },
     });
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(await screen.findByText(getStaffDepartmentsMessages('en').empty)).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
@@ -107,7 +126,14 @@ describe('StaffDepartmentList', () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValueOnce({ status: 'unavailable' });
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', {
@@ -132,7 +158,12 @@ describe('StaffDepartmentList', () => {
     fetchMock.mockResolvedValue({ status });
 
     render(
-      <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     expect(await screen.findByText(getStaffDepartmentsMessages('en')[status])).toBeDefined();
@@ -150,7 +181,14 @@ describe('StaffDepartmentList', () => {
   it('handles an unexpected rejection', async () => {
     fetchMock.mockRejectedValue(new Error('Network failure'));
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(await screen.findByText(getStaffDepartmentsMessages('en').unavailable)).toBeDefined();
   });
@@ -158,14 +196,24 @@ describe('StaffDepartmentList', () => {
   it('changes language without fetching again', async () => {
     const onCheckState = vi.fn();
     const { rerender } = render(
-      <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     await screen.findByText('Pathology');
     preferences.locale = 'bn';
 
     rerender(
-      <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     expect(
@@ -182,7 +230,12 @@ describe('StaffDepartmentList', () => {
     async (_kind, nextUser, nextHospital) => {
       const onCheckState = vi.fn();
       const { rerender } = render(
-        <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+        <StaffDepartmentList
+          canDelete={false}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={onCheckState}
+        />,
       );
 
       await screen.findByText('Pathology');
@@ -191,6 +244,7 @@ describe('StaffDepartmentList', () => {
 
       rerender(
         <StaffDepartmentList
+          canDelete={false}
           userId={nextUser}
           hospitalId={nextHospital}
           onCheckState={onCheckState}
@@ -222,13 +276,19 @@ describe('StaffDepartmentList', () => {
 
     const onCheckState = vi.fn();
     const { rerender } = render(
-      <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     const oldSignal = fetchMock.mock.calls[0]?.[2];
 
     rerender(
       <StaffDepartmentList
+        canDelete={false}
         userId={userId}
         hospitalId={otherHospitalId}
         onCheckState={onCheckState}
@@ -256,7 +316,12 @@ describe('StaffDepartmentList', () => {
     );
 
     const { unmount } = render(
-      <StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     const signal = fetchMock.mock.calls[0]?.[2];

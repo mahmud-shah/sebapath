@@ -67,7 +67,12 @@ describe('StaffChecklistItemList', () => {
     fetchMock.mockReturnValue(new Promise<StaffChecklistItemsResult>(() => {}));
 
     render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole('status').textContent).toBe(
@@ -81,7 +86,12 @@ describe('StaffChecklistItemList', () => {
     preferences.locale = locale;
 
     render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     await screen.findByText('National ID card');
@@ -103,7 +113,12 @@ describe('StaffChecklistItemList', () => {
     });
 
     render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     expect(await screen.findByText(getStaffChecklistItemsMessages('en').empty)).toBeDefined();
@@ -115,7 +130,12 @@ describe('StaffChecklistItemList', () => {
     fetchMock.mockResolvedValueOnce({ status: 'unavailable' });
 
     render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     await user.click(
@@ -142,6 +162,7 @@ describe('StaffChecklistItemList', () => {
 
     render(
       <StaffChecklistItemList
+        canDelete={false}
         userId={userId}
         hospitalId={hospitalId}
         onCheckState={onCheckState}
@@ -164,7 +185,12 @@ describe('StaffChecklistItemList', () => {
     fetchMock.mockRejectedValue(new Error('Network failure'));
 
     render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     expect(await screen.findByText(getStaffChecklistItemsMessages('en').unavailable)).toBeDefined();
@@ -174,6 +200,7 @@ describe('StaffChecklistItemList', () => {
     const onCheckState = vi.fn();
     const { rerender } = render(
       <StaffChecklistItemList
+        canDelete={false}
         userId={userId}
         hospitalId={hospitalId}
         onCheckState={onCheckState}
@@ -185,6 +212,7 @@ describe('StaffChecklistItemList', () => {
 
     rerender(
       <StaffChecklistItemList
+        canDelete={false}
         userId={userId}
         hospitalId={hospitalId}
         onCheckState={onCheckState}
@@ -206,6 +234,7 @@ describe('StaffChecklistItemList', () => {
       const onCheckState = vi.fn();
       const { rerender } = render(
         <StaffChecklistItemList
+          canDelete={false}
           userId={userId}
           hospitalId={hospitalId}
           onCheckState={onCheckState}
@@ -218,6 +247,7 @@ describe('StaffChecklistItemList', () => {
 
       rerender(
         <StaffChecklistItemList
+          canDelete={false}
           userId={nextUser}
           hospitalId={nextHospital}
           onCheckState={onCheckState}
@@ -250,6 +280,7 @@ describe('StaffChecklistItemList', () => {
     const onCheckState = vi.fn();
     const { rerender } = render(
       <StaffChecklistItemList
+        canDelete={false}
         userId={userId}
         hospitalId={hospitalId}
         onCheckState={onCheckState}
@@ -260,6 +291,7 @@ describe('StaffChecklistItemList', () => {
 
     rerender(
       <StaffChecklistItemList
+        canDelete={false}
         userId={userId}
         hospitalId={otherHospitalId}
         onCheckState={onCheckState}
@@ -287,7 +319,12 @@ describe('StaffChecklistItemList', () => {
     );
 
     const { unmount } = render(
-      <StaffChecklistItemList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffChecklistItemList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     const signal = fetchMock.mock.calls[0]?.[2];

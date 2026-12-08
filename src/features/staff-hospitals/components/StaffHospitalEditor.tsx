@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
+import { StaffDeleteControl } from '@/features/staff-deletion/components/StaffDeleteControl';
 import { appConfig } from '@/shared/config/app';
 import { getStaffHospitalEditorMessages } from '@/shared/i18n/get-staff-hospital-editor-messages';
 import { usePreferences } from '@/shared/preferences/hooks/use-preferences';
@@ -29,6 +30,7 @@ import styles from './StaffHospitalEditor.module.css';
 type Props = Readonly<{
   userId: string;
   hospitalId: string | null;
+  canDelete: boolean;
   onCancel: () => void;
   onReload: (hospitalId: string | null) => void;
   onCheckState: () => void;
@@ -168,6 +170,7 @@ function EditorLoader(props: Props & Readonly<{ hospitalId: string; onRetry: () 
 
 function EditorForm({
   hospital,
+  canDelete,
   onCancel,
   onReload,
   onCheckState,
@@ -187,6 +190,7 @@ function EditorForm({
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffHospitalSaveResult['status'] | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [deleteActive, setDeleteActive] = useState(false);
 
   useEffect(() => {
     mounted.current = true;
@@ -237,7 +241,7 @@ function EditorForm({
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting.current || busy || blocked || review !== null) {
+    if (submitting.current || busy || blocked || review !== null || deleteActive) {
       return;
     }
 
@@ -349,7 +353,10 @@ function EditorForm({
         {hospital === null ? messages.create : messages.edit}
       </h3>
 
-      <fieldset className={styles.fields} disabled={busy || blocked || review !== null}>
+      <fieldset
+        className={styles.fields}
+        disabled={busy || blocked || review !== null || deleteActive}
+      >
         <Input
           id={`${id}-slug`}
           name="slug"
@@ -572,7 +579,7 @@ function EditorForm({
         </div>
       ) : null}
 
-      {!busy && !blocked && review === null ? (
+      {!busy && !blocked && review === null && !deleteActive ? (
         <div className={styles.actions}>
           <Button type="submit">{messages.review}</Button>
           <Button variant="secondary" onClick={onCancel}>
@@ -597,6 +604,19 @@ function EditorForm({
             </Button>
           )}
         </div>
+      ) : null}
+      {canDelete && hospital !== null ? (
+        <StaffDeleteControl
+          kind="hospital"
+          hospitalId={hospital.hospital_id}
+          recordId={hospital.hospital_id}
+          expectedRevision={hospital.revision}
+          disabled={busy || blocked || review !== null}
+          onActiveChange={setDeleteActive}
+          onDeleted={() => onReload(null)}
+          onReload={() => onReload(hospital.hospital_id)}
+          onCheckState={onCheckState}
+        />
       ) : null}
     </form>
   );

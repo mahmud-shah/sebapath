@@ -18,6 +18,7 @@ import styles from './StaffNoticeList.module.css';
 type Props = Readonly<{
   userId: string;
   hospitalId: string;
+  canDelete: boolean;
   onCheckState: () => void;
 }>;
 
@@ -42,6 +43,7 @@ export function StaffNoticeList(props: Props) {
 function StaffNoticeListContent({
   userId,
   hospitalId,
+  canDelete,
   onCheckState,
   revealId,
   onReload,
@@ -118,6 +120,7 @@ function StaffNoticeListContent({
 
       {editing !== undefined && state.status === 'resolved' ? (
         <StaffNoticeEditor
+          canDelete={canDelete}
           userId={userId}
           hospitalId={hospitalId}
           notice={editing}

@@ -1,0 +1,101 @@
+import type { Locale } from './types';
+
+const messages = {
+  bn: {
+    delete: 'মুছে ফেলুন',
+    confirm: 'হ্যাঁ, মুছে ফেলুন',
+    cancel: 'বাতিল করুন',
+    deleting: 'মুছে ফেলা হচ্ছে…',
+    question: {
+      hospital: 'এই হাসপাতালটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।',
+      department: 'এই বিভাগটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।',
+      room: 'এই কক্ষটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।',
+      test: 'এই পরীক্ষাটি মুছে ফেলবেন? এর অনুসন্ধানের নাম, প্রস্তুতির ধাপ ও প্রয়োজনীয় জিনিসের তালিকাও মুছে যাবে। এটি আর ফেরানো যাবে না।',
+      'checklist-item': 'এই প্রয়োজনীয় জিনিসটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।',
+      notice: 'এই নোটিশটি মুছে ফেলবেন? এটি আর ফেরানো যাবে না।',
+    },
+    inUse: {
+      hospital: 'এই হাসপাতালে এখনও তথ্য আছে, তাই মুছে ফেলা যায়নি:',
+      department: 'এই বিভাগটি এখনও ব্যবহৃত হচ্ছে, তাই মুছে ফেলা যায়নি:',
+      room: 'এই কক্ষটি এখনও ব্যবহৃত হচ্ছে, তাই মুছে ফেলা যায়নি:',
+      test: 'এই পরীক্ষাটি এখনও ব্যবহৃত হচ্ছে, তাই মুছে ফেলা যায়নি:',
+      'checklist-item': 'এই প্রয়োজনীয় জিনিসটি এখনও ব্যবহৃত হচ্ছে, তাই মুছে ফেলা যায়নি:',
+      notice: 'এই নোটিশটি মুছে ফেলা যায়নি।',
+    },
+    inUseHint: 'আগে এগুলো বদলান বা মুছে ফেলুন।',
+    reportsHint: 'রোগীদের রিপোর্ট মুছে ফেলা যায় না। প্রয়োজনে এটি নিষ্ক্রিয় করুন।',
+    usage: {
+      departments: 'বিভাগ',
+      rooms: 'কক্ষ',
+      tests: 'পরীক্ষা',
+      checklistItems: 'প্রয়োজনীয় জিনিস',
+      notices: 'নোটিশ',
+      brokerReports: 'রোগীদের রিপোর্ট',
+      admins: 'সক্রিয় প্রশাসক',
+      invites: 'অপেক্ষমাণ আমন্ত্রণ',
+    },
+    invalid: 'এটি এখান থেকে মুছে ফেলা যাচ্ছে না। বর্তমান তালিকা আবার আনুন।',
+    'not-found': 'এটি আর নেই। হয়তো আগেই মুছে ফেলা হয়েছে। বর্তমান তালিকা আবার আনুন।',
+    conflict: 'তথ্য ইতিমধ্যে বদলেছে। বর্তমান তালিকা এনে আবার চেষ্টা করুন।',
+    unavailable: 'মুছে ফেলা যায়নি, কিছুই বদলায়নি। আবার চেষ্টা করুন।',
+    'outcome-unknown':
+      'মুছে ফেলা হয়েছে কি না নিশ্চিত হওয়া যায়নি। আবার চেষ্টার আগে বর্তমান তালিকা দেখে নিন।',
+    'signed-out': 'আপনার সেশন শেষ হয়েছে। আবার সাইন ইন করুন।',
+    'mfa-required': 'মুছে ফেলার আগে নিরাপত্তা যাচাই সম্পন্ন করুন।',
+    'account-unavailable': 'এই অ্যাকাউন্ট দিয়ে বর্তমানে কিছু মুছে ফেলা যাচ্ছে না।',
+    forbidden: 'শুধু সুপার অ্যাডমিন মুছে ফেলতে পারেন।',
+    reload: 'বর্তমান তালিকা আনুন',
+    checkAccess: 'অ্যাকাউন্টের অনুমতি যাচাই করুন',
+  },
+  en: {
+    delete: 'Delete',
+    confirm: 'Yes, delete',
+    cancel: 'Cancel',
+    deleting: 'Deleting…',
+    question: {
+      hospital: 'Delete this hospital? This cannot be undone.',
+      department: 'Delete this department? This cannot be undone.',
+      room: 'Delete this room? This cannot be undone.',
+      test: 'Delete this test? Its search names, preparation steps and items to bring are deleted with it. This cannot be undone.',
+      'checklist-item': 'Delete this item to bring? This cannot be undone.',
+      notice: 'Delete this notice? This cannot be undone.',
+    },
+    inUse: {
+      hospital: 'This hospital still has information, so it was not deleted:',
+      department: 'This department is still in use, so it was not deleted:',
+      room: 'This room is still in use, so it was not deleted:',
+      test: 'This test is still in use, so it was not deleted:',
+      'checklist-item': 'This item to bring is still in use, so it was not deleted:',
+      notice: 'This notice was not deleted.',
+    },
+    inUseHint: 'Change or delete these first.',
+    reportsHint: 'Patient reports cannot be deleted. Make it inactive instead if needed.',
+    usage: {
+      departments: 'Departments',
+      rooms: 'Rooms',
+      tests: 'Tests',
+      checklistItems: 'Items to bring',
+      notices: 'Notices',
+      brokerReports: 'Patient reports',
+      admins: 'Active admins',
+      invites: 'Pending invites',
+    },
+    invalid: 'This cannot be deleted from here. Load the current list again.',
+    'not-found':
+      'This no longer exists. It may already have been deleted. Load the current list again.',
+    conflict: 'This has changed since it was loaded. Load the current list and try again.',
+    unavailable: 'It could not be deleted and nothing changed. Try again.',
+    'outcome-unknown':
+      'It is not certain whether this was deleted. Check the current list before trying again.',
+    'signed-out': 'Your session has ended. Sign in again.',
+    'mfa-required': 'Complete the security check before deleting.',
+    'account-unavailable': 'This account cannot delete anything right now.',
+    forbidden: 'Only a super admin can delete.',
+    reload: 'Load current list',
+    checkAccess: 'Check account access',
+  },
+} as const;
+
+export function getStaffDeletionMessages(locale: Locale) {
+  return messages[locale];
+}

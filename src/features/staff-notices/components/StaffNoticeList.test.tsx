@@ -86,7 +86,14 @@ describe('StaffNoticeList', () => {
   it('shows loading while the request is pending', () => {
     fetchMock.mockReturnValue(new Promise<StaffNoticesResult>(() => {}));
 
-    render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(screen.getByRole('status').textContent).toBe(getStaffNoticesMessages('en').loading);
     expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true');
@@ -105,7 +112,14 @@ describe('StaffNoticeList', () => {
         timeZone: 'Asia/Dhaka',
       });
 
-      render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+      render(
+        <StaffNoticeList
+          canDelete={false}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
+      );
 
       const title = await screen.findByText(locale === 'bn' ? 'এক্স-রে বন্ধ' : 'X-ray closed');
       const [closed, hours] = screen.getAllByRole('listitem') as [HTMLElement, HTMLElement];
@@ -140,7 +154,14 @@ describe('StaffNoticeList', () => {
     process.env.TZ = 'America/New_York';
 
     try {
-      render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+      render(
+        <StaffNoticeList
+          canDelete={false}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
+      );
 
       const [closed] = (await screen.findAllByRole('listitem')) as [HTMLElement];
 
@@ -156,7 +177,14 @@ describe('StaffNoticeList', () => {
       data: { user_id: userId, hospital_id: hospitalId, notices: [] },
     });
 
-    render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(await screen.findByText(getStaffNoticesMessages('en').empty)).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
@@ -166,7 +194,14 @@ describe('StaffNoticeList', () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValueOnce({ status: 'unavailable' });
 
-    render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', {
@@ -190,7 +225,14 @@ describe('StaffNoticeList', () => {
     const onCheckState = vi.fn();
     fetchMock.mockResolvedValue({ status });
 
-    render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />);
+    render(
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
+    );
 
     expect(await screen.findByText(getStaffNoticesMessages('en')[status])).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
@@ -207,7 +249,14 @@ describe('StaffNoticeList', () => {
   it('handles an unexpected rejection', async () => {
     fetchMock.mockRejectedValue(new Error('Network failure'));
 
-    render(<StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     expect(await screen.findByText(getStaffNoticesMessages('en').unavailable)).toBeDefined();
   });
@@ -215,14 +264,24 @@ describe('StaffNoticeList', () => {
   it('changes language without fetching again', async () => {
     const onCheckState = vi.fn();
     const { rerender } = render(
-      <StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     await screen.findByText('X-ray closed');
     preferences.locale = 'bn';
 
     rerender(
-      <StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     expect(
@@ -239,7 +298,12 @@ describe('StaffNoticeList', () => {
     async (_kind, nextUser, nextHospital) => {
       const onCheckState = vi.fn();
       const { rerender } = render(
-        <StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+        <StaffNoticeList
+          canDelete={false}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={onCheckState}
+        />,
       );
 
       await screen.findByText('X-ray closed');
@@ -247,7 +311,12 @@ describe('StaffNoticeList', () => {
       fetchMock.mockReturnValue(new Promise<StaffNoticesResult>(() => {}));
 
       rerender(
-        <StaffNoticeList userId={nextUser} hospitalId={nextHospital} onCheckState={onCheckState} />,
+        <StaffNoticeList
+          canDelete={false}
+          userId={nextUser}
+          hospitalId={nextHospital}
+          onCheckState={onCheckState}
+        />,
       );
 
       expect(oldSignal?.aborted).toBe(true);
@@ -273,13 +342,23 @@ describe('StaffNoticeList', () => {
 
     const onCheckState = vi.fn();
     const { rerender } = render(
-      <StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={onCheckState} />,
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     const oldSignal = fetchMock.mock.calls[0]?.[2];
 
     rerender(
-      <StaffNoticeList userId={userId} hospitalId={otherHospitalId} onCheckState={onCheckState} />,
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={otherHospitalId}
+        onCheckState={onCheckState}
+      />,
     );
 
     await screen.findByText(getStaffNoticesMessages('en').empty);
@@ -303,7 +382,12 @@ describe('StaffNoticeList', () => {
     );
 
     const { unmount } = render(
-      <StaffNoticeList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />,
+      <StaffNoticeList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
     );
 
     const signal = fetchMock.mock.calls[0]?.[2];

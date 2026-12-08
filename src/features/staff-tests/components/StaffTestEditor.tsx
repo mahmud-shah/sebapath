@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from 'react';
 
+import { StaffDeleteControl } from '@/features/staff-deletion/components/StaffDeleteControl';
 import { fetchStaffDepartments } from '@/features/staff-departments/services/fetch-staff-departments';
 import type { StaffDepartment } from '@/features/staff-departments/types/staff-department';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
@@ -36,6 +37,7 @@ import styles from './StaffTestEditor.module.css';
 type Props = Readonly<{
   userId: string;
   hospitalId: string;
+  canDelete: boolean;
   test: StaffTest | null;
   onCancel: () => void;
   onReload: (recordId: string | null) => void;
@@ -144,7 +146,15 @@ function TextArea({
   );
 }
 
-function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckState }: Props) {
+function EditorContent({
+  userId,
+  hospitalId,
+  canDelete,
+  test,
+  onCancel,
+  onReload,
+  onCheckState,
+}: Props) {
   const { locale } = usePreferences();
   const messages = getStaffTestEditorMessages(locale);
   const id = useId();
@@ -158,6 +168,7 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffTestSaveResult['status'] | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [deleteActive, setDeleteActive] = useState(false);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [optionsState, setOptionsState] = useState<OptionsState>({ status: 'loading' });
 
@@ -308,7 +319,7 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting.current || busy || blocked || review !== null || !canSave) {
+    if (submitting.current || busy || blocked || review !== null || deleteActive || !canSave) {
       return;
     }
 
@@ -463,7 +474,10 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
         </div>
       ) : null}
 
-      <fieldset className={styles.fields} disabled={busy || blocked || review !== null}>
+      <fieldset
+        className={styles.fields}
+        disabled={busy || blocked || review !== null || deleteActive}
+      >
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{messages.basics}</legend>
 
@@ -753,7 +767,7 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
         </div>
       ) : null}
 
-      {!busy && !blocked && review === null ? (
+      {!busy && !blocked && review === null && !deleteActive ? (
         <div className={styles.actions}>
           <Button type="submit" disabled={!canSave}>
             {messages.review}
@@ -777,6 +791,19 @@ function EditorContent({ userId, hospitalId, test, onCancel, onReload, onCheckSt
             </Button>
           )}
         </div>
+      ) : null}
+      {canDelete && test !== null ? (
+        <StaffDeleteControl
+          kind="test"
+          hospitalId={hospitalId}
+          recordId={test.test_id}
+          expectedRevision={test.revision}
+          disabled={busy || blocked || review !== null}
+          onActiveChange={setDeleteActive}
+          onDeleted={() => onReload(null)}
+          onReload={() => onReload(test.test_id)}
+          onCheckState={onCheckState}
+        />
       ) : null}
     </form>
   );

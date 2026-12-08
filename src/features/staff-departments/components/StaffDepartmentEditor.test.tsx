@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sendStaffDeletion } from '@/features/staff-deletion/services/send-staff-deletion';
+import { getStaffDeletionMessages } from '@/shared/i18n/get-staff-deletion-messages';
 import { getStaffDepartmentEditorMessages } from '@/shared/i18n/get-staff-department-editor-messages';
 import type { Locale } from '@/shared/i18n/types';
 
@@ -20,6 +22,10 @@ const preferences = vi.hoisted(() => ({
 
 vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
   usePreferences: () => preferences,
+}));
+
+vi.mock('@/features/staff-deletion/services/send-staff-deletion', () => ({
+  sendStaffDeletion: vi.fn(),
 }));
 
 vi.mock('../services/send-staff-department-change', () => ({
@@ -54,6 +60,7 @@ function setup(initial: StaffDepartment | null = department) {
   const props = {
     userId,
     hospitalId,
+    canDelete: false,
     department: initial,
     onCancel: vi.fn(),
     onReload: vi.fn(),
@@ -458,7 +465,14 @@ describe('StaffDepartmentEditor', () => {
       });
     saveMock.mockResolvedValue({ status: 'saved', data: saved });
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
@@ -512,7 +526,14 @@ describe('StaffDepartmentEditor', () => {
       data: updatedDepartment,
     });
 
-    render(<StaffDepartmentList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffDepartmentList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', {
@@ -556,4 +577,82 @@ describe('StaffDepartmentEditor', () => {
       }),
     );
   });
+
+  it('offers deletion only to a super admin editing a saved department', async () => {
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffDepartmentEditorMessages(preferences.locale).review;
+    const saved = setup();
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+
+    saved.rerender(<StaffDepartmentEditor {...saved.props} canDelete />);
+    expect(await screen.findByRole('button', { name: deletion.delete })).toBeTruthy();
+
+    cleanup();
+    const created = setup(null);
+    created.rerender(<StaffDepartmentEditor {...created.props} canDelete />);
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+  });
+
+  it('locks the form while deleting the department and reloads the list afterwards', async () => {
+    vi.mocked(sendStaffDeletion).mockResolvedValue({ status: 'deleted' });
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffDepartmentEditorMessages(preferences.locale).review;
+    const user = userEvent.setup();
+    const { container, rerender, props } = setup();
+
+    rerender(<StaffDepartmentEditor {...props} canDelete />);
+    await user.click(await screen.findByRole('button', { name: deletion.delete }));
+
+    const fields = container.querySelector('fieldset');
+    expect(fields?.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: review })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: deletion.cancel }));
+    expect(fields?.disabled).toBe(false);
+    expect(screen.getByRole('button', { name: review })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: deletion.delete }));
+    await user.click(screen.getByRole('button', { name: deletion.confirm }));
+
+    expect(vi.mocked(sendStaffDeletion)).toHaveBeenCalledExactlyOnceWith('department', {
+      hospitalId: hospitalId,
+      recordId: department.department_id,
+      expectedRevision: department.revision,
+    });
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it.each([true, false])(
+    'passes the delete permission %s from the department list to its editor',
+    async (canDelete) => {
+      const user = userEvent.setup();
+      const messages = getStaffDepartmentEditorMessages('en');
+      const deletion = getStaffDeletionMessages('en');
+
+      fetchMock.mockResolvedValue({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, departments: [department] },
+      });
+
+      render(
+        <StaffDepartmentList
+          canDelete={canDelete}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
+      );
+
+      await user.click(
+        await screen.findByRole('button', { name: `${messages.edit}: ${department.name_en}` }),
+      );
+      await screen.findByRole('button', { name: messages.review });
+
+      expect(screen.queryByRole('button', { name: deletion.delete }) !== null).toBe(canDelete);
+    },
+  );
 });

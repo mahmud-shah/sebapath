@@ -4,8 +4,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sendStaffDeletion } from '@/features/staff-deletion/services/send-staff-deletion';
 import { fetchStaffDepartments } from '@/features/staff-departments/services/fetch-staff-departments';
 import type { StaffDepartmentsResult } from '@/features/staff-departments/types/staff-departments-result';
+import { getStaffDeletionMessages } from '@/shared/i18n/get-staff-deletion-messages';
 import { getStaffRoomEditorMessages } from '@/shared/i18n/get-staff-room-editor-messages';
 import type { Locale } from '@/shared/i18n/types';
 
@@ -22,6 +24,10 @@ const preferences = vi.hoisted(() => ({
 
 vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
   usePreferences: () => preferences,
+}));
+
+vi.mock('@/features/staff-deletion/services/send-staff-deletion', () => ({
+  sendStaffDeletion: vi.fn(),
 }));
 
 vi.mock('../services/send-staff-room-change', () => ({
@@ -117,6 +123,7 @@ function setup(initial: StaffRoom | null = room) {
   const props = {
     userId,
     hospitalId,
+    canDelete: false,
     room: initial,
     onCancel: vi.fn(),
     onReload: vi.fn(),
@@ -673,7 +680,14 @@ describe('StaffRoomEditor', () => {
       });
     saveMock.mockResolvedValue({ status: 'saved', data: saved });
 
-    render(<StaffRoomList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffRoomList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
@@ -712,7 +726,14 @@ describe('StaffRoomEditor', () => {
       });
     saveMock.mockResolvedValue({ status: 'saved', data: updatedRoom });
 
-    render(<StaffRoomList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffRoomList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.edit}: ${room.name_en}` }),
@@ -753,7 +774,14 @@ describe('StaffRoomEditor', () => {
       data: { user_id: userId, hospital_id: hospitalId, rooms: [room] },
     });
 
-    render(<StaffRoomList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffRoomList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(await screen.findByRole('button', { name: messages.create }));
 
@@ -766,4 +794,82 @@ describe('StaffRoomEditor', () => {
     expect(screen.getByText(room.name_en)).toBeDefined();
     expect(saveMock).not.toHaveBeenCalled();
   });
+
+  it('offers deletion only to a super admin editing a saved room', async () => {
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffRoomEditorMessages(preferences.locale).review;
+    const saved = setup();
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+
+    saved.rerender(<StaffRoomEditor {...saved.props} canDelete />);
+    expect(await screen.findByRole('button', { name: deletion.delete })).toBeTruthy();
+
+    cleanup();
+    const created = setup(null);
+    created.rerender(<StaffRoomEditor {...created.props} canDelete />);
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+  });
+
+  it('locks the form while deleting the room and reloads the list afterwards', async () => {
+    vi.mocked(sendStaffDeletion).mockResolvedValue({ status: 'deleted' });
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffRoomEditorMessages(preferences.locale).review;
+    const user = userEvent.setup();
+    const { container, rerender, props } = setup();
+
+    rerender(<StaffRoomEditor {...props} canDelete />);
+    await user.click(await screen.findByRole('button', { name: deletion.delete }));
+
+    const fields = container.querySelector('fieldset');
+    expect(fields?.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: review })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: deletion.cancel }));
+    expect(fields?.disabled).toBe(false);
+    expect(screen.getByRole('button', { name: review })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: deletion.delete }));
+    await user.click(screen.getByRole('button', { name: deletion.confirm }));
+
+    expect(vi.mocked(sendStaffDeletion)).toHaveBeenCalledExactlyOnceWith('room', {
+      hospitalId: hospitalId,
+      recordId: room.room_id,
+      expectedRevision: room.revision,
+    });
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it.each([true, false])(
+    'passes the delete permission %s from the room list to its editor',
+    async (canDelete) => {
+      const user = userEvent.setup();
+      const messages = getStaffRoomEditorMessages('en');
+      const deletion = getStaffDeletionMessages('en');
+
+      roomsMock.mockResolvedValue({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, rooms: [room] },
+      });
+
+      render(
+        <StaffRoomList
+          canDelete={canDelete}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
+      );
+
+      await user.click(
+        await screen.findByRole('button', { name: `${messages.edit}: ${room.name_en}` }),
+      );
+      await screen.findByRole('button', { name: messages.review });
+
+      expect(screen.queryByRole('button', { name: deletion.delete }) !== null).toBe(canDelete);
+    },
+  );
 });

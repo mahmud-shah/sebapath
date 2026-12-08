@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from 'react';
 
+import { StaffDeleteControl } from '@/features/staff-deletion/components/StaffDeleteControl';
 import { noticeTypes, toNoticeType } from '@/features/notices/utils/notice-type';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
 import type { StaffRoom } from '@/features/staff-rooms/types/staff-room';
@@ -36,6 +37,7 @@ import styles from './StaffNoticeEditor.module.css';
 type Props = Readonly<{
   userId: string;
   hospitalId: string;
+  canDelete: boolean;
   notice: StaffNotice | null;
   onCancel: () => void;
   onReload: (recordId: string | null) => void;
@@ -106,7 +108,15 @@ function TextArea({
   );
 }
 
-function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheckState }: Props) {
+function EditorContent({
+  userId,
+  hospitalId,
+  canDelete,
+  notice,
+  onCancel,
+  onReload,
+  onCheckState,
+}: Props) {
   const { locale } = usePreferences();
   const messages = getStaffNoticeEditorMessages(locale);
   const id = useId();
@@ -122,6 +132,7 @@ function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheck
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<StaffNoticeSaveResult['status'] | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [deleteActive, setDeleteActive] = useState(false);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [optionsState, setOptionsState] = useState<OptionsState>({ status: 'loading' });
 
@@ -224,7 +235,7 @@ function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheck
   function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submitting.current || busy || blocked || review !== null || !canSave) {
+    if (submitting.current || busy || blocked || review !== null || deleteActive || !canSave) {
       return;
     }
 
@@ -315,7 +326,10 @@ function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheck
         {notice === null ? messages.create : messages.edit}
       </h5>
 
-      <fieldset className={styles.fields} disabled={busy || blocked || review !== null}>
+      <fieldset
+        className={styles.fields}
+        disabled={busy || blocked || review !== null || deleteActive}
+      >
         <Select
           id={`${id}-type`}
           name="noticeType"
@@ -534,7 +548,7 @@ function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheck
         </div>
       ) : null}
 
-      {!busy && !blocked && review === null ? (
+      {!busy && !blocked && review === null && !deleteActive ? (
         <div className={styles.actions}>
           <Button type="submit" disabled={!canSave}>
             {messages.review}
@@ -561,6 +575,19 @@ function EditorContent({ userId, hospitalId, notice, onCancel, onReload, onCheck
             </Button>
           )}
         </div>
+      ) : null}
+      {canDelete && notice !== null ? (
+        <StaffDeleteControl
+          kind="notice"
+          hospitalId={hospitalId}
+          recordId={notice.notice_id}
+          expectedRevision={notice.revision}
+          disabled={busy || blocked || review !== null}
+          onActiveChange={setDeleteActive}
+          onDeleted={() => onReload(null)}
+          onReload={() => onReload(notice.notice_id)}
+          onCheckState={onCheckState}
+        />
       ) : null}
     </form>
   );

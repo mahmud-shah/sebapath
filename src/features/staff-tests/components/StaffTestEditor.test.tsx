@@ -4,11 +4,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sendStaffDeletion } from '@/features/staff-deletion/services/send-staff-deletion';
 import { fetchStaffDepartments } from '@/features/staff-departments/services/fetch-staff-departments';
 import type { StaffDepartmentsResult } from '@/features/staff-departments/types/staff-departments-result';
 import { fetchStaffRooms } from '@/features/staff-rooms/services/fetch-staff-rooms';
 import type { StaffRoom } from '@/features/staff-rooms/types/staff-room';
 import type { StaffRoomsResult } from '@/features/staff-rooms/types/staff-rooms-result';
+import { getStaffDeletionMessages } from '@/shared/i18n/get-staff-deletion-messages';
 import { getStaffTestEditorMessages } from '@/shared/i18n/get-staff-test-editor-messages';
 import type { Locale } from '@/shared/i18n/types';
 
@@ -25,6 +27,10 @@ const preferences = vi.hoisted(() => ({
 
 vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
   usePreferences: () => preferences,
+}));
+
+vi.mock('@/features/staff-deletion/services/send-staff-deletion', () => ({
+  sendStaffDeletion: vi.fn(),
 }));
 
 vi.mock('../services/send-staff-test-change', () => ({
@@ -200,6 +206,7 @@ function setup(initial: StaffTest | null = test) {
   const props = {
     userId,
     hospitalId,
+    canDelete: false,
     test: initial,
     onCancel: vi.fn(),
     onReload: vi.fn(),
@@ -852,7 +859,14 @@ describe('StaffTestEditor', () => {
       });
     saveMock.mockResolvedValue({ status: 'saved', data: saved });
 
-    render(<StaffTestList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffTestList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.edit}: ${target.name_en}` }),
@@ -891,7 +905,14 @@ describe('StaffTestEditor', () => {
       });
     saveMock.mockResolvedValue({ status: 'saved', data: updatedTest });
 
-    render(<StaffTestList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffTestList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(
       await screen.findByRole('button', { name: `${messages.edit}: ${test.name_en}` }),
@@ -931,7 +952,14 @@ describe('StaffTestEditor', () => {
       data: { user_id: userId, hospital_id: hospitalId, tests: [test] },
     });
 
-    render(<StaffTestList userId={userId} hospitalId={hospitalId} onCheckState={vi.fn()} />);
+    render(
+      <StaffTestList
+        canDelete={false}
+        userId={userId}
+        hospitalId={hospitalId}
+        onCheckState={vi.fn()}
+      />,
+    );
 
     await user.click(await screen.findByRole('button', { name: messages.create }));
 
@@ -944,4 +972,82 @@ describe('StaffTestEditor', () => {
     expect(screen.getByText(test.name_en)).toBeDefined();
     expect(saveMock).not.toHaveBeenCalled();
   });
+
+  it('offers deletion only to a super admin editing a saved test', async () => {
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffTestEditorMessages(preferences.locale).review;
+    const saved = setup();
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+
+    saved.rerender(<StaffTestEditor {...saved.props} canDelete />);
+    expect(await screen.findByRole('button', { name: deletion.delete })).toBeTruthy();
+
+    cleanup();
+    const created = setup(null);
+    created.rerender(<StaffTestEditor {...created.props} canDelete />);
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+  });
+
+  it('locks the form while deleting the test and reloads the list afterwards', async () => {
+    vi.mocked(sendStaffDeletion).mockResolvedValue({ status: 'deleted' });
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffTestEditorMessages(preferences.locale).review;
+    const user = userEvent.setup();
+    const { container, rerender, props } = setup();
+
+    rerender(<StaffTestEditor {...props} canDelete />);
+    await user.click(await screen.findByRole('button', { name: deletion.delete }));
+
+    const fields = container.querySelector('fieldset');
+    expect(fields?.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: review })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: deletion.cancel }));
+    expect(fields?.disabled).toBe(false);
+    expect(screen.getByRole('button', { name: review })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: deletion.delete }));
+    await user.click(screen.getByRole('button', { name: deletion.confirm }));
+
+    expect(vi.mocked(sendStaffDeletion)).toHaveBeenCalledExactlyOnceWith('test', {
+      hospitalId: hospitalId,
+      recordId: test.test_id,
+      expectedRevision: test.revision,
+    });
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it.each([true, false])(
+    'passes the delete permission %s from the test list to its editor',
+    async (canDelete) => {
+      const user = userEvent.setup();
+      const messages = getStaffTestEditorMessages('en');
+      const deletion = getStaffDeletionMessages('en');
+
+      testsMock.mockResolvedValue({
+        status: 'resolved',
+        data: { user_id: userId, hospital_id: hospitalId, tests: [test] },
+      });
+
+      render(
+        <StaffTestList
+          canDelete={canDelete}
+          userId={userId}
+          hospitalId={hospitalId}
+          onCheckState={vi.fn()}
+        />,
+      );
+
+      await user.click(
+        await screen.findByRole('button', { name: `${messages.edit}: ${test.name_en}` }),
+      );
+      await screen.findByRole('button', { name: messages.review });
+
+      expect(screen.queryByRole('button', { name: deletion.delete }) !== null).toBe(canDelete);
+    },
+  );
 });

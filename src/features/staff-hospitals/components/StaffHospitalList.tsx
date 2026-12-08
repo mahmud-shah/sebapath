@@ -124,6 +124,7 @@ function StaffHospitalListContent({
       {canEditHospitals && editing !== undefined && state.status === 'resolved' ? (
         <StaffHospitalEditor
           userId={userId}
+          canDelete={canEditHospitals}
           hospitalId={editing}
           onCancel={() => setEditing(undefined)}
           onReload={onReload}
@@ -205,6 +206,7 @@ function StaffHospitalListContent({
                           <StaffDepartmentList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
+                            canDelete={canEditHospitals}
                             onCheckState={onCheckState}
                           />
                         ),
@@ -216,6 +218,7 @@ function StaffHospitalListContent({
                           <StaffRoomList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
+                            canDelete={canEditHospitals}
                             onCheckState={onCheckState}
                           />
                         ),
@@ -227,6 +230,7 @@ function StaffHospitalListContent({
                           <StaffTestList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
+                            canDelete={canEditHospitals}
                             onCheckState={onCheckState}
                           />
                         ),
@@ -238,6 +242,7 @@ function StaffHospitalListContent({
                           <StaffChecklistItemList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
+                            canDelete={canEditHospitals}
                             onCheckState={onCheckState}
                           />
                         ),
@@ -249,6 +254,7 @@ function StaffHospitalListContent({
                           <StaffNoticeList
                             userId={userId}
                             hospitalId={hospital.hospital_id}
+                            canDelete={canEditHospitals}
                             onCheckState={onCheckState}
                           />
                         ),

@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sendStaffDeletion } from '@/features/staff-deletion/services/send-staff-deletion';
+import { getStaffDeletionMessages } from '@/shared/i18n/get-staff-deletion-messages';
 import { getStaffHospitalEditorMessages } from '@/shared/i18n/get-staff-hospital-editor-messages';
 import { getStaffHospitalsMessages } from '@/shared/i18n/get-staff-hospitals-messages';
 import type { Locale } from '@/shared/i18n/types';
@@ -26,6 +28,10 @@ const preferences = vi.hoisted(() => ({
 
 vi.mock('@/shared/preferences/hooks/use-preferences', () => ({
   usePreferences: () => preferences,
+}));
+
+vi.mock('@/features/staff-deletion/services/send-staff-deletion', () => ({
+  sendStaffDeletion: vi.fn(),
 }));
 
 vi.mock('../services/fetch-staff-hospital', () => ({
@@ -98,6 +104,7 @@ function setup(id: string | null = hospitalId) {
   const props = {
     userId,
     hospitalId: id,
+    canDelete: false,
     onCancel: vi.fn(),
     onReload: vi.fn(),
     onCheckState: vi.fn(),
@@ -651,6 +658,54 @@ describe('StaffHospitalEditor', () => {
     expect(screen.getByDisplayValue('Unsaved Hospital')).toBeDefined();
     expect(detailsMock).toHaveBeenCalledTimes(1);
     expect(saveMock).not.toHaveBeenCalled();
+  });
+
+  it('offers deletion only to a super admin editing a saved hospital', async () => {
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffHospitalEditorMessages(preferences.locale).review;
+    const saved = setup();
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+
+    saved.rerender(<StaffHospitalEditor {...saved.props} canDelete />);
+    expect(await screen.findByRole('button', { name: deletion.delete })).toBeTruthy();
+
+    cleanup();
+    const created = setup(null);
+    created.rerender(<StaffHospitalEditor {...created.props} canDelete />);
+
+    await screen.findByRole('button', { name: review });
+    expect(screen.queryByRole('button', { name: deletion.delete })).toBeNull();
+  });
+
+  it('locks the form while deleting the hospital and reloads the list afterwards', async () => {
+    vi.mocked(sendStaffDeletion).mockResolvedValue({ status: 'deleted' });
+    const deletion = getStaffDeletionMessages(preferences.locale);
+    const review = getStaffHospitalEditorMessages(preferences.locale).review;
+    const user = userEvent.setup();
+    const { container, rerender, props } = setup();
+
+    rerender(<StaffHospitalEditor {...props} canDelete />);
+    await user.click(await screen.findByRole('button', { name: deletion.delete }));
+
+    const fields = container.querySelector('fieldset');
+    expect(fields?.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: review })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: deletion.cancel }));
+    expect(fields?.disabled).toBe(false);
+    expect(screen.getByRole('button', { name: review })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: deletion.delete }));
+    await user.click(screen.getByRole('button', { name: deletion.confirm }));
+
+    expect(vi.mocked(sendStaffDeletion)).toHaveBeenCalledExactlyOnceWith('hospital', {
+      hospitalId: hospital.hospital_id,
+      recordId: hospital.hospital_id,
+      expectedRevision: hospital.revision,
+    });
+    expect(props.onReload).toHaveBeenCalledExactlyOnceWith(null);
   });
 });
 

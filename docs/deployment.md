@@ -24,12 +24,19 @@ the existing Supabase project on its free plan. Netlify builds every push to
 3. Keep the detected Next.js settings: branch `main`, build command
    `npm run build`. Netlify reads the Node.js version from `.nvmrc`.
 4. Before the first deploy, add the environment variables below, then deploy.
+5. New Netlify projects are private: only signed-in team members can open
+   them, and the patient pages cannot load their data. Open **Project
+   configuration → General → Visitor access → Project visibility**, set
+   production to **Public** and save. A private window must show Sebapath,
+   not Netlify's "This site is private" page.
 
 ## 2. Environment variables
 
 Add them in **Project configuration → Environment variables → Add a
 variable → Add a single variable**, with the values from `.env.local` and the
-same value for all deploy contexts:
+same value for the live app and previews. The keys offered on the import
+screen are saved as secret, so add the two `NEXT_PUBLIC_` keys from this page
+instead:
 
 | Name                                   | Contains secret values |
 | -------------------------------------- | ---------------------- |
@@ -38,13 +45,13 @@ same value for all deploy contexts:
 | `SUPABASE_SECRET_KEY`                  | Yes                    |
 
 On the free plan every variable is available to the build and to the server
-code. If the form asks for scopes for the secret key, select **Builds** and
-**Functions**.
+code, and scopes cannot be changed.
 
 The two `NEXT_PUBLIC_` values are built into the browser code, so they must
 not be marked secret: Netlify fails a build whose output contains a secret
-value. The secret key is read only by server code while the site runs, and the
-secret flag cannot be removed later.
+value. The secret key is read only by server code while the site runs. The
+secret flag cannot be removed later: a public key saved as secret must be
+deleted and added again.
 
 If a build stops because Netlify's secret detection found the publishable key,
 add `SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES` with the publishable key as its
